@@ -1,0 +1,5405 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TFT S18.6 戰棋陣容與羈絆詳情模擬器</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel-bg: #131b2a;
+      --card-bg: #1a2538;
+      --card-hover: #26364f;
+      --border: #24344d;
+      --text: #f1f5f9;
+      --text-muted: #8492a6;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --tier-1: #94a3b8;
+      --tier-2: #22c55e;
+      --tier-3: #0284c7;
+      --tier-4: #c084fc;
+      --tier-5: #fbbf24;
+
+      /* 戰棋階級色系 */
+      --badge-bronze: #b45309;
+      --badge-silver: #94a3b8;
+      --badge-gold: #f59e0b;
+      --badge-prismatic: #ec4899;
+      --badge-inactive: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    header {
+      background: linear-gradient(180deg, #162032 0%, #0b0f17 100%);
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 56px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* 雙版本快速切換膠囊 */
+    .version-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #090e17;
+      border: 1px solid #2b3b54;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .ver-pill {
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: #94a3b8;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .ver-pill:hover {
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .ver-pill.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+
+    .ver-pill.ver-s19:hover {
+      color: #f5d0fe;
+      background: rgba(217, 70, 239, 0.16);
+    }
+
+    .title-group h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    /* 三欄緊湊響應式佈局：左欄羈絆、中欄自適應貼合棋盤無留白、右欄導航與英雄庫 */
+    .main-layout {
+      display: grid;
+      grid-template-columns: clamp(210px, 17vw, 255px) clamp(450px, 41vw, 632px) minmax(360px, 1fr);
+      gap: 12px;
+      padding: 10px 14px;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    /* 左側：TFT 原生風格羈絆面板（100% 高度專注呈現羈絆） */
+    .left-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .panel-card {
+      background: #141c2b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* 仿 TFT 官方左側欄卡片樣式 */
+    .tft-trait-list {
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .tft-trait-card {
+      background: #1c2538;
+      border: 1px solid #28374f;
+      border-radius: 7px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .tft-trait-card:hover {
+      background: #222f46;
+      border-color: #38bdf8;
+      transform: translateX(2px);
+    }
+
+    .tft-trait-card.active-tier {
+      border-left: 3px solid #f59e0b;
+    }
+
+    /* 圖示與階級圓章 */
+    .tft-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #101724;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      border: 1px solid #293952;
+      flex-shrink: 0;
+    }
+
+    .tft-count-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .badge-inactive {
+      background: #263347;
+      color: #94a3b8;
+    }
+
+    .badge-bronze {
+      background: linear-gradient(135deg, #a16207, #78350f);
+      box-shadow: 0 0 8px rgba(161, 98, 7, 0.5);
+    }
+
+    .badge-silver {
+      background: linear-gradient(135deg, #94a3b8, #475569);
+      box-shadow: 0 0 8px rgba(148, 163, 184, 0.5);
+    }
+
+    .badge-gold {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+    }
+
+    .badge-prismatic {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.7);
+    }
+
+    .tft-trait-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .tft-trait-name {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+    }
+
+    .tft-breakpoints {
+      font-size: 0.72rem;
+      color: #64748b;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .tft-breakpoint-num {
+      color: #64748b;
+      transition: all 0.2s;
+    }
+
+    .tft-breakpoint-num.reached {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .tft-breakpoint-num.highlight-gold {
+      color: #fbbf24;
+      text-shadow: 0 0 6px rgba(251, 191, 36, 0.5);
+    }
+
+    .tft-breakpoint-arrow {
+      font-size: 0.65rem;
+      color: #475569;
+    }
+
+    /* 浮動詳細資訊說明框 (Tooltip) */
+    .trait-tooltip {
+      position: fixed;
+      display: none;
+      z-index: 9999;
+      width: 335px;
+      background: #111827;
+      border: 1px solid #38bdf8;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.75);
+      border-radius: 8px;
+      padding: 12px 14px;
+      pointer-events: none;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .tooltip-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #38bdf8;
+      border-bottom: 1px solid #1f2937;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tooltip-desc {
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .tooltip-tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-top: 1px dashed #374151;
+      padding-top: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tooltip-tier-row {
+      color: #94a3b8;
+      display: flex;
+      gap: 6px;
+    }
+
+    .tooltip-tier-row.active {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .tooltip-tier-num {
+      width: 24px;
+      text-align: right;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* 英雄所屬清單專屬區塊 (底部顯示英雄) */
+    .tooltip-heroes-section {
+      border-top: 1px solid #28374f;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tooltip-heroes-title {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tooltip-heroes-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tt-hero-chip {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+
+    .tt-hero-chip.on-board {
+      border-color: #38bdf8;
+      background: #0f2e4a;
+      color: #e0f2fe;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.35);
+    }
+
+    .tt-hero-cost-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .cost-dot-1 {
+      background: var(--tier-1);
+    }
+
+    .cost-dot-2 {
+      background: var(--tier-2);
+    }
+
+    .cost-dot-3 {
+      background: var(--tier-3);
+    }
+
+    .cost-dot-4 {
+      background: var(--tier-4);
+    }
+
+    .cost-dot-5 {
+      background: var(--tier-5);
+    }
+
+    /* 陣容診斷提示盒 (整合於棋盤正下方，橫向緊湊呈現) */
+    .diagnosis-box {
+      font-size: 0.76rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #0f1624;
+      border-left: 3px solid #38bdf8;
+      line-height: 1.35;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+
+    .diagnosis-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 中間：棋盤區域（寬度 100% 貼合 632px，消除左右留白，下方整合即時診斷與補位快選） */
+    .board-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .board-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #141c2b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .unit-counter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .level-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #090e17;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .lvl-btn {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      width: 21px;
+      height: 21px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .lvl-btn:hover {
+      background: var(--accent);
+      color: #0b0f17;
+      border-color: var(--accent);
+    }
+
+    .level-badge {
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 0.86rem;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .capacity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #101726;
+      border: 1px solid #24344d;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      transition: all 0.2s;
+    }
+
+    .capacity-badge.overflow {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+
+    .capacity-badge span {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .capacity-badge.overflow span {
+      color: #f87171;
+    }
+
+    /* Toast 浮動通知提示 */
+    .toast-container {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: #141c2b;
+      border: 1px solid var(--accent);
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .toast-msg.toast-warning {
+      border-color: #f59e0b;
+      color: #fef08a;
+      background: #261b0c;
+    }
+
+    .toast-msg.toast-success {
+      border-color: #22c55e;
+      color: #bbf7d0;
+      background: #0d2618;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(-12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hex-board {
+      --hex-gap: clamp(4px, 0.55vw, 8px);
+      width: 100%;
+      background: radial-gradient(circle at center, #162030 0%, #090d14 100%);
+      padding: clamp(8px, 1vw, 14px);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--hex-gap);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .hex-row {
+      display: flex;
+      gap: var(--hex-gap);
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .hex-row.offset>.hex-slot:first-child {
+      margin-left: calc((100% - 6.5 * var(--hex-gap)) / 15 + 0.5 * var(--hex-gap));
+    }
+
+    .hex-slot {
+      width: calc((100% - 6.5 * var(--hex-gap)) / 7.5);
+      aspect-ratio: 74 / 70;
+      height: auto;
+      min-height: 44px;
+      background: rgba(26, 37, 56, 0.72);
+      border: 2px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .hex-slot:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .hex-slot.drag-over {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.25);
+      transform: scale(1.05);
+    }
+
+    .hex-slot.occupied {
+      border-style: solid;
+    }
+
+    .board-unit {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      position: relative;
+      text-align: center;
+      cursor: grab;
+    }
+
+    .board-unit:active {
+      cursor: grabbing;
+    }
+
+    .board-unit .unit-cost {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-unit .unit-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 3px;
+    }
+
+    .board-unit .remove-btn {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 18px;
+      height: 18px;
+      background: #ef4444;
+      color: white;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 18px;
+      display: none;
+      cursor: pointer;
+      font-weight: bold;
+      z-index: 5;
+    }
+
+    .board-unit:hover .remove-btn {
+      display: block;
+    }
+
+    /* 棋盤下方：即時補位快選橫條 (填補棋盤下方空間，免切分頁即可抓牌) */
+    .board-bottom-dock {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .quick-rec-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .quick-rec-mini {
+      background: #182234;
+      border: 1px solid #2b3b54;
+      border-radius: 6px;
+      padding: 6px 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .quick-rec-mini:hover {
+      border-color: #fbbf24;
+      background: #1f2d44;
+      transform: translateY(-1px);
+    }
+
+    .quick-rec-mini .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .quick-rec-mini .q-reason {
+      font-size: 0.66rem;
+      color: #38bdf8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 費率色彩 */
+    .cost-1 {
+      border-color: var(--tier-1) !important;
+      background: linear-gradient(145deg, #1e293b, #334155);
+    }
+
+    .cost-2 {
+      border-color: var(--tier-2) !important;
+      background: linear-gradient(145deg, #14532d, #1e293b);
+    }
+
+    .cost-3 {
+      border-color: var(--tier-3) !important;
+      background: linear-gradient(145deg, #0369a1, #1e293b);
+    }
+
+    .cost-4 {
+      border-color: var(--tier-4) !important;
+      background: linear-gradient(145deg, #6b21a8, #1e293b);
+    }
+
+    .cost-5 {
+      border-color: var(--tier-5) !important;
+      background: linear-gradient(145deg, #b45309, #1e293b);
+    }
+
+    .cost-border-1 {
+      border-left: 3px solid var(--tier-1) !important;
+    }
+
+    .cost-border-2 {
+      border-left: 3px solid var(--tier-2) !important;
+    }
+
+    .cost-border-3 {
+      border-left: 3px solid var(--tier-3) !important;
+    }
+
+    .cost-border-4 {
+      border-left: 3px solid var(--tier-4) !important;
+    }
+
+    .cost-border-5 {
+      border-left: 3px solid var(--tier-5) !important;
+    }
+
+    /* 右側：多功能陣容與英雄庫面板（寬敞、高密度、一覽無遺） */
+    .hero-library {
+      background: #141c2b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* 整合式頂部導覽與搜尋列 */
+    .library-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: #090e17;
+      border-radius: 6px;
+      padding: 3px;
+      gap: 3px;
+      border: 1px solid var(--border);
+      flex: 1;
+      min-width: 320px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: #e2e8f0;
+    }
+
+    .tab-btn.active {
+      background: #1e2d44;
+      color: var(--accent);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-btn.recommend-tab.active {
+      color: #fbbf24;
+      background: #2b2112;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      width: 190px;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #090e17;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 24px 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.75rem;
+      display: none;
+    }
+
+    .search-clear-btn:hover {
+      color: #f8fafc;
+    }
+
+    /* 子工具列 */
+    .sub-toolbar {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      background: #0d1420;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-tool-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mini-tool-btn:hover {
+      background: #334155;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    /* 費用篩選按鈕列 */
+    .cost-filters {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cost-btn {
+      flex: 1;
+      padding: 5px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #1a2538;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .cost-btn:hover {
+      border-color: #475569;
+    }
+
+    .cost-btn.active {
+      background: var(--accent);
+      color: #0b0f17;
+      border-color: var(--accent);
+    }
+
+    /* 羈絆篩選與分類條 */
+    .trait-filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .trait-cat-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .trait-cat-btn {
+      flex: 1;
+      padding: 4px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #0d1420;
+      border: 1px solid #1e293b;
+      color: #94a3b8;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .trait-cat-btn.active {
+      background: #1e293b;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    .trait-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #090e17;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .trait-chip-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      background: #1a2538;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .trait-chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .trait-chip-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* 英雄卡片與分區網格 */
+    .heroes-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .cost-tier-section {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #0f1623;
+      border: 1px solid #1e2b3e;
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .cost-tier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .cost-tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 6px;
+    }
+
+    .hero-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .hero-card:hover {
+      border-color: var(--accent);
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+
+    .hero-card:active {
+      cursor: grabbing;
+    }
+
+    .hero-card.is-on-board {
+      background: #102a42;
+      border-color: #38bdf8;
+      box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.2);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-name {
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-cost-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .cost-tag-1 {
+      background: #475569;
+      color: #fff;
+    }
+
+    .cost-tag-2 {
+      background: #166534;
+      color: #bbf7d0;
+    }
+
+    .cost-tag-3 {
+      background: #075985;
+      color: #bae6fd;
+    }
+
+    .cost-tag-4 {
+      background: #7e22ce;
+      color: #f3e8ff;
+    }
+
+    .cost-tag-5 {
+      background: #92400e;
+      color: #fef08a;
+    }
+
+    .card-traits {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    .card-trait-tag {
+      background: #090e17;
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid #1a2538;
+    }
+
+    /* 單卡推薦雙欄網格 */
+    .rec-grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .rec-card {
+      background: #182233;
+      border: 1px solid #334460;
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .rec-card:hover {
+      transform: translateY(-1px);
+      border-color: #f59e0b;
+      background: #1d293e;
+    }
+
+    .rec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rec-match-badge {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .rec-reason {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      background: #0d1522;
+      padding: 4px 6px;
+      border-radius: 4px;
+      line-height: 1.3;
+    }
+
+    /* OP.GG 風格緊湊型陣容導航卡片 */
+    .meta-comps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+    }
+
+    .meta-comp-card {
+      background: #101826;
+      border: 1px solid #26354d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .meta-comp-card:hover {
+      border-color: #38bdf8;
+      background: #141f31;
+    }
+
+    .meta-comp-card.active-target {
+      border: 1.5px solid #fbbf24;
+      background: #192234;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+
+    .comp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .comp-title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .comp-tier-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .tier-s {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+    }
+
+    .tier-aplus {
+      background: linear-gradient(135deg, #a855f7, #6366f1);
+      color: #fff;
+    }
+
+    .tier-a {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+    }
+
+    .comp-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .comp-header-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .comp-match-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .comp-match-badge.high {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+
+    .comp-match-badge.medium {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    .comp-match-badge.low {
+      background: #1e293b;
+      border-color: #475569;
+      color: #94a3b8;
+    }
+
+    .comp-lvl-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #334155;
+    }
+
+    .comp-source-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .comp-source-tag.custom-badge {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde047;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    /* 整合在卡片標題右側的緊湊操作鈕 */
+    .comp-mini-btn,
+    .comp-inline-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s;
+    }
+
+    .comp-mini-btn:hover,
+    .comp-inline-btn:hover {
+      background: #2563eb;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .comp-mini-btn.active-detail {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .comp-mini-btn.btn-load,
+    .comp-inline-btn.btn-apply {
+      background: #b45309;
+      color: #fff;
+      border-color: #f59e0b;
+    }
+
+    .comp-mini-btn.btn-load:hover,
+    .comp-inline-btn.btn-apply:hover {
+      background: #d97706;
+    }
+
+    .comp-mini-btn.active-ghost,
+    .comp-inline-btn.active-ghost {
+      background: #f59e0b;
+      color: #090e17;
+      border-color: #fde047;
+    }
+
+    .comp-mini-btn.btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .comp-mini-btn.btn-danger:hover {
+      background: #dc2626;
+      color: #fff;
+      border-color: #ef4444;
+    }
+
+    /* 陣容導航分類與自訂儲存面板 */
+    .meta-filter-pills {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill-btn {
+      background: #141e30;
+      border: 1px solid #283750;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .meta-pill-btn:hover {
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+
+    .meta-pill-btn.active {
+      background: #1e2d44;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    .save-comp-panel {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: #0d1524;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 9px 11px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .save-comp-panel.open {
+      display: flex;
+    }
+
+    .save-comp-row {
+      display: grid;
+      grid-template-columns: 2fr 0.8fr 1.2fr;
+      gap: 6px;
+    }
+
+    .save-comp-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1fr 1.3fr;
+      gap: 6px;
+    }
+
+    .save-input,
+    .save-select {
+      background: #162236;
+      border: 1px solid #2b3b54;
+      color: #f8fafc;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .save-input:focus,
+    .save-select:focus {
+      border-color: #38bdf8;
+    }
+
+    /* 緊湊英雄與羈絆列 */
+    .comp-body-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .comp-champions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .comp-hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #2b3b54;
+      background: #182234;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+
+    .comp-hero-chip.owned {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+
+    .comp-hero-chip.missing:hover {
+      border-color: #fbbf24;
+      color: #fef08a;
+      transform: translateY(-1px);
+    }
+
+    .comp-traits-bar {
+      font-size: 0.66rem;
+      color: #94a3b8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .comp-traits-bar span {
+      background: #090e17;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid #1e293b;
+      color: #94a3b8;
+    }
+
+    /* 可收合的主C/主坦裝備與營運思路抽屜 */
+    .comp-details-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed #26354d;
+      margin-top: 2px;
+    }
+
+    .comp-details-drawer.open {
+      display: flex;
+    }
+
+    .comp-core-roles {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.7rem;
+      background: #090e17;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #1c2738;
+    }
+
+    .core-carry {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .core-tank {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .comp-strategy-tip {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 2px solid #38bdf8;
+      padding: 4px 8px;
+      border-radius: 0 4px 4px 0;
+      line-height: 1.35;
+    }
+
+    /* 幽靈投影棋格樣式 */
+    .hex-slot.ghost-target {
+      border: 2px dashed #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.12) !important;
+    }
+
+    .ghost-unit-preview {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fbbf24;
+      font-size: 0.7rem;
+      font-weight: 700;
+      pointer-events: none;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .ghost-unit-preview .ghost-icon {
+      font-size: 0.95rem;
+      filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.6));
+    }
+
+    /* 依羈絆雙欄高密度網格檢視 */
+    .trait-group-view {
+      overflow-y: auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 8px;
+      padding-right: 4px;
+      align-content: start;
+    }
+
+    .trait-group-card {
+      background: #0f1724;
+      border: 1px solid #223047;
+      border-radius: 7px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trait-group-card.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .trait-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      border-bottom: 1px solid #1a2538;
+      padding-bottom: 5px;
+      gap: 4px;
+    }
+
+    .trait-group-heroes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
+    .trait-group-heroes.wide-grid {
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    }
+
+    .tip-box {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      background: #090e17;
+      padding: 4px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* ==========================================================
+       跨裝置全方位響應式設計 (筆電縮放 / 平板 / 手機直向與橫向)
+       ========================================================== */
+
+    /* 1. 較矮筆電螢幕 (如 1366x768 或 1080p 開啟 125%~150% 系統縮放) */
+    @media (max-height: 820px) and (min-width: 1181px) {
+      header {
+        height: 48px;
+        padding: 6px 14px;
+      }
+
+      .main-layout {
+        height: calc(100vh - 48px);
+        padding: 8px 12px;
+        gap: 10px;
+      }
+
+      .hex-board {
+        padding: 8px 10px;
+        --hex-gap: 5px;
+      }
+
+      .hex-slot {
+        aspect-ratio: 74 / 62;
+      }
+    }
+
+    /* 2. 中型螢幕 / 平板 / 分割視窗 (<= 1180px)：上方「左羈絆 + 右棋盤」，下方「全寬度陣容導航與英雄庫」 */
+    @media (max-width: 1180px) {
+      header {
+        height: auto;
+        min-height: 52px;
+        padding: 8px 14px;
+      }
+
+      .main-layout {
+        grid-template-columns: 235px minmax(0, 1fr);
+        height: auto;
+        min-height: calc(100vh - 56px);
+        overflow: visible;
+        padding: 10px 12px;
+      }
+
+      .left-sidebar {
+        height: auto;
+        max-height: 560px;
+      }
+
+      .board-container {
+        height: auto;
+        overflow: visible;
+      }
+
+      .hero-library {
+        grid-column: 1 / -1;
+        height: 680px;
+      }
+    }
+
+    /* 3. 手機與小型平板 (<= 768px)：單欄直向堆疊，優先顯示「棋盤 -> 雙欄已啟動羈絆 -> 導航與英雄庫」 */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+
+      .title-group h1 {
+        font-size: 1.05rem;
+        flex-wrap: wrap;
+      }
+
+      .controls {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .controls .btn {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 6px 8px;
+        font-size: 0.75rem;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+        padding: 8px;
+        gap: 10px;
+        height: auto;
+        overflow: visible;
+      }
+
+      /* 手機端順序：1. 棋盤與補位速選 -> 2. 羈絆面板 -> 3. 英雄與陣容庫 */
+      .board-container {
+        order: 1;
+        height: auto;
+        overflow: visible;
+      }
+
+      .left-sidebar {
+        order: 2;
+        height: auto;
+        max-height: none;
+      }
+
+      /* 手機端羈絆改為雙欄網格，免除冗長單欄滑動 */
+      .tft-trait-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 6px;
+        max-height: 240px;
+      }
+
+      .hero-library {
+        order: 3;
+        height: auto;
+        min-height: 540px;
+        max-height: 85vh;
+        padding: 8px 10px;
+      }
+
+      .board-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .unit-counter {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+
+      .board-header .tip-box {
+        width: 100%;
+        white-space: normal;
+        text-align: center;
+      }
+
+      .hex-board {
+        padding: 8px 6px;
+        --hex-gap: 4px;
+      }
+
+      .hex-slot {
+        border-radius: 7px;
+        min-height: 40px;
+      }
+
+      .board-unit .unit-name {
+        font-size: 0.68rem;
+      }
+
+      .board-unit .unit-cost {
+        width: 13px;
+        height: 13px;
+        font-size: 0.6rem;
+        top: 2px;
+        right: 2px;
+      }
+
+      .board-unit .remove-btn {
+        display: block;
+        width: 16px;
+        height: 16px;
+        line-height: 16px;
+        font-size: 10px;
+        top: -4px;
+        left: -4px;
+      }
+
+      .quick-rec-strip {
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      }
+
+      .library-top-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-tabs {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .tab-btn {
+        font-size: 0.74rem;
+        padding: 6px 4px;
+      }
+
+      .search-box-wrap {
+        width: 100%;
+      }
+
+      .cost-filters {
+        flex-wrap: wrap;
+      }
+
+      .cost-btn {
+        flex: 1 1 calc(33.33% - 4px);
+      }
+
+      .trait-cat-tabs {
+        flex-wrap: wrap;
+      }
+
+      .trait-cat-btn {
+        flex: 1 1 calc(33.33% - 4px);
+      }
+
+      .save-comp-row,
+      .save-comp-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .comp-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .comp-header-right {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .trait-tooltip {
+        width: calc(100vw - 24px);
+        max-width: 340px;
+      }
+    }
+
+    /* 4. 極窄手機螢幕 (<= 420px) 微調字級 */
+    @media (max-width: 420px) {
+      .hex-board {
+        padding: 6px 4px;
+        --hex-gap: 3px;
+      }
+
+      .board-unit .unit-name {
+        font-size: 0.62rem;
+      }
+
+      .ghost-unit-preview {
+        font-size: 0.58rem;
+      }
+    }
+
+    /* ==========================================================
+       📄 辦公白底／報表文件模式 (預設啟用，外觀仿企業 BI / Notion 文件)
+       ========================================================== */
+    body.theme-light {
+      --bg: #f6f8fa;
+      --panel-bg: #ffffff;
+      --card-bg: #ffffff;
+      --card-hover: #f1f5f9;
+      --border: #d8dee6;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      background-color: #f6f8fa;
+      color: #0f172a;
+    }
+
+    body.theme-light header {
+      background: #ffffff;
+      border-bottom: 1px solid #d8dee6;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    body.theme-light .version-switcher {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-light .ver-pill {
+      color: #475569;
+    }
+
+    body.theme-light .ver-pill:hover {
+      color: #0f172a;
+      background: #e2e8f0;
+    }
+
+    body.theme-light .ver-pill.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    body.theme-light .title-group h1 {
+      color: #0f172a;
+      background: none;
+      -webkit-text-fill-color: #0f172a;
+    }
+
+    body.theme-light .title-group p {
+      color: #64748b;
+    }
+
+    body.theme-light .btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #1d4ed8;
+    }
+
+    body.theme-light .btn:hover {
+      background: #1d4ed8;
+    }
+
+    body.theme-light .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    body.theme-light .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    body.theme-light .panel-card,
+    body.theme-light .board-header,
+    body.theme-light .hero-library {
+      background: #ffffff;
+      border-color: #d8dee6;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    body.theme-light .panel-title {
+      color: #0f172a;
+      border-bottom-color: #e2e8f0;
+    }
+
+    body.theme-light .tft-trait-card {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+
+    body.theme-light .tft-trait-card:hover {
+      background: #f1f5f9;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .tft-trait-card.active-tier {
+      background: #ffffff;
+      border-left: 3px solid #2563eb;
+    }
+
+    body.theme-light .tft-icon-box {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-light .tft-trait-name {
+      color: #0f172a;
+    }
+
+    body.theme-light .tft-count-badge.badge-inactive {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    body.theme-light .tft-breakpoint-num {
+      color: #94a3b8;
+    }
+
+    body.theme-light .tft-breakpoint-num.reached {
+      color: #334155;
+    }
+
+    body.theme-light .tft-breakpoint-num.highlight-gold {
+      color: #b45309;
+      text-shadow: none;
+    }
+
+    body.theme-light .level-picker,
+    body.theme-light .capacity-badge,
+    body.theme-light .tip-box {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    body.theme-light .lvl-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-light .lvl-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .level-badge {
+      color: #b45309;
+    }
+
+    body.theme-light .capacity-badge span {
+      color: #1d4ed8;
+    }
+
+    body.theme-light .capacity-badge.overflow {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
+    body.theme-light .capacity-badge.overflow span {
+      color: #dc2626;
+    }
+
+    /* 棋盤：低調商務淺灰矩陣風格 */
+    body.theme-light .hex-board {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    body.theme-light .hex-slot {
+      background: #ffffff;
+      border: 1.5px dashed #cbd5e1;
+    }
+
+    body.theme-light .hex-slot:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .hex-slot.drag-over {
+      background: #dbeafe;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .hex-slot.ghost-target {
+      background: #fffbeb !important;
+      border-color: #d97706 !important;
+    }
+
+    body.theme-light .ghost-unit-preview {
+      color: #b45309;
+    }
+
+    body.theme-light .board-unit {
+      color: #0f172a;
+    }
+
+    body.theme-light .board-unit .unit-cost {
+      background: rgba(15, 23, 42, 0.1);
+      color: #0f172a;
+    }
+
+    body.theme-light .board-unit div[style*="color:#fde047"] {
+      color: #b45309 !important;
+      font-weight: 800;
+    }
+
+    body.theme-light .cost-1 {
+      border-color: #94a3b8 !important;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    body.theme-light .cost-2 {
+      border-color: #22c55e !important;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    body.theme-light .cost-3 {
+      border-color: #0284c7 !important;
+      background: #f0f9ff;
+      color: #075985;
+    }
+
+    body.theme-light .cost-4 {
+      border-color: #a855f7 !important;
+      background: #faf5ff;
+      color: #6b21a8;
+    }
+
+    body.theme-light .cost-5 {
+      border-color: #f59e0b !important;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    /* 棋盤下方診斷與快選 */
+    body.theme-light .diagnosis-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #2563eb;
+      color: #1e293b;
+    }
+
+    body.theme-light .diagnosis-item[style*="#fde047"] {
+      color: #92400e !important;
+      background: #fef3c7 !important;
+    }
+
+    body.theme-light .diagnosis-box select {
+      background: #ffffff !important;
+      color: #92400e !important;
+      border-color: #d97706 !important;
+    }
+
+    body.theme-light .diagnosis-item[style*="#38bdf8"] {
+      color: #0369a1 !important;
+    }
+
+    body.theme-light .diagnosis-item[style*="#fbbf24"] {
+      color: #b45309 !important;
+    }
+
+    body.theme-light .diagnosis-item[style*="#f87171"] {
+      color: #dc2626 !important;
+    }
+
+    body.theme-light .diagnosis-item[style*="#34d399"] {
+      color: #047857 !important;
+    }
+
+    body.theme-light .diagnosis-item[style*="#ec4899"] {
+      color: #be185d !important;
+    }
+
+    body.theme-light #quickRecTitle {
+      color: #0f172a !important;
+    }
+
+    body.theme-light .quick-rec-mini {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #0f172a;
+    }
+
+    body.theme-light .quick-rec-mini:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .quick-rec-mini .q-reason {
+      color: #2563eb;
+    }
+
+    /* 右側導覽列與搜尋 */
+    body.theme-light .nav-tabs {
+      background: #f1f5f9;
+      border-color: #d8dee6;
+    }
+
+    body.theme-light .tab-btn {
+      color: #475569;
+    }
+
+    body.theme-light .tab-btn:hover {
+      color: #0f172a;
+    }
+
+    body.theme-light .tab-btn.active,
+    body.theme-light .tab-btn.recommend-tab.active {
+      background: #ffffff;
+      color: #1d4ed8;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    body.theme-light .search-input {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    body.theme-light .search-input:focus {
+      border-color: #2563eb;
+    }
+
+    body.theme-light .sub-toolbar {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #334155;
+    }
+
+    body.theme-light .meta-pill-btn,
+    body.theme-light .mini-tool-btn,
+    body.theme-light .comp-mini-btn,
+    body.theme-light .cost-btn,
+    body.theme-light .trait-cat-btn,
+    body.theme-light .trait-chip-btn {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    body.theme-light .meta-pill-btn:hover,
+    body.theme-light .mini-tool-btn:hover,
+    body.theme-light .comp-mini-btn:hover,
+    body.theme-light .cost-btn:hover,
+    body.theme-light .trait-cat-btn:hover,
+    body.theme-light .trait-chip-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .meta-pill-btn.active,
+    body.theme-light .trait-cat-btn.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .cost-btn.active,
+    body.theme-light .trait-chip-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    body.theme-light .trait-filter-chips {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+
+    body.theme-light .trait-chip-btn b {
+      color: #b45309 !important;
+    }
+
+    body.theme-light .trait-chip-btn.active b {
+      color: #fef08a !important;
+    }
+
+    /* 陣容導航卡片與儲存抽屜 */
+    body.theme-light .save-comp-panel {
+      background: #f8fafc;
+      border-color: #2563eb;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    body.theme-light .save-comp-panel>div:first-child {
+      color: #1d4ed8 !important;
+    }
+
+    body.theme-light .save-input,
+    body.theme-light .save-select {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    body.theme-light .meta-comp-card {
+      background: #ffffff;
+      border-color: #d8dee6;
+    }
+
+    body.theme-light .meta-comp-card:hover {
+      background: #f8fafc;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .meta-comp-card.active-target {
+      background: #fffbeb;
+      border-color: #d97706;
+      box-shadow: none;
+    }
+
+    body.theme-light .comp-name {
+      color: #0f172a;
+    }
+
+    body.theme-light .comp-lvl-tag {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-light .comp-source-tag {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    body.theme-light .comp-source-tag.custom-badge {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    body.theme-light .comp-match-badge.high {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    body.theme-light .comp-match-badge.medium {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    body.theme-light .comp-match-badge.low {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+
+    body.theme-light .comp-mini-btn.btn-load {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    body.theme-light .comp-mini-btn.btn-load:hover {
+      background: #1d4ed8;
+    }
+
+    body.theme-light .comp-mini-btn.active-detail {
+      background: #0369a1;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    body.theme-light .comp-mini-btn.active-ghost {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #d97706;
+    }
+
+    body.theme-light .comp-hero-chip {
+      background: #f8fafc;
+      border-color: #d8dee6;
+      color: #1e293b;
+    }
+
+    body.theme-light .comp-hero-chip.owned {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    body.theme-light .comp-hero-chip.missing:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    body.theme-light .comp-traits-bar span {
+      background: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+      color: #334155 !important;
+    }
+
+    body.theme-light .comp-details-drawer {
+      border-top-color: #e2e8f0;
+    }
+
+    body.theme-light .comp-details-drawer>div[style*="#34d399"] {
+      color: #047857 !important;
+      background: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+    }
+
+    body.theme-light .comp-core-roles {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+
+    body.theme-light .core-carry {
+      color: #b91c1c;
+    }
+
+    body.theme-light .core-tank {
+      color: #0369a1;
+    }
+
+    body.theme-light .core-carry span,
+    body.theme-light .core-tank span {
+      color: #475569 !important;
+    }
+
+    body.theme-light .comp-strategy-tip {
+      background: #f8fafc;
+      border-left-color: #2563eb;
+      color: #334155;
+    }
+
+    body.theme-light #metaCompsList>div[style*="#0d1522"] {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+    }
+
+    /* 單卡推薦、依費用、依羈絆卡片 */
+    body.theme-light .rec-card {
+      background: #ffffff;
+      border-color: #d8dee6;
+    }
+
+    body.theme-light .rec-card:hover {
+      background: #f8fafc;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .rec-header span[style*="#f8fafc"] {
+      color: #0f172a !important;
+    }
+
+    body.theme-light .rec-match-badge {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    body.theme-light .rec-reason {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+
+    body.theme-light .cost-tier-section,
+    body.theme-light .trait-group-card {
+      background: #f8fafc;
+      border-color: #d8dee6;
+    }
+
+    body.theme-light .cost-tier-header,
+    body.theme-light .trait-group-header {
+      border-bottom-color: #e2e8f0;
+      color: #1d4ed8;
+    }
+
+    body.theme-light .cost-tier-header .tier-label {
+      filter: brightness(0.68) contrast(1.2);
+    }
+
+    body.theme-light .tg-active-count {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    body.theme-light .hero-card {
+      background: #ffffff;
+      border-color: #d8dee6;
+    }
+
+    body.theme-light .hero-card:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    body.theme-light .hero-card.is-on-board {
+      background: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: none;
+    }
+
+    body.theme-light .card-name {
+      color: #0f172a;
+    }
+
+    body.theme-light .card-trait-tag {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #475569;
+    }
+
+    body.theme-light .cost-tag-1 {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    body.theme-light .cost-tag-2 {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    body.theme-light .cost-tag-3 {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    body.theme-light .cost-tag-4 {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
+    body.theme-light .cost-tag-5 {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* Tooltip & Toast & Scrollbar 白底風格 */
+    body.theme-light .trait-tooltip {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      color: #1e293b;
+    }
+
+    body.theme-light .tooltip-header {
+      color: #1d4ed8;
+      border-bottom-color: #e2e8f0;
+    }
+
+    body.theme-light .tooltip-desc {
+      color: #334155;
+    }
+
+    body.theme-light .tooltip-tier-list {
+      border-top-color: #e2e8f0;
+    }
+
+    body.theme-light .tooltip-tier-row {
+      color: #64748b;
+    }
+
+    body.theme-light .tooltip-tier-row.active {
+      color: #b45309;
+    }
+
+    body.theme-light .tooltip-heroes-section {
+      border-top-color: #e2e8f0;
+    }
+
+    body.theme-light .tt-hero-chip {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #e2e8f0;
+    }
+
+    body.theme-light .tt-hero-chip.on-board {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e40af;
+      box-shadow: none;
+    }
+
+    body.theme-light .toast-msg {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #2563eb;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    }
+
+    body.theme-light .toast-msg.toast-warning {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    body.theme-light .toast-msg.toast-success {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #22c55e;
+    }
+
+    body.theme-light ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+    }
+
+    body.theme-light ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+
+<body class="theme-light">
+
+  <!-- 浮動 Toast 提示容器 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 懸停說明框 (Tooltip，底部含此羈絆的全體英雄清單) -->
+  <div class="trait-tooltip" id="traitTooltip">
+    <div class="tooltip-header">
+      <span id="ttIcon">🌙</span>
+      <span id="ttTitle">羈絆名稱</span>
+    </div>
+    <div class="tooltip-desc" id="ttDesc">能力敘述...</div>
+    <div class="tooltip-tier-list" id="ttTiers">
+      <!-- 門檻說明 -->
+    </div>
+    <div class="tooltip-heroes-section">
+      <div class="tooltip-heroes-title">
+        <span>此特質英雄：</span>
+        <span style="font-size: 0.7rem; color: #38bdf8;">亮藍色表示已在場上</span>
+      </div>
+      <div class="tooltip-heroes-grid" id="ttHeroes">
+        <!-- 動態塞入擁有此羈絆的英雄小卡 -->
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-left">
+      <nav class="version-switcher" aria-label="賽季版本切換">
+        <a class="ver-pill active" href="TFT.html" aria-current="page">🌿 S18.6 蒼林祕境</a>
+        <a class="ver-pill ver-s19" href="TFT_S19.html" title="切換至 S19.2 稜鏡巡演模擬器">🎸 S19.2 稜鏡巡演</a>
+      </nav>
+      <div class="title-group">
+        <h1>🎮 TFT S18.6 蒼林祕境 陣容模擬器</h1>
+        <p>完全遵循 18.6 官方規範：神火與植物體系、遠古巨龍 2 人口/+2 峽谷、拉克絲化身 +2 起源、日蝕隱藏羈絆與人口上限控制</p>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-secondary" id="themeToggleBtn" onclick="toggleTheme()" title="切換辦公白底／深色模式">🌙 深色模式</button>
+      <button class="btn btn-secondary" onclick="copyCompCode()" title="複製當前棋盤代碼到剪貼簿">📋 複製代碼</button>
+      <button class="btn btn-secondary" onclick="importCompCode()" title="貼上陣容代碼還原棋盤">📥 匯入代碼</button>
+      <button class="btn btn-secondary" onclick="copyCompText()" title="複製文字版陣容清單分享至社群">📝 陣容摘要</button>
+      <button class="btn btn-secondary" onclick="clearBoard()">清空棋盤</button>
+      <button class="btn" onclick="loadSampleComp()">套用 18.6 範例</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- 左側：100% 高度專注顯示 TFT 原生格式羈絆面板 -->
+    <div class="left-sidebar">
+      <div class="panel-card" style="flex: 1; overflow: hidden;">
+        <div class="panel-title">
+          <span>羈絆啟用狀態</span>
+          <span id="activeTraitsCount" style="color: var(--accent); font-size: 0.8rem;">0 個已激活</span>
+        </div>
+        <div class="tft-trait-list" id="traitsList">
+          <div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 25px 0;">
+            拖曳或點擊英雄上陣<br>即可顯示即時羈絆階級
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中間：632px 精準貼合棋盤 + 下方即時診斷與 5 卡快選補位區 -->
+    <div class="board-container">
+      <div class="board-header">
+        <div class="unit-counter">
+          <div class="level-picker">
+            <span style="font-size: 0.78rem; color: #94a3b8;">等級：</span>
+            <button class="lvl-btn" onclick="changeLevel(-1)" title="降低人口等級">-</button>
+            <span class="level-badge" id="levelDisplay">9 等</span>
+            <button class="lvl-btn" onclick="changeLevel(1)" title="提升人口等級">+</button>
+          </div>
+          <div class="capacity-badge" id="capacityBadge">
+            人口：<span id="placedCount">0</span> / <span id="maxCapacity">9</span>
+          </div>
+        </div>
+        <div class="tip-box">💡 拖曳棋格可互換位置；點擊棋盤英雄可移除</div>
+      </div>
+
+      <div class="hex-board" id="hexBoard">
+        <!-- 4排 7格蜂巢棋盤 -->
+      </div>
+
+      <!-- 棋盤下方無留白延伸區：陣容即時診斷 + Top 5 智慧補位快選 -->
+      <div class="board-bottom-dock">
+        <div class="panel-card" style="padding: 8px 10px; gap: 6px; flex-shrink: 0;">
+          <div class="diagnosis-box" id="diagnosisBox">
+            <div style="color: var(--text-muted);">目前棋盤為空，請從右側或下方點擊英雄快速上陣。</div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="padding: 8px 10px; gap: 6px; flex: 1; overflow: hidden;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700;">
+            <span id="quickRecTitle" style="color: #fbbf24;">⚡ 即時契合補位快選（點擊直接上陣）</span>
+            <span style="font-size: 0.7rem; color: #94a3b8; cursor: pointer;" onclick="switchTab('rec')">查看完整推薦 ➔</span>
+          </div>
+          <div class="quick-rec-strip" id="quickBoardRecs">
+            <!-- JS 動態渲染 Top 5 快選單卡 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側：寬敞高密度導航與英雄庫 -->
+    <div class="hero-library">
+      <!-- 頂部整合導覽列：四分頁切換 + 即時搜尋框 -->
+      <div class="library-top-bar">
+        <div class="nav-tabs">
+          <button class="tab-btn recommend-tab active" id="tabMetaBtn" onclick="switchTab('meta')">
+            <span>🏆 陣容導航</span>
+          </button>
+          <button class="tab-btn" id="tabRecBtn" onclick="switchTab('rec')">
+            <span>✨ 單卡推薦</span>
+          </button>
+          <button class="tab-btn" id="tabCostBtn" onclick="switchTab('cost')">
+            <span>🪙 依費用</span>
+          </button>
+          <button class="tab-btn" id="tabTraitBtn" onclick="switchTab('trait')">
+            <span>🛡️ 依羈絆</span>
+          </button>
+        </div>
+
+        <div class="search-box-wrap">
+          <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜尋英雄或羈絆..." oninput="handleSearch()">
+          <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="清除搜尋">✕</button>
+        </div>
+      </div>
+
+      <!-- 分頁 0：S18.6 數據網站 Meta 陣容導航 & 自訂收藏庫 -->
+      <div id="metaTabView" style="display: flex; flex-direction: column; gap: 6px; flex: 1; overflow: hidden;">
+        <div class="sub-toolbar" style="flex-wrap: wrap;">
+          <div class="meta-filter-pills">
+            <button class="meta-pill-btn active" id="metaFilterAll" onclick="setMetaSourceFilter('all')">全部陣容</button>
+            <button class="meta-pill-btn" id="metaFilterOfficial" onclick="setMetaSourceFilter('official')">🔥 18.6 數據榜單
+              (10)</button>
+            <button class="meta-pill-btn" id="metaFilterCustom" onclick="setMetaSourceFilter('custom')">⭐ 我的收藏 (<span
+                id="customCompCount">0</span>)</button>
+          </div>
+          <div style="display: flex; gap: 5px; align-items: center;">
+            <button id="clearGhostBtn" class="mini-tool-btn" onclick="clearGhostPreview()"
+              style="display: none; background: #b45309; color: #fff; border-color: #f59e0b;">✕ 關閉站位預覽</button>
+            <button class="mini-tool-btn" style="background:#0369a1;color:#fff;border-color:#38bdf8;"
+              onclick="toggleSaveCompPanel()">➕ 將當前棋盤存入導航</button>
+            <button id="toggleAllCompsBtn" class="mini-tool-btn" onclick="toggleAllCompDetails()">📖 展開全部攻略</button>
+          </div>
+        </div>
+
+        <!-- 儲存當前棋盤至自訂陣容導航的表單抽屜 -->
+        <div class="save-comp-panel" id="saveCompPanel">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:800;color:#38bdf8;">
+            <span>⭐ 將當前棋盤配置與站位存入「陣容導航」（自動儲存於瀏覽器 LocalStorage）</span>
+            <button class="mini-tool-btn" onclick="toggleSaveCompPanel(false)">✕ 取消</button>
+          </div>
+          <div class="save-comp-row">
+            <input type="text" id="customCompName" class="save-input" placeholder="輸入陣容名稱（如：🌸 賭卡瑪九繁花）">
+            <select id="customCompTier" class="save-select">
+              <option value="S">S 級 (頂尖)</option>
+              <option value="A+">A+ 級 (強勢)</option>
+              <option value="A">A 級 (穩健)</option>
+            </select>
+            <input type="text" id="customCompStyle" class="save-input" placeholder="節奏標籤（如：Fast 8 / 7等慢D）">
+          </div>
+          <div class="save-comp-row-2">
+            <select id="customCompCarryId" class="save-select" title="選擇主 C 英雄"></select>
+            <input type="text" id="customCompCarryDesc" class="save-input" placeholder="主 C 推薦裝備（如：藍Buff/法爆/科技槍）">
+            <select id="customCompTankId" class="save-select" title="選擇主坦英雄"></select>
+            <input type="text" id="customCompTankDesc" class="save-input" placeholder="主坦推薦裝備（如：狂徒/石像鬼/救贖）">
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="customCompStrategy" class="save-input" style="flex:1;" placeholder="營運與站位思路筆記（選填）">
+            <button class="mini-tool-btn"
+              style="background:#16a34a;color:#fff;border-color:#22c55e;padding:5px 12px;font-size:0.75rem;flex-shrink:0;"
+              onclick="saveCurrentBoardAsComp()">💾 確認儲存陣容</button>
+          </div>
+        </div>
+
+        <div class="meta-comps-list" id="metaCompsList">
+          <!-- JS 動態生成緊湊型 OP.GG / MetaTFT 陣容導航卡片 -->
+        </div>
+      </div>
+
+      <!-- 分頁 1：AI 單卡契合推薦 (雙欄網格) -->
+      <div id="recTabView" style="display: none; flex-direction: column; gap: 6px; flex: 1; overflow: hidden;">
+        <div class="sub-toolbar">
+          <span id="recTabSubtitle">⚡ 根據場上羈絆缺口與前後排比例，為您排序最佳候選單卡（點擊直接上陣）：</span>
+        </div>
+        <div class="rec-grid-view" id="recommendHeroesList">
+          <!-- JS 動態生成推薦卡片 -->
+        </div>
+      </div>
+
+      <!-- 分頁 2：依費用分區檢視 -->
+      <div id="costTabView" style="display: none; flex-direction: column; gap: 6px; flex: 1; overflow: hidden;">
+        <div class="cost-filters">
+          <button class="cost-btn active" onclick="setCostFilter('all', this)">全部費用 (分區一覽)</button>
+          <button class="cost-btn" onclick="setCostFilter(1, this)">1 費 (14)</button>
+          <button class="cost-btn" onclick="setCostFilter(2, this)">2 費 (13)</button>
+          <button class="cost-btn" onclick="setCostFilter(3, this)">3 費 (14)</button>
+          <button class="cost-btn" onclick="setCostFilter(4, this)">4 費 (14)</button>
+          <button class="cost-btn" onclick="setCostFilter(5, this)">5 費 (10)</button>
+        </div>
+        <div class="heroes-list" id="heroesListCost">
+          <!-- JS 按費率分區渲染 -->
+        </div>
+      </div>
+
+      <!-- 分頁 3：依羈絆分類檢視 (雙欄卡片 + 分類快選) -->
+      <div id="traitTabView" style="display: none; flex-direction: column; gap: 6px; flex: 1; overflow: hidden;">
+        <div class="trait-filter-bar">
+          <div class="trait-cat-tabs">
+            <button class="trait-cat-btn active" onclick="setTraitCategory('all', this)">全部特質</button>
+            <button class="trait-cat-btn" onclick="setTraitCategory('active', this)">🔥 場上相關</button>
+            <button class="trait-cat-btn" onclick="setTraitCategory('origin', this)">🌿 起源特質 (11)</button>
+            <button class="trait-cat-btn" onclick="setTraitCategory('class', this)">⚔️ 職業特質 (14)</button>
+            <button class="trait-cat-btn" onclick="setTraitCategory('unique', this)">🌟 專屬特質 (10)</button>
+          </div>
+          <div class="trait-filter-chips" id="traitFilterChips">
+            <!-- JS 動態生成單一羈絆快選按鈕 -->
+          </div>
+        </div>
+        <div class="trait-group-view" id="traitGroupsList">
+          <!-- JS 渲染雙欄分組英雄 -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // 完整羈絆能力定義資料庫 (嚴格對齊 S18.6 官方標準命名、階級門檻與真實效果)
+    const TRAIT_CONFIG = {
+      '盛放繁花': {
+        breakpoints: [3, 5, 7, 9, 11],
+        icon: '🌸',
+        desc: '戰鬥回合結束後，你的「神火（Wisps）」會獲得強化。盛放繁花英雄獲得額外物理攻擊、魔法攻擊與最大生命值。(18.6 高階強化)',
+        effects: {
+          3: '神火升級；+12% 物攻/魔攻，+150 最大生命值',
+          5: '每次商店都會出現神火；+30% 物攻/魔攻，+300 最大生命值',
+          7: '購買神火後獲得金幣；+55% 物攻/魔攻，+500 最大生命值 (18.6 上調)',
+          9: '每回合可購買 2 個神火；+65% 物攻/魔攻，+750 最大生命值 (18.6 上調)',
+          11: '神火力量滿溢（極致狂熱加成）；+100% 物攻/魔攻，+1200 最大生命值'
+        }
+      },
+      '神木精靈': {
+        breakpoints: [3, 5, 7, 9, 11],
+        icon: '🌲',
+        desc: '在盤面上獲得可放置的「神木精靈植物」（如前排石樹皮樹、後排生命之花）協助戰鬥，站位決定其防禦或支援型態。(18.6 平衡調整)',
+        effects: {
+          3: '獲得 1 株可部署的神木精靈植物參與戰鬥',
+          5: '植物獲得強化技能，並賦予鄰近神木精靈雙抗與生命加成',
+          7: '召喚深林保護者（20/60 法力，+70 雙抗），植物全面進化',
+          9: '神木精靈植物升星，額外獲得 +10% 最大生命值加成 (18.6 調整)',
+          11: '萬木甦醒！全場植物化為遠古神木並週期性釋放森林震波'
+        }
+      },
+      '女巫': {
+        breakpoints: [3, 4, 5, 7],
+        icon: '🔮',
+        desc: '透過擊殺敵方單位（或於玩家對戰中落敗）收集「精華（Essence）」。累積滿 40 精華起，可選擇將精華提現轉換為戰利品獎勵或繼續累積。',
+        effects: {
+          3: '每次擊殺獲得 2 精華，戰敗獲得 22 精華',
+          4: '每次擊殺獲得 2 精華，戰敗獲得 28 精華',
+          5: '每次擊殺獲得 3 精華，戰敗獲得 35 精華',
+          7: '每次擊殺獲得 10 精華，戰敗獲得 60 精華（解鎖傳奇女巫秘寶）'
+        }
+      },
+      '峽谷巨獸': {
+        breakpoints: [3, 5, 7, 10],
+        icon: '🐲',
+        desc: '峽谷野怪加入戰場！遠古巨龍佔據 2 人口並提供 +2 峽谷巨獸計數。(18.5/18.6 平衡)',
+        effects: {
+          3: '獲得「霸主印記（Alpha Mark）」，放置於任一峽谷巨獸身上可解鎖其專屬強化技能',
+          5: '每經過 3 場戰鬥，你的下一輪商店將全數刷出峽谷巨獸',
+          7: '開戰與每 5 秒體型變大，疊加 +5% 物攻/魔攻/攻速、+5 雙抗、+50 生命與 +1 回魔',
+          10: '峽谷霸權！隊伍最大人口上限提升 +2，全體峽谷巨獸開局滿層進化'
+        }
+      },
+      '黑荊棘': {
+        breakpoints: [2, 4, 6],
+        icon: '🖤',
+        desc: '戰鬥開始前，獻祭站在黑荊棘棋格上的友軍，賦予全隊最大生命值；黑荊棘英雄並依犧牲者的定位、星級與費用獲得額外屬性加成。(18.5/18.6 調整)',
+        effects: {
+          2: '全隊 +175 最大生命值，啟動獻祭屬性加成',
+          4: '全隊 +350 最大生命值，獻祭屬性加成提升 30%',
+          6: '全隊 +600 最大生命值，獻祭屬性加成提升 50% (18.5 調整)'
+        }
+      },
+      '百戰老兵': {
+        breakpoints: [3, 5, 7],
+        icon: '🐾',
+        desc: '召喚「毛茸茸好朋友（BFF）」協同作戰。將一位百戰老兵拖曳至其身上成為「騎士（Rider）」，獲得生命與攻速加成，並為遠程百戰老兵提供雙攻加成。(18.6 強化)',
+        effects: {
+          3: '騎士 +15% 生命與攻速；遠程百戰老兵 +15% 物攻/魔攻',
+          5: '騎士 +40% 生命與 +35% 攻速；遠程 +30% 雙攻（50% 好朋友技能套用全體，18.6 上調）',
+          7: '騎士 +55% 生命與攻速；遠程 +38% 雙攻（100% 好朋友技能套用全體，18.6 上調）'
+        }
+      },
+      '地獄火使者': {
+        breakpoints: [2, 3, 5, 7],
+        icon: '🔥',
+        desc: '地獄火傷害會灼燒（每秒最大生命真傷）並重傷（降療）敵人 3 秒。(3) 階以上會在戰鬥結束時點燃未購買的商店欄位，使下一輪刷出高 1 費的英雄。',
+        effects: {
+          2: '灼燒造成每秒 1% 最大生命真傷與 33% 重傷減療',
+          3: '灼燒傷害提升，戰鬥結束點燃 1 個未購買商店格（下輪刷出 Tier+1 英雄）',
+          5: '灼燒大幅提升，每回合點燃 2 個商店格並提升地獄火英雄傷害增幅',
+          7: '煉獄降臨！點燃整排商店格，灼燒真傷翻倍並引發熔岩爆裂'
+        }
+      },
+      '妖精': {
+        breakpoints: [2, 4],
+        icon: '🧚',
+        desc: '我方造成傷害、治療與護盾會吸引「皮克斯（Pixies）」到場上。每隻皮克斯賦予妖精英雄物攻與魔攻，且生命低於 50% 時依皮克斯數量獲得治療。(18.5 強化治療)',
+        effects: {
+          2: '每隻皮克斯提供 +4.5% 物攻/魔攻，半血時回復 3% 最大生命',
+          4: '每隻皮克斯提供 +7% 物攻/魔攻，半血時回復 5% 最大生命，黃金皮克斯額外掉落金幣'
+        }
+      },
+      '日輝之光': {
+        breakpoints: [3],
+        icon: '☀️',
+        desc: '全隊獲得 5% 最大生命護盾並造成 8% 額外魔法傷害；並依據場上「3 星英雄」數量解鎖天界加成。同時湊齊 3 日輝 + 3 月華可啟動隱藏羈絆【日蝕】。',
+        effects: {
+          3: '全隊 +5% 護盾與 +8% 額外魔傷｜[1個3星] 每位3星+1%｜[3個3星] +15%攻速/+12雙抗｜[5個3星] 40%轉真傷｜[7個3星] 每4秒飛昇'
+        }
+      },
+      '月華之光': {
+        breakpoints: [2, 3, 4, 5],
+        icon: '🌙',
+        desc: '戰鬥開始時，月華之光英雄與其相鄰的友軍獲得額外攻速與魔攻；月華之光英雄自身獲得雙倍加成。同時湊齊 3 月華 + 3 日輝可啟動隱藏羈絆【日蝕】。',
+        effects: {
+          2: '+7% 攻擊速度，+7% 魔法攻擊',
+          3: '+12% 攻擊速度，+10% 魔法攻擊',
+          4: '+16% 攻擊速度，+14% 魔法攻擊',
+          5: '+20% 攻擊速度，+20% 魔法攻擊'
+        }
+      },
+      '日蝕': {
+        breakpoints: [1],
+        icon: '🌘',
+        desc: '【隱藏跨系羈絆：同時上陣 3 月華之光 + 3 日輝之光自動觸發】日月交蝕降臨戰場，開戰 8 秒後直接處決生命最低的敵方單位，之後每 3.5 秒重複觸發一次！',
+        effects: {
+          1: '開戰 8 秒後每 3.5 秒直接斬殺場上生命最低的敵軍'
+        }
+      },
+      '野性原始': {
+        breakpoints: [2, 4],
+        icon: '🐾',
+        desc: '激活時可從 4 種強力的「原始靈獸祝福」中選擇團隊增益（巨熊：12% 斬殺、鳳凰：每 15 擊殺掉散件、猛虎：開戰 6 秒攻速爆發、玄龜：每 4 秒全隊回血 4%）。',
+        effects: {
+          2: '自選 1 項原始靈獸祝福',
+          4: '自選第 2 項原始靈獸祝福，且野性原始英雄獲得雙倍祝福效益'
+        }
+      },
+      '先鋒': {
+        breakpoints: [2, 4, 6],
+        icon: '🛡️',
+        desc: '戰鬥開始時以及生命降至 50% 以下時，先鋒英雄獲得持續 10 秒的最大生命值護盾，且在護盾持續期間獲得傷害減免。',
+        effects: {
+          2: '18% 最大生命值護盾，護盾期間 +10% 傷害減免',
+          4: '30% 最大生命值護盾，護盾期間 +10% 傷害減免',
+          6: '40% 最大生命值護盾，護盾期間 +20% 傷害減免'
+        }
+      },
+      '重裝戰士': {
+        breakpoints: [2, 4, 6],
+        icon: '🛡️',
+        desc: '我方全隊獲得傷害減免（Durability），重裝戰士英雄獲得大幅提升的傷害減免。',
+        effects: {
+          2: '全隊獲得 4% 傷害減免，重裝戰士獲得 20% 傷害減免',
+          4: '全隊獲得 6% 傷害減免，重裝戰士獲得 30% 傷害減免',
+          6: '全隊獲得 8% 傷害減免，重裝戰士獲得 42% 傷害減免'
+        }
+      },
+      '武鬥家': {
+        breakpoints: [2, 4, 6],
+        icon: '🥊',
+        desc: '我方全隊獲得 100 最大生命值，武鬥家英雄額外獲得高額百分比最大生命值加成。',
+        effects: {
+          2: '全隊 +100 生命，武鬥家額外 +25% 最大生命值',
+          4: '全隊 +100 生命，武鬥家額外 +40% 最大生命值',
+          6: '全隊 +100 生命，武鬥家額外 +65% 最大生命值'
+        }
+      },
+      '捍衛者': {
+        breakpoints: [2, 4, 6],
+        icon: '🛡️',
+        desc: '我方全隊獲得物理防禦與魔法防禦，捍衛者英雄獲得更多雙抗加成。',
+        effects: {
+          2: '全隊 +12 雙抗，捍衛者 +25 護甲與魔抗',
+          4: '全隊 +12 雙抗，捍衛者 +60 護甲與魔抗',
+          6: '全隊 +12 雙抗，捍衛者 +115 護甲與魔抗'
+        }
+      },
+      '魔導師': {
+        breakpoints: [2, 4, 6],
+        icon: '✨',
+        desc: '我方全隊獲得基礎魔法攻擊；魔導師獲得額外魔攻，且每當任一魔導師施放技能時，全體魔導師會疊加魔攻。',
+        effects: {
+          2: '全隊 +10% 魔攻；魔導師每次施法 +1% 魔攻',
+          4: '全隊 +30% 魔攻；魔導師每次施法 +1% 魔攻',
+          6: '全隊 +55% 魔攻；魔導師每次施法 +2% 魔攻'
+        }
+      },
+      '神諭者': {
+        breakpoints: [2, 3, 4, 5],
+        icon: '📜',
+        desc: '我方全隊獲得基礎法力回復（Mana Regen），神諭者英雄獲得雙倍法力回復。',
+        effects: {
+          2: '全隊 +1 法力回復，神諭者 +2 法力回復',
+          3: '全隊 +2 法力回復，神諭者 +4 法力回復',
+          4: '全隊 +3 法力回復，神諭者 +6 法力回復',
+          5: '全隊 +5 法力回復，神諭者 +10 法力回復'
+        }
+      },
+      '處刑者': {
+        breakpoints: [2, 3, 4],
+        icon: '🗡️',
+        desc: '處刑者獲得「精準」（技能傷害可以產生暴擊）與暴擊率加成。達到 3 人時，處刑者的傷害還會使敵人在 3 秒內流血並承受額外真實傷害。',
+        effects: {
+          2: '技能可暴擊，並獲得 +15% 暴擊率',
+          3: '+20% 暴擊率，敵人流血承受 25% 額外真實傷害',
+          4: '+25% 暴擊率，敵人流血承受 35% 額外真實傷害'
+        }
+      },
+      '迅捷射手': {
+        breakpoints: [2, 3, 4, 5],
+        icon: '🏹',
+        desc: '我方全隊獲得 10% 基礎攻速。迅捷射手英雄每次進行普攻時，可額外疊加攻速（最高累計 10 層）。(18.5 調整高階數值)',
+        effects: {
+          2: '每次普攻 +3% 攻擊速度',
+          3: '每次普攻 +5% 攻擊速度',
+          4: '每次普攻 +7% 攻擊速度 (18.5 調整)',
+          5: '每次普攻 +10% 攻擊速度 (18.5 調整)'
+        }
+      },
+      '獵手': {
+        breakpoints: [2, 3, 4, 5],
+        icon: '🎯',
+        desc: '獵手獲得物理攻擊加成；若獵手在數秒內持續鎖定同一目標未切換，會獲得額外傷害增幅（Damage Amp）。',
+        effects: {
+          2: '+20% 物理攻擊，專注目標額外 +10% 傷害增幅',
+          3: '+30% 物理攻擊，專注目標額外 +15% 傷害增幅',
+          4: '+40% 物理攻擊，專注目標額外 +20% 傷害增幅',
+          5: '+60% 物理攻擊，專注目標額外 +30% 傷害增幅'
+        }
+      },
+      '破壞者': {
+        breakpoints: [2, 4, 6],
+        icon: '⚔️',
+        desc: '天生獲得 10% 全能吸血，並造成額外傷害；對生命值低於 50% 的敵人造成雙倍額外傷害。',
+        effects: {
+          2: '10% 全能吸血，造成 12% 額外傷害（半血以下 24%）',
+          4: '10% 全能吸血，造成 25% 額外傷害（半血以下 50%）',
+          6: '10% 全能吸血，造成 40% 額外傷害（半血以下 80%）'
+        }
+      },
+      '幻化者': {
+        breakpoints: [2, 3, 4],
+        icon: '🌀',
+        desc: '天生被動：幻化者的技能會根據其額外物理攻擊（AD）或魔法攻擊（AP）何者較高而動態改變型態，並獲得較高側屬性的百分比加成。(18.6 強化 4 費雙型態)',
+        effects: {
+          2: '+25% 物理攻擊 或 魔法攻擊（依較高者決定型態）',
+          3: '+35% 物理攻擊 或 魔法攻擊（依較高者決定型態）',
+          4: '+50% 物理攻擊 或 魔法攻擊（依較高者決定型態）'
+        }
+      },
+      '喚物大師': {
+        breakpoints: [2, 3],
+        icon: '🤲',
+        desc: '大幅增強喚物大師英雄的個人專屬召喚物數值（約瑞科亡者賦予生命、阿祈爾砂兵/巨喙鳥賦予傷害、枷蘿增加刺藤攻擊次數）。',
+        effects: {
+          2: '啟動英雄各自專屬召喚物強化加成',
+          3: '所有召喚物強化效果提升 50%'
+        }
+      },
+      '奪命花妖': {
+        breakpoints: [1, 2],
+        icon: '🌺',
+        desc: '【索拉卡與費德提克】奪命花妖參與擊殺時會採集敵人靈魂，回復法力並治療我方生命最低的友軍。(18.5 調整為 7%)',
+        effects: {
+          1: '參與擊殺時回復 10 點法力值',
+          2: '參與擊殺時回復 10 點法力值，並為生命最低友軍回復 7% 最大生命值'
+        }
+      },
+      '宿敵': {
+        breakpoints: [1, 2],
+        icon: '⚡',
+        desc: '【卡力斯與雷葛爾】宿敵參與擊殺會累積獵殺層數（擊殺敵方宿敵獲得雙倍）。單人與雙人同場時觸發不同機制：',
+        effects: {
+          1: '【孤狼狩獵】卡力斯擊殺永久進化並自選額外副職（處刑/迅捷/破壞/魔導）；雷葛爾擊殺掉落金幣並疊加全隊物攻',
+          2: '【宿命聯手】允許兩人同時上陣，施放技能時互相賦予法力與治療協同強化 (18.6 強化協同)'
+        }
+      },
+      '刺荊之女': {
+        breakpoints: [1],
+        icon: '🥀',
+        desc: '【枷蘿專屬】枷蘿在場上召喚刺藤植物助戰，我方全隊獲得 5% 傷害減免；若場上同時存活 6 株以上植物，全隊減傷提升至 10%。',
+        effects: {
+          1: '全隊 +5% 傷害減免（場上 6 株植物以上提升至 +10% 減傷）'
+        }
+      },
+      '翡翠化身': {
+        breakpoints: [1],
+        icon: '🔶',
+        desc: '【塔里克專屬】備戰期可將一名友軍拖曳至最強的塔里克身上締結連結，使該友軍共同獲得塔里克「翡翠輝光」技能的護盾與戰鬥增益。',
+        effects: {
+          1: '締結翡翠守護連結，共享技能護盾與減傷增益'
+        }
+      },
+      '巨石化身': {
+        breakpoints: [1],
+        icon: '🗿',
+        desc: '【墨菲特專屬】墨菲特屹立不搖，每有一名敵方單位正在鎖定攻擊墨菲特，他便獲得額外物理防禦與魔法防禦。',
+        effects: {
+          1: '依鎖定自身的敵人數量疊加高額護甲與魔抗'
+        }
+      },
+      '月相調和': {
+        breakpoints: [1],
+        icon: '🌕',
+        desc: '【亞盧妮專屬】最強的亞盧妮每次施放技能後會切換月相。新月/半月以下時賦予全隊傷害減免；滿月以上時賦予全隊傷害增幅（Damage Amp）。',
+        effects: {
+          1: '每次施法輪轉月相，交替賦予全隊傷害減免與傷害增幅'
+        }
+      },
+      '賞金獵手': {
+        breakpoints: [1],
+        icon: '💰',
+        desc: '【達瑞文專屬】達瑞文在戰鬥中開啟專屬賞金懸賞小任務，完成擊殺條件即可領取豐厚金幣與裝備戰利品。',
+        effects: {
+          1: '開啟賞金獵殺任務，完成條件掉落金幣與戰利品法球'
+        }
+      },
+      '頂級掠食者': {
+        breakpoints: [1],
+        icon: '👑',
+        desc: '【遠古巨龍專屬】遠古巨龍體型龐大，佔據 2 個隊伍人口欄位，並為「峽谷巨獸」羈絆提供 +2 計數！',
+        effects: {
+          1: '佔據 2 人口欄位，峽谷巨獸羈絆計數 +2，吐息附帶真實傷害斬殺'
+        }
+      },
+      '綠林慈父': {
+        breakpoints: [1],
+        icon: '🌿',
+        desc: '【埃爾文專屬】埃爾文在棋盤上播下生命種子，隨回合生長出覆蓋戰場的森林生態區，賦予區域內友軍屬性加成。',
+        effects: {
+          1: '播種生長森林生態區棋格，強化區域內友軍'
+        }
+      },
+      '化身': {
+        breakpoints: [1],
+        icon: '🌟',
+        desc: '【拉克絲專屬】拉克絲可化身為 9 大起源之一（繁花/神木/女巫/黑荊棘/妖精/地獄火/月華/原始/日輝），且她所選的起源羈絆會計為 2 點（+2）！（可於左側診斷區切換起源）',
+        effects: {
+          1: '所選起源羈絆計數 +2，並將商店中其他拉克絲轉化為相同起源'
+        }
+      },
+      '原始林': {
+        breakpoints: [1],
+        icon: '🌳',
+        desc: '【茂凱專屬】每當有敵方單位在茂凱周圍 3 格內陣亡時，你最強的茂凱會永久獲得最大生命值成長。',
+        effects: {
+          1: '3 格內敵人陣亡時永久疊加最大生命值'
+        }
+      },
+      '腐蝕': {
+        breakpoints: [1],
+        icon: '🧪',
+        desc: '【寇格魔專屬】寇格魔的技能與攻擊會對後排目標同時施加破甲（Sunder，降物防）與減抗（Shred，降魔防）效果。',
+        effects: {
+          1: '攻擊與技能同時降低目標物理防禦與魔法防禦'
+        }
+      }
+    };
+
+    const HERO_DATA = [
+      // 1 費
+      { id: 'akali', name: '阿卡莉', cost: 1, role: 'dps', traits: ['地獄火使者', '幻化者', '破壞者'] },
+      { id: 'camille', name: '卡蜜兒', cost: 1, role: 'tank', traits: ['女巫', '破壞者'] },
+      { id: 'cinderling', name: '火種精靈', cost: 1, role: 'dps', traits: ['峽谷巨獸', '獵手'] },
+      { id: 'karma', name: '卡瑪', cost: 1, role: 'dps', traits: ['盛放繁花', '魔導師'] },
+      { id: 'kobuko', name: '柯布柯', cost: 1, role: 'tank', traits: ['百戰老兵', '武鬥家'] },
+      { id: 'leona', name: '雷歐娜', cost: 1, role: 'tank', traits: ['日輝之光', '捍衛者'] },
+      { id: 'ornn', name: '鄂爾', cost: 1, role: 'tank', traits: ['神木精靈', '捍衛者'] },
+      { id: 'pebbles', name: '小石子', cost: 1, role: 'support', traits: ['峽谷巨獸', '神諭者'] },
+      { id: 'rakan', name: '銳空', cost: 1, role: 'tank', traits: ['妖精', '重裝戰士', '先鋒'] },
+      { id: 'reksai', name: '雷珂煞', cost: 1, role: 'tank', traits: ['黑荊棘', '武鬥家'] },
+      { id: 'varus', name: '法洛士', cost: 1, role: 'dps', traits: ['地獄火使者', '迅捷射手'] },
+      { id: 'veigar', name: '維迦', cost: 1, role: 'dps', traits: ['黑荊棘', '百戰老兵', '魔導師'] },
+      { id: 'xayah', name: '剎雅', cost: 1, role: 'dps', traits: ['神木精靈', '妖精', '迅捷射手'] },
+      { id: 'yorick', name: '約瑞科', cost: 1, role: 'tank', traits: ['盛放繁花', '重裝戰士', '喚物大師'] },
+
+      // 2 費
+      { id: 'alistar', name: '亞歷斯塔', cost: 2, role: 'tank', traits: ['神木精靈', '武鬥家'] },
+      { id: 'caitlyn', name: '凱特琳', cost: 2, role: 'dps', traits: ['女巫', '獵手'] },
+      { id: 'elise', name: '伊莉絲', cost: 2, role: 'tank', traits: ['女巫', '先鋒'] },
+      { id: 'gromp', name: '啾吉', cost: 2, role: 'tank', traits: ['峽谷巨獸', '幻化者'] },
+      { id: 'kayle', name: '凱爾', cost: 2, role: 'dps', traits: ['日輝之光', '迅捷射手'] },
+      { id: 'leblanc', name: '勒布朗', cost: 2, role: 'dps', traits: ['神木精靈', '魔導師'] },
+      { id: 'murkwolf', name: '魔狼', cost: 2, role: 'dps', traits: ['峽谷巨獸', '破壞者'] },
+      { id: 'scuttlecrab', name: '河蟹', cost: 2, role: 'tank', traits: ['峽谷巨獸', '重裝戰士'] },
+      { id: 'sejuani', name: '史瓦妮', cost: 2, role: 'tank', traits: ['日輝之光', '重裝戰士'] },
+      { id: 'shen', name: '慎', cost: 2, role: 'tank', traits: ['地獄火使者', '捍衛者'] },
+      { id: 'teemo', name: '提摩', cost: 2, role: 'dps', traits: ['百戰老兵', '神諭者'] },
+      { id: 'warwick', name: '沃里克', cost: 2, role: 'tank', traits: ['黑荊棘', '破壞者'] },
+      { id: 'yunara', name: '尤娜拉', cost: 2, role: 'dps', traits: ['盛放繁花', '處刑者'] },
+
+      // 3 費
+      { id: 'azir', name: '阿祈爾', cost: 3, role: 'dps', traits: ['黑荊棘', '處刑者', '喚物大師'] },
+      { id: 'cassiopeia', name: '卡莎碧雅', cost: 3, role: 'dps', traits: ['女巫', '魔導師'] },
+      { id: 'diana', name: '黛安娜', cost: 3, role: 'dps', traits: ['月華之光', '破壞者', '先鋒'] },
+      { id: 'fiddlesticks', name: '費德提克', cost: 3, role: 'tank', traits: ['奪命花妖', '捍衛者', '魔導師'] },
+      { id: 'hecarim', name: '赫卡林', cost: 3, role: 'tank', traits: ['神木精靈', '先鋒'] },
+      { id: 'khazix', name: '卡力斯', cost: 3, role: 'dps', traits: ['宿敵'] },
+      { id: 'kogmaw', name: '寇格魔', cost: 3, role: 'dps', traits: ['腐蝕', '幻化者', '神諭者'] },
+      { id: 'krug', name: '石怪', cost: 3, role: 'tank', traits: ['峽谷巨獸', '武鬥家'] },
+      { id: 'mamabeak', name: '巨喙鳥媽媽', cost: 3, role: 'dps', traits: ['峽谷巨獸', '喚物大師', '迅捷射手'] },
+      { id: 'masteryi', name: '易大師', cost: 3, role: 'dps', traits: ['盛放繁花', '幻化者'] },
+      { id: 'rammus', name: '拉姆斯', cost: 3, role: 'tank', traits: ['百戰老兵', '捍衛者'] },
+      { id: 'rengar', name: '雷葛爾', cost: 3, role: 'dps', traits: ['宿敵'] },
+      { id: 'tristana', name: '崔絲塔娜', cost: 3, role: 'dps', traits: ['妖精', '百戰老兵', '獵手'] },
+      { id: 'vi', name: '菲艾', cost: 3, role: 'tank', traits: ['野性原始', '重裝戰士'] },
+
+      // 4 費
+      { id: 'ahri', name: '阿璃', cost: 4, role: 'dps', traits: ['盛放繁花', '魔導師'] },
+      { id: 'amumu', name: '阿姆姆', cost: 4, role: 'tank', traits: ['地獄火使者', '重裝戰士'] },
+      { id: 'aphelios', name: '亞菲利歐', cost: 4, role: 'dps', traits: ['月華之光', '迅捷射手'] },
+      { id: 'brambleback', name: '樹精長老', cost: 4, role: 'tank', traits: ['峽谷巨獸', '破壞者'] },
+      { id: 'ezreal', name: '伊澤瑞爾', cost: 4, role: 'dps', traits: ['神木精靈', '處刑者'] },
+      { id: 'lillia', name: '莉莉亞', cost: 4, role: 'tank', traits: ['妖精', '捍衛者'] },
+      { id: 'malphite', name: '墨菲特', cost: 4, role: 'tank', traits: ['黑荊棘', '巨石化身'] },
+      { id: 'morgana', name: '魔甘娜', cost: 4, role: 'support', traits: ['女巫', '神諭者'] },
+      { id: 'nidalee', name: '奈德麗', cost: 4, role: 'dps', traits: ['野性原始', '幻化者'] },
+      { id: 'sentinel', name: '哨兵', cost: 4, role: 'tank', traits: ['峽谷巨獸', '先鋒', '神諭者'] },
+      { id: 'sett', name: '賽特', cost: 4, role: 'tank', traits: ['盛放繁花', '武鬥家'] },
+      { id: 'sivir', name: '希維爾', cost: 4, role: 'dps', traits: ['野性原始', '獵手'] },
+      { id: 'soraka', name: '索拉卡', cost: 4, role: 'dps', traits: ['奪命花妖', '處刑者'] },
+      { id: 'zyra', name: '枷蘿', cost: 4, role: 'dps', traits: ['刺荊之女', '喚物大師'] },
+
+      // 5 費
+      { id: 'alune', name: '亞盧妮', cost: 5, role: 'dps', traits: ['月相調和', '月華之光', '魔導師'] },
+      { id: 'ashe', name: '艾希', cost: 5, role: 'dps', traits: ['盛放繁花', '獵手'] },
+      { id: 'draven', name: '達瑞文', cost: 5, role: 'dps', traits: ['賞金獵手'] },
+      { id: 'elderdragon', name: '遠古巨龍', cost: 5, role: 'tank', traits: ['頂級掠食者', '峽谷巨獸'] },
+      { id: 'gnar', name: '吶兒', cost: 5, role: 'tank', traits: ['神木精靈', '百戰老兵', '武鬥家'] },
+      { id: 'ivern', name: '埃爾文', cost: 5, role: 'support', traits: ['綠林慈父'] },
+      { id: 'kennen', name: '凱能', cost: 5, role: 'dps', traits: ['地獄火使者', '處刑者'] },
+      { id: 'lux', name: '拉克絲', cost: 5, role: 'dps', traits: ['化身'] },
+      { id: 'maokai', name: '茂凱', cost: 5, role: 'tank', traits: ['原始林', '重裝戰士'] },
+      { id: 'taric', name: '塔里克', cost: 5, role: 'tank', traits: ['翡翠化身', '先鋒'] }
+    ];
+
+    const ALL_TRAITS = Array.from(new Set(HERO_DATA.flatMap(h => h.traits))).sort();
+    const LUX_ORIGINS = ['盛放繁花', '神木精靈', '女巫', '黑荊棘', '妖精', '地獄火使者', '月華之光', '野性原始', '日輝之光'];
+
+    // S18.6 數據網站 (MetaTFT / OP.GG / Mobalytics / Tactics.tools) 實戰統計熱門陣容資料庫
+    const META_COMPS_DB = [
+      {
+        id: 'comp_karma_blossom_9',
+        name: '🌸 九盛放繁花 神火阿璃/拉克絲',
+        tier: 'S',
+        source: 'MetaTFT / OP.GG 18.6',
+        stats: 'S18.6 實戰統計區間（MetaTFT / OP.GG 歷史榜單）：平均名次 ~3.7–4.1',
+        playstyle: 'Fast 8 升 9',
+        luxOrigin: '盛放繁花',
+        coreTraits: '9 盛放繁花 ｜ 2 重裝戰士 ｜ 2 魔導師 ｜ 1 化身',
+        carry: { id: 'ahri', name: '阿璃 (4費) / 拉克絲 (5費)', desc: '藍Buff/法爆/科技槍｜拉克絲：青龍刀/大天使' },
+        tank: { id: 'sett', name: '賽特 (4費) / 約瑞科 (1費)', desc: '狂徒/石像鬼/救贖' },
+        strategy: '【MetaTFT S18.6 榜首】18.6 大幅強化 7/9 盛放繁花（+55%/65% 雙攻），每回合商店升級「神火（Wisps）」滾雪球。升 9 等放入「繁花化身」拉克絲（計 +2 盛放繁花，且技能使首個命中目標承受 18% 額外傷害）直衝 9 繁花大成！',
+        targetLevel: 9,
+        champions: ['karma', 'yorick', 'yunara', 'masteryi', 'ahri', 'sett', 'ashe', 'rakan', 'lux'],
+        positions: [
+          { heroId: 'yorick', slot: 1 },
+          { heroId: 'rakan', slot: 2 },
+          { heroId: 'sett', slot: 3 },
+          { heroId: 'masteryi', slot: 4 },
+          { heroId: 'yunara', slot: 21 },
+          { heroId: 'karma', slot: 23 },
+          { heroId: 'ahri', slot: 24 },
+          { heroId: 'ashe', slot: 26 },
+          { heroId: 'lux', slot: 27 }
+        ]
+      },
+      {
+        id: 'comp_elder_dragon_95',
+        name: '🐲 七峽谷巨獸 霸主樹精/遠古龍九五',
+        tier: 'S',
+        source: 'Mobalytics / MetaTFT 18.6',
+        stats: 'S18.6 實戰統計區間（MetaTFT / OP.GG 歷史榜單）：前四率 ~55%–60%+',
+        playstyle: '速 8 升 9 九五',
+        coreTraits: '7 峽谷巨獸 ｜ 2 先鋒 ｜ 2 神諭者 ｜ 1 頂級掠食者',
+        carry: { id: 'brambleback', name: '樹精長老 (4費) / 遠古巨龍 (5費)', desc: '霸主印記+泰坦/飲血/血手｜巨龍：羊刀/無盡/巨殺' },
+        tank: { id: 'sentinel', name: '哨兵 (4費) / 石怪 (3費)', desc: '狂徒/反甲/龍爪' },
+        strategy: '【Mobalytics 18.6 強推】3 峽谷將「霸主印記（Alpha Mark）」交給樹精長老打穿前排，5 峽谷每 3 戰商店全刷巨獸免費追星；上 9 等補入佔 2 人口且計 +2 峽谷的「遠古巨龍」湊齊 7 峽谷巨獸每 5 秒疊加雙攻雙抗！',
+        targetLevel: 9,
+        champions: ['cinderling', 'pebbles', 'gromp', 'krug', 'brambleback', 'sentinel', 'taric', 'elderdragon'],
+        positions: [
+          { heroId: 'gromp', slot: 0 },
+          { heroId: 'krug', slot: 1 },
+          { heroId: 'brambleback', slot: 2 },
+          { heroId: 'sentinel', slot: 3 },
+          { heroId: 'taric', slot: 4 },
+          { heroId: 'pebbles', slot: 21 },
+          { heroId: 'cinderling', slot: 24 },
+          { heroId: 'elderdragon', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_elderwood_maokai_7',
+        name: '🌲 七神木精靈 原始林茂凱/伊澤瑞爾',
+        tier: 'S',
+        source: 'MetaTFT / OP.GG 18.6',
+        stats: '',
+        playstyle: '標準 8/9 等營運',
+        luxOrigin: '神木精靈',
+        coreTraits: '7 神木精靈 ｜ 2 武鬥家 ｜ 2 捍衛者 ｜ 1 原始林 ｜ 1 化身',
+        carry: { id: 'ezreal', name: '伊澤瑞爾 (4費) / 拉克絲 (5費)', desc: '無盡/最後耳語/紅Buff｜拉克絲：青龍刀/法爆' },
+        tank: { id: 'maokai', name: '茂凱 (5費) / 吶兒 (5費)', desc: '狂徒/石像鬼/救贖（3格內陣亡永久加最大生命）' },
+        strategy: '【MetaTFT 18.6 頂尖陣】神木精靈植物放前排化為「石樹皮樹」抗傷，後排化為「生命之花」。搭配 5 費茂凱（原始林無限成長生命）與「神木化身」拉克絲（+2 神木，施法賦予全隊 +5% 最大生命），坦度與輸出兼具！',
+        targetLevel: 9,
+        champions: ['ornn', 'xayah', 'alistar', 'hecarim', 'ezreal', 'gnar', 'maokai', 'lux', 'rakan'],
+        positions: [
+          { heroId: 'ornn', slot: 1 },
+          { heroId: 'alistar', slot: 2 },
+          { heroId: 'maokai', slot: 3 },
+          { heroId: 'gnar', slot: 4 },
+          { heroId: 'hecarim', slot: 5 },
+          { heroId: 'rakan', slot: 8 },
+          { heroId: 'xayah', slot: 21 },
+          { heroId: 'ezreal', slot: 25 },
+          { heroId: 'lux', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_eclipse_lunar_solar',
+        name: '🌘 日蝕雙生處決 亞菲利歐/凱爾/塔里克',
+        tier: 'S',
+        source: 'MetaTFT / Tactics.tools 18.6',
+        stats: '',
+        playstyle: '7/8 等慢 D 三星',
+        coreTraits: '1 日蝕(隱藏) ｜ 3 月華之光 ｜ 3 日輝之光 ｜ 2 迅捷射手 ｜ 2 先鋒',
+        carry: { id: 'aphelios', name: '亞菲利歐 (4費) / 凱爾 (2費3星)', desc: '羊刀/海妖之怒/無盡｜凱爾：羊刀/科技槍' },
+        tank: { id: 'taric', name: '塔里克 (5費) / 史瓦妮 (2費3星)', desc: '翡翠化身連結主坦｜板甲/狂徒/日炎' },
+        strategy: '【Tactics.tools 高勝率】同時湊齊 3 月華之光 + 3 日輝之光觸發隱藏【日蝕】羈絆（開戰 8 秒後每 3.5 秒直接處決低血量敵軍）。前排用塔里克「翡翠化身」連結史瓦妮或黛安娜共享護盾，拖入 8 秒後瞬間清場！',
+        targetLevel: 8,
+        champions: ['leona', 'kayle', 'sejuani', 'diana', 'aphelios', 'alune', 'taric', 'rakan'],
+        positions: [
+          { heroId: 'leona', slot: 1 },
+          { heroId: 'sejuani', slot: 2 },
+          { heroId: 'taric', slot: 3 },
+          { heroId: 'rakan', slot: 4 },
+          { heroId: 'diana', slot: 8 },
+          { heroId: 'kayle', slot: 22 },
+          { heroId: 'alune', slot: 24 },
+          { heroId: 'aphelios', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_blackthorn_lux_malphite',
+        name: '🥀 六黑荊棘控場 巨石墨菲特/阿祈爾',
+        tier: 'A+',
+        source: 'MetaTFT / OP.GG 18.6',
+        stats: '',
+        playstyle: 'Fast 8 獻祭流',
+        luxOrigin: '黑荊棘',
+        coreTraits: '6 黑荊棘 ｜ 3 喚物大師 ｜ 1 巨石化身 ｜ 1 化身',
+        carry: { id: 'azir', name: '阿祈爾 (3費3星) / 拉克絲 (5費)', desc: '納什/羊刀/法爆｜黑荊棘拉克絲：1.25秒群體暈眩' },
+        tank: { id: 'malphite', name: '墨菲特 (4費)', desc: '單頂聚怪疊雙抗/石像鬼/狂徒/救贖' },
+        strategy: '【18.6 控制流代表】開戰獻祭黑荊棘祭壇友軍賦予全隊巨額生命與 50% 強化；搭配「黑荊棘化身」拉克絲（+2 黑荊棘且技能附帶 1.25 秒群體暈眩）與墨菲特「巨石化身」單頂聚怪，專剋衝排與賭狗陣！',
+        targetLevel: 8,
+        champions: ['reksai', 'veigar', 'warwick', 'azir', 'malphite', 'lux', 'yorick', 'zyra'],
+        positions: [
+          { heroId: 'malphite', slot: 3 },
+          { heroId: 'reksai', slot: 8 },
+          { heroId: 'warwick', slot: 9 },
+          { heroId: 'yorick', slot: 11 },
+          { heroId: 'veigar', slot: 21 },
+          { heroId: 'zyra', slot: 23 },
+          { heroId: 'azir', slot: 25 },
+          { heroId: 'lux', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_coven_morgana_essence',
+        name: '🔮 五女巫暗夜儀式 魔甘娜/索拉卡',
+        tier: 'A+',
+        source: 'Mobalytics 18.6',
+        stats: '',
+        playstyle: '疊精華提現 Fast 8',
+        coreTraits: '5 女巫 ｜ 2 奪命花妖 ｜ 2 神諭者 ｜ 2 先鋒',
+        carry: { id: 'morgana', name: '魔甘娜 (4費) / 索拉卡 (4費)', desc: '青龍刀/法爆/鬼書｜索拉卡：藍Buff/大天使' },
+        tank: { id: 'sentinel', name: '哨兵 (4費) / 費德提克 (3費)', desc: '離子火花/狂徒/石像鬼' },
+        strategy: '【Mobalytics 高上限收菜】前期開 3 女巫透過擊殺與落敗快速累積「精華（Essence）」，滿 40 精華後擇機提現戰利品轉連勝，8 等湊齊 5 女巫 + 雙奪命花妖（索拉卡、費德提克擊殺回魔回血）鎖血吃雞！',
+        targetLevel: 8,
+        champions: ['camille', 'caitlyn', 'elise', 'cassiopeia', 'morgana', 'fiddlesticks', 'soraka', 'sentinel'],
+        positions: [
+          { heroId: 'camille', slot: 1 },
+          { heroId: 'elise', slot: 2 },
+          { heroId: 'sentinel', slot: 3 },
+          { heroId: 'fiddlesticks', slot: 4 },
+          { heroId: 'caitlyn', slot: 21 },
+          { heroId: 'cassiopeia', slot: 23 },
+          { heroId: 'soraka', slot: 25 },
+          { heroId: 'morgana', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_veteran_tristana_gnar',
+        name: '🎖️ 五百戰老兵 18.6 遠程強化崔絲塔娜',
+        tier: 'A+',
+        source: 'OP.GG 18.6 版本強勢',
+        stats: '',
+        playstyle: '7 等慢 D 三星',
+        coreTraits: '5 百戰老兵 ｜ 3 獵手 ｜ 3 武鬥家',
+        carry: { id: 'tristana', name: '崔絲塔娜 (3費3星) / 希維爾 (4費)', desc: '羊刀/無盡/最後耳語（受封BFF騎士享30%攻速與生命）' },
+        tank: { id: 'gnar', name: '吶兒 (5費) / 拉姆斯 (3費3星)', desc: '反甲/狂徒/龍爪' },
+        strategy: '【18.6 版本紅利】18.6 將百戰老兵「毛茸茸好朋友（BFF）」對遠程騎士的加成強化至 15/30/38%！在 7 等慢 D 三星崔絲塔娜與拉姆斯，讓崔絲塔娜站 BFF 鄰格受封騎士，搭配 3 獵手瞬間融化敵方前排。',
+        targetLevel: 8,
+        champions: ['kobuko', 'veigar', 'teemo', 'rammus', 'tristana', 'gnar', 'caitlyn', 'sivir'],
+        positions: [
+          { heroId: 'kobuko', slot: 1 },
+          { heroId: 'rammus', slot: 2 },
+          { heroId: 'gnar', slot: 3 },
+          { heroId: 'veigar', slot: 21 },
+          { heroId: 'teemo', slot: 22 },
+          { heroId: 'caitlyn', slot: 24 },
+          { heroId: 'sivir', slot: 25 },
+          { heroId: 'tristana', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_wildheart_rivals',
+        name: '🐾 四野性原始・宿敵雙刺 卡力斯/雷葛爾',
+        tier: 'A',
+        source: 'MetaTFT 18.6',
+        stats: '',
+        playstyle: '7/8 等雙三星宿敵',
+        luxOrigin: '野性原始',
+        coreTraits: '4 野性原始 ｜ 2 宿敵 ｜ 3 幻化者 ｜ 1 化身',
+        carry: { id: 'khazix', name: '卡力斯 (3費3星) & 雷葛爾 (3費3星)', desc: '夜色緣界/正義手套/無盡（雙人同場技能協同強化）' },
+        tank: { id: 'vi', name: '菲艾 (3費3星) / 奈德麗 (4費)', desc: '泰坦/血手/飲血劍' },
+        strategy: '【雙刺客協同流】前期單上卡力斯或雷葛爾疊「宿敵」擊殺獎勵，雙雙升至 2/3 星後同時上場觸發（2）宿敵技能強化！搭配「野性原始」巨熊祝福（12% 斬殺）或猛虎祝福（攻速爆發），切入後排秒殺主 C。',
+        targetLevel: 8,
+        champions: ['khazix', 'rengar', 'vi', 'nidalee', 'sivir', 'lux', 'gromp', 'masteryi'],
+        positions: [
+          { heroId: 'gromp', slot: 1 },
+          { heroId: 'vi', slot: 2 },
+          { heroId: 'nidalee', slot: 3 },
+          { heroId: 'masteryi', slot: 4 },
+          { heroId: 'khazix', slot: 6 },
+          { heroId: 'rengar', slot: 7 },
+          { heroId: 'sivir', slot: 25 },
+          { heroId: 'lux', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_juggernaut_hellfire',
+        name: '🔥 五地獄火四重裝 燒商店凱能/阿姆姆',
+        tier: 'A',
+        source: 'OP.GG / MetaTFT 18.6',
+        stats: '',
+        playstyle: '連勝燒商店 Fast 8',
+        coreTraits: '5 地獄火使者 ｜ 4 重裝戰士 ｜ 2 處刑者',
+        carry: { id: 'kennen', name: '凱能 (5費) / 索拉卡 (4費)', desc: '鬼書/法爆/正義手套（技能暴擊附帶真傷灼燒與流血）' },
+        tank: { id: 'amumu', name: '阿姆姆 (4費) / 茂凱 (5費)', desc: '重裝30%減傷/反甲/龍爪/狂徒' },
+        strategy: '【高節奏升等流】利用（3）/（5）地獄火使者「戰鬥結束點燃未買商店格，下回合保證刷出高 1 費英雄」的機制快速白嫖 4 費與 5 費卡，前排 4 重裝戰士硬扛，後排凱能與索拉卡雙處刑者暴擊清場。',
+        targetLevel: 8,
+        champions: ['akali', 'varus', 'shen', 'amumu', 'kennen', 'yorick', 'sejuani', 'maokai'],
+        positions: [
+          { heroId: 'yorick', slot: 1 },
+          { heroId: 'shen', slot: 2 },
+          { heroId: 'amumu', slot: 3 },
+          { heroId: 'maokai', slot: 4 },
+          { heroId: 'sejuani', slot: 5 },
+          { heroId: 'akali', slot: 7 },
+          { heroId: 'varus', slot: 25 },
+          { heroId: 'kennen', slot: 26 }
+        ]
+      },
+      {
+        id: 'comp_faerie_lillia_xayah',
+        name: '🧚 四妖精四捍衛 黃金皮克斯莉莉亞/亞菲利歐',
+        tier: 'A',
+        source: 'MetaTFT 18.6',
+        stats: '',
+        playstyle: '標準 8 等營運',
+        coreTraits: '4 妖精 ｜ 4 捍衛者 ｜ 2 迅捷射手',
+        carry: { id: 'aphelios', name: '亞菲利歐 (4費) / 剎雅 (1費3星)', desc: '羊刀/無盡/巨殺（吸引黃金皮克斯打錢+雙攻加成）' },
+        tank: { id: 'lillia', name: '莉莉亞 (4費) / 費德提克 (3費)', desc: '離子火花/狂徒/冕衛（享4捍衛者+60雙抗）' },
+        strategy: '【穩健經濟陣】4 妖精召喚「黃金皮克斯」，在賦予友軍 +7% 雙攻與半血治療的同時機率掉落金幣；前排 4 捍衛者莉莉亞與鄂爾提供全隊雙抗，後排雙迅捷射手穩定收割。',
+        targetLevel: 8,
+        champions: ['rakan', 'xayah', 'tristana', 'lillia', 'ornn', 'leona', 'fiddlesticks', 'aphelios'],
+        positions: [
+          { heroId: 'ornn', slot: 1 },
+          { heroId: 'leona', slot: 2 },
+          { heroId: 'lillia', slot: 3 },
+          { heroId: 'fiddlesticks', slot: 4 },
+          { heroId: 'rakan', slot: 5 },
+          { heroId: 'xayah', slot: 21 },
+          { heroId: 'tristana', slot: 24 },
+          { heroId: 'aphelios', slot: 26 }
+        ]
+      }
+    ];
+
+    const BOARD_ROWS = 4;
+    const BOARD_COLS = 7;
+    let boardState = Array(BOARD_ROWS * BOARD_COLS).fill(null);
+    let currentLevel = 9; // 預設人口等級 (1~10)
+    let luxOrigin = '盛放繁花'; // 拉克絲「化身」所選起源 (+2 該起源計數)
+    let currentTab = 'meta'; // 預設啟動 OP.GG 陣容導航
+    let ghostCompIndex = null; // 當前站位預覽導航索引
+    let selectedCostFilter = 'all';
+    let selectedTraitFilter = 'all';
+    let searchQuery = '';
+
+    // 浮動 Toast 提示函式
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast-msg toast-${type}`;
+      toast.innerHTML = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-12px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 2500);
+    }
+
+    // 人口等級切換與更新
+    function changeLevel(delta) {
+      const newLevel = Math.min(10, Math.max(1, currentLevel + delta));
+      if (newLevel !== currentLevel) {
+        currentLevel = newLevel;
+        updateLevelDisplay();
+        renderBoard();
+        showToast(`🎮 已調整人口等級為 <b>${currentLevel} 等</b> (上限 ${currentLevel} 人)`, 'info');
+      }
+    }
+
+    function updateLevelDisplay() {
+      const lvlDisp = document.getElementById('levelDisplay');
+      const maxCap = document.getElementById('maxCapacity');
+      if (lvlDisp) lvlDisp.innerText = `${currentLevel} 等`;
+      if (maxCap) maxCap.innerText = currentLevel;
+    }
+
+    // 計算單一英雄佔用的人口數 (遠古巨龍佔 2 人口，其餘 1 人口)
+    function getHeroPopCost(heroId) {
+      if (!heroId) return 0;
+      return heroId === 'elderdragon' ? 2 : 1;
+    }
+
+    // 計算當前棋盤總佔用人口數
+    function getBoardPopCount(state = boardState) {
+      return state.reduce((sum, id) => sum + getHeroPopCost(id), 0);
+    }
+
+    // 切換拉克絲「化身」起源 (+2 起源特質計數)
+    function setLuxOrigin(newOrigin) {
+      if (LUX_ORIGINS.includes(newOrigin)) {
+        luxOrigin = newOrigin;
+        renderBoard();
+        showToast(`🌟 已將拉克絲【化身】起源切換為「<b>${luxOrigin} (+2)</b>」！`, 'success');
+      }
+    }
+
+    // 統一計算場上不重複英雄的特質計數 (含遠古巨龍 +2 峽谷、拉克絲 +2 起源、日蝕隱藏羈絆)
+    function computeBoardTraits(activeHeroIds) {
+      const traitCounts = {};
+      const traitHeroes = {};
+      let tankCount = 0;
+      let dpsCount = 0;
+
+      activeHeroIds.forEach(id => {
+        const hero = HERO_DATA.find(h => h.id === id);
+        if (!hero) return;
+        if (hero.role === 'tank') tankCount++;
+        if (hero.role === 'dps') dpsCount++;
+
+        hero.traits.forEach(trait => {
+          if (!traitCounts[trait]) {
+            traitCounts[trait] = 0;
+            traitHeroes[trait] = [];
+          }
+          // 遠古巨龍「頂級掠食者」被動：對「峽谷巨獸」提供 +2 計數
+          const weight = (hero.id === 'elderdragon' && trait === '峽谷巨獸') ? 2 : 1;
+          traitCounts[trait] += weight;
+          traitHeroes[trait].push(weight > 1 ? `${hero.name}(+2)` : hero.name);
+        });
+
+        // 拉克絲「化身」被動：對所選起源提供 +2 計數
+        if (hero.id === 'lux' && luxOrigin) {
+          if (!traitCounts[luxOrigin]) {
+            traitCounts[luxOrigin] = 0;
+            traitHeroes[luxOrigin] = [];
+          }
+          traitCounts[luxOrigin] += 2;
+          traitHeroes[luxOrigin].push(`拉克絲(+2)`);
+        }
+      });
+
+      // 隱藏跨系羈絆【日蝕】：同時達成 3 月華之光 + 3 日輝之光
+      if ((traitCounts['月華之光'] || 0) >= 3 && (traitCounts['日輝之光'] || 0) >= 3) {
+        traitCounts['日蝕'] = 1;
+        traitHeroes['日蝕'] = ['3月華之光 + 3日輝之光'];
+      }
+
+      return { traitCounts, traitHeroes, tankCount, dpsCount };
+    }
+
+    function initBoard() {
+      const board = document.getElementById('hexBoard');
+      board.innerHTML = '';
+
+      for (let r = 0; r < BOARD_ROWS; r++) {
+        const row = document.createElement('div');
+        row.className = `hex-row ${r % 2 === 1 ? 'offset' : ''}`;
+        for (let c = 0; c < BOARD_COLS; c++) {
+          const index = r * BOARD_COLS + c;
+          const slot = document.createElement('div');
+          slot.className = 'hex-slot';
+          slot.dataset.index = index;
+
+          slot.addEventListener('dragover', handleDragOver);
+          slot.addEventListener('dragleave', handleDragLeave);
+          slot.addEventListener('drop', handleDrop);
+          slot.addEventListener('click', () => handleSlotClick(index));
+
+          row.appendChild(slot);
+        }
+        board.appendChild(row);
+      }
+      renderBoard();
+      updateLevelDisplay();
+    }
+
+    function renderBoard() {
+      const slots = document.querySelectorAll('.hex-slot');
+      const placedCount = getBoardPopCount(boardState);
+
+      slots.forEach((slot, index) => {
+        const heroId = boardState[index];
+        slot.innerHTML = '';
+        slot.classList.remove('occupied');
+        slot.classList.remove('ghost-target');
+
+        if (heroId) {
+          slot.classList.add('occupied');
+          const hero = HERO_DATA.find(h => h.id === heroId);
+          if (hero) {
+            const unit = document.createElement('div');
+            unit.className = `board-unit cost-${hero.cost}`;
+            unit.draggable = true;
+            let extraSubTag = '';
+            if (hero.id === 'elderdragon') {
+              extraSubTag = `<div style="font-size:0.6rem;color:#fde047;margin-top:1px;">2人口/+2峽谷</div>`;
+            } else if (hero.id === 'lux') {
+              extraSubTag = `<div style="font-size:0.6rem;color:#fde047;margin-top:1px;">+${luxOrigin.slice(0, 2)}2</div>`;
+            }
+            unit.innerHTML = `
+              <div class="remove-btn" onclick="removeHeroFromSlot(event, ${index})">✕</div>
+              <div class="unit-cost">${hero.cost}</div>
+              <div class="unit-name">${hero.name}</div>
+              ${extraSubTag}
+            `;
+            unit.addEventListener('dragstart', (e) => {
+              e.dataTransfer.setData('text/plain', JSON.stringify({ heroId: hero.id, fromSlot: index }));
+            });
+            slot.appendChild(unit);
+          }
+        } else if (ghostCompIndex !== null) {
+          // 渲染站位導航幽靈投影 (未放置的格子顯示目標建議英雄，支援官方榜單與自訂收藏陣容)
+          const allComps = typeof getAllComps === 'function' ? getAllComps() : META_COMPS_DB;
+          const comp = allComps[ghostCompIndex];
+          if (comp) {
+            const pos = comp.positions.find(p => p.slot === index);
+            if (pos) {
+              const targetHero = HERO_DATA.find(h => h.id === pos.heroId);
+              if (targetHero) {
+                slot.classList.add('ghost-target');
+                slot.innerHTML = `
+                  <div class="ghost-unit-preview" title="建議站位：${targetHero.name} (${targetHero.cost}費)">
+                    <span class="ghost-icon">📍</span>
+                    <span>${targetHero.name}</span>
+                    <span style="font-size:0.62rem;opacity:0.8;">(${targetHero.cost}費)</span>
+                  </div>
+                `;
+              }
+            }
+          }
+        }
+      });
+
+      const placedElem = document.getElementById('placedCount');
+      if (placedElem) placedElem.innerText = placedCount;
+
+      const capBadge = document.getElementById('capacityBadge');
+      if (capBadge) {
+        if (placedCount > currentLevel) {
+          capBadge.classList.add('overflow');
+        } else {
+          capBadge.classList.remove('overflow');
+        }
+      }
+
+      updateTraitsAndDiagnosis();
+      updateRecommendations();
+      if (typeof renderMetaCompsView === 'function') {
+        renderMetaCompsView();
+      }
+      if (currentTab === 'cost') renderCostLibrary();
+      if (currentTab === 'trait') {
+        initTraitChips();
+        renderTraitLibrary();
+      }
+    }
+
+    function removeHeroFromSlot(e, index) {
+      e.stopPropagation();
+      boardState[index] = null;
+      renderBoard();
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    // 棋盤拖曳：支援「位置交換 (Swap)」，並在新增時執行人口容量防呆 (含遠古巨龍 2 人口檢查)
+    function handleDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const targetIndex = parseInt(e.currentTarget.dataset.index);
+
+      try {
+        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+        if (data.heroId) {
+          const fromSlot = data.fromSlot;
+          const existingTargetHero = boardState[targetIndex];
+
+          if (fromSlot !== undefined && fromSlot !== null) {
+            // 棋盤內部移動／交換（不受人口上限限制）
+            if (existingTargetHero) {
+              boardState[fromSlot] = existingTargetHero;
+              boardState[targetIndex] = data.heroId;
+            } else {
+              boardState[fromSlot] = null;
+              boardState[targetIndex] = data.heroId;
+            }
+          } else {
+            // 從英雄庫放入新英雄：檢查人口上限 (考慮遠古巨龍佔 2 人口)
+            const currentPop = getBoardPopCount(boardState);
+            const incomingCost = getHeroPopCost(data.heroId);
+            const replacedCost = getHeroPopCost(existingTargetHero);
+            const nextPop = currentPop - replacedCost + incomingCost;
+
+            if (nextPop > currentLevel) {
+              if (incomingCost === 2) {
+                showToast(`⚠️ <b>遠古巨龍</b>需佔據 <b>2 人口</b>！當前人口 (${currentPop}/${currentLevel}) 空間不足。`, 'warning');
+              } else {
+                showToast(`⚠️ 已達人口上限 (<b>${currentPop}/${currentLevel}</b>)！請先升級人口或拖曳至在場棋子替換。`, 'warning');
+              }
+              return;
+            }
+            boardState[targetIndex] = data.heroId;
+          }
+          renderBoard();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function handleSlotClick(index) {
+      if (boardState[index]) {
+        boardState[index] = null;
+        renderBoard();
+      }
+    }
+
+    // 點擊卡片快速上陣：檢查人口上限 (含遠古巨龍 2 人口檢查)
+    function addHeroToFirstAvailable(heroId) {
+      const currentPop = getBoardPopCount(boardState);
+      const incomingCost = getHeroPopCost(heroId);
+      if (currentPop + incomingCost > currentLevel) {
+        if (incomingCost === 2) {
+          showToast(`⚠️ <b>遠古巨龍</b>需佔據 <b>2 人口</b>！當前人口 (${currentPop}/${currentLevel}) 空間不足，請先點擊 [+] 提升等級。`, 'warning');
+        } else {
+          showToast(`⚠️ 已達人口上限 (<b>${currentPop}/${currentLevel}</b>)！請先點擊上方 [+] 提升人口等級。`, 'warning');
+        }
+        return;
+      }
+      const emptyIndex = boardState.findIndex(id => id === null);
+      if (emptyIndex !== -1) {
+        boardState[emptyIndex] = heroId;
+        renderBoard();
+      } else {
+        showToast('棋盤已滿！請先移除部分英雄或直接拖曳替換。', 'warning');
+      }
+    }
+
+    function createHeroCard(hero) {
+      const card = document.createElement('div');
+      const isOnBoard = boardState.includes(hero.id);
+      card.className = `hero-card cost-border-${hero.cost} ${isOnBoard ? 'is-on-board' : ''}`;
+      card.draggable = true;
+      card.title = isOnBoard ? `${hero.name} (已在棋盤上，點擊或拖曳可再放置)` : `點擊或拖曳 ${hero.name} 上陣`;
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="card-name">${isOnBoard ? '✔ ' : ''}${hero.name}</span>
+          <span class="card-cost-badge cost-tag-${hero.cost}">${hero.cost}費</span>
+        </div>
+        <div class="card-traits">
+          ${hero.traits.map(t => `<span class="card-trait-tag">${t}</span>`).join('')}
+        </div>
+      `;
+
+      card.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', JSON.stringify({ heroId: hero.id, fromSlot: null }));
+      });
+      card.addEventListener('click', () => addHeroToFirstAvailable(hero.id));
+      return card;
+    }
+
+    // 懸停 Tooltip 核心更新：同時顯示「能力敘述」與「擁有該羈絆的英雄清單」
+    const tooltip = document.getElementById('traitTooltip');
+    const ttIcon = document.getElementById('ttIcon');
+    const ttTitle = document.getElementById('ttTitle');
+    const ttDesc = document.getElementById('ttDesc');
+    const ttTiers = document.getElementById('ttTiers');
+    const ttHeroes = document.getElementById('ttHeroes');
+
+    function showTraitTooltip(e, traitName, currentCount) {
+      const cfg = TRAIT_CONFIG[traitName] || {
+        breakpoints: [2, 4],
+        icon: '⭐',
+        desc: '這是一個強力的團隊特性。',
+        effects: { 2: '獲得基礎增益', 4: '獲得大幅提升' }
+      };
+
+      ttIcon.innerText = cfg.icon;
+      ttTitle.innerText = `${traitName} (${currentCount} 點計數)`;
+      ttDesc.innerText = cfg.desc;
+
+      // 渲染門檻數值
+      ttTiers.innerHTML = '';
+      cfg.breakpoints.forEach(bp => {
+        const row = document.createElement('div');
+        const isReached = currentCount >= bp;
+        row.className = `tooltip-tier-row ${isReached ? 'active' : ''}`;
+        const eff = cfg.effects && cfg.effects[bp] ? cfg.effects[bp] : '獲得強化效果';
+        row.innerHTML = `<span class="tooltip-tier-num">(${bp})</span> <span>${eff}</span>`;
+        ttTiers.appendChild(row);
+      });
+
+      // 渲染擁有此羈絆的全體英雄名冊 (嚴格採用唯一英雄 ID)
+      ttHeroes.innerHTML = '';
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      let traitHeroes = [];
+      if (traitName === '日蝕') {
+        traitHeroes = HERO_DATA.filter(h => h.traits.includes('月華之光') || h.traits.includes('日輝之光'));
+      } else {
+        traitHeroes = HERO_DATA.filter(h => h.traits.includes(traitName) || (h.id === 'lux' && luxOrigin === traitName));
+      }
+
+      // 按費用由低到高排列英雄
+      traitHeroes.sort((a, b) => a.cost - b.cost);
+
+      traitHeroes.forEach(hero => {
+        const isOnBoard = activeHeroIds.includes(hero.id);
+        const chip = document.createElement('div');
+        chip.className = `tt-hero-chip ${isOnBoard ? 'on-board' : ''}`;
+        const extraNote = (hero.id === 'elderdragon' && traitName === '峽谷巨獸') || (hero.id === 'lux' && traitName === luxOrigin) ? ' +2' : '';
+        chip.innerHTML = `
+          <span class="tt-hero-cost-dot cost-dot-${hero.cost}"></span>
+          <span>${hero.name}${extraNote}</span>
+          <span style="font-size: 0.65rem; color: #94a3b8;">(${hero.cost}費)</span>
+        `;
+        ttHeroes.appendChild(chip);
+      });
+
+      tooltip.style.display = 'block';
+      moveTraitTooltip(e);
+    }
+
+    function moveTraitTooltip(e) {
+      const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : window.innerWidth / 2);
+      const clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : window.innerHeight / 3);
+      const ttRect = tooltip.getBoundingClientRect();
+      const ttW = ttRect.width || 335;
+      const ttH = ttRect.height || 260;
+
+      let x = clientX + 16;
+      let y = clientY - 20;
+
+      if (x + ttW + 12 > window.innerWidth) x = clientX - ttW - 16;
+      if (y + ttH + 12 > window.innerHeight) y = window.innerHeight - ttH - 12;
+
+      x = Math.max(12, Math.min(x, window.innerWidth - ttW - 12));
+      y = Math.max(12, Math.min(y, window.innerHeight - ttH - 12));
+
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+    }
+
+    function hideTraitTooltip() {
+      tooltip.style.display = 'none';
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.tft-trait-card')) {
+        hideTraitTooltip();
+      }
+    });
+
+    // TFT 原生徽章階級與顏色計算 (嚴格對齊 S18.6 官方門檻規則)
+    function calculateBadgeTier(count, bps, traitName = '') {
+      let activeTierIndex = -1;
+      for (let i = 0; i < bps.length; i++) {
+        if (count >= bps[i]) activeTierIndex = i;
+      }
+      if (activeTierIndex === -1) return { badgeClass: 'badge-inactive', activeTierIndex: -1 };
+
+      if (traitName === '日蝕') return { badgeClass: 'badge-prismatic', activeTierIndex };
+      if (traitName === '宿敵') return { badgeClass: 'badge-gold', activeTierIndex };
+
+      const totalTiers = bps.length;
+      if (totalTiers === 1) return { badgeClass: 'badge-gold', activeTierIndex };
+      if (totalTiers === 2) {
+        return { badgeClass: activeTierIndex === 0 ? 'badge-bronze' : 'badge-gold', activeTierIndex };
+      }
+      if (totalTiers === 3) {
+        const cls = activeTierIndex === 0 ? 'badge-bronze' : (activeTierIndex === 1 ? 'badge-silver' : 'badge-gold');
+        return { badgeClass: cls, activeTierIndex };
+      }
+      // 4 或 5 個門檻階級 (如 盛放繁花/神木精靈 [3, 5, 7, 9, 11]、女巫 [3, 4, 5, 7]、峽谷巨獸 [3, 5, 7, 10])
+      if (activeTierIndex === 0) return { badgeClass: 'badge-bronze', activeTierIndex };
+      if (activeTierIndex === 1) return { badgeClass: 'badge-silver', activeTierIndex };
+      if (activeTierIndex === 2) return { badgeClass: 'badge-gold', activeTierIndex };
+      return { badgeClass: 'badge-prismatic', activeTierIndex };
+    }
+
+    // 渲染左側羈絆面板與陣容診斷
+    function updateTraitsAndDiagnosis() {
+      const allBoardHeroes = boardState.filter(id => id !== null);
+      // 核心規則：同名英雄僅計入一次
+      const activeHeroIds = Array.from(new Set(allBoardHeroes));
+      const hasDuplicates = allBoardHeroes.length > activeHeroIds.length;
+      const totalPop = getBoardPopCount(boardState);
+
+      const { traitCounts, traitHeroes, tankCount, dpsCount } = computeBoardTraits(activeHeroIds);
+
+      const traitsContainer = document.getElementById('traitsList');
+      const activeCountElem = document.getElementById('activeTraitsCount');
+      const diagBox = document.getElementById('diagnosisBox');
+
+      if (Object.keys(traitCounts).length === 0) {
+        traitsContainer.innerHTML = `
+          <div style="text-align: center; color: var(--text-muted); font-size: 0.82rem; padding: 25px 0;">
+            拖曳英雄上陣即可在此處<br>以 TFT 原生樣式顯示羈絆
+          </div>
+        `;
+        activeCountElem.innerText = '0 個已激活';
+        diagBox.innerHTML = `<div style="color: var(--text-muted);">目前棋盤為空，請先上陣英雄。</div>`;
+        return;
+      }
+
+      const traitEntries = Object.entries(traitCounts).map(([traitName, count]) => {
+        const heroes = traitHeroes[traitName] || [];
+        const cfg = TRAIT_CONFIG[traitName] || { breakpoints: [2, 4], icon: '⭐' };
+        const bps = cfg.breakpoints;
+
+        const { badgeClass, activeTierIndex } = calculateBadgeTier(count, bps, traitName);
+
+        return {
+          traitName,
+          heroes,
+          count,
+          bps,
+          icon: cfg.icon,
+          activeTierIndex,
+          isActive: activeTierIndex !== -1,
+          badgeClass
+        };
+      });
+
+      traitEntries.sort((a, b) => {
+        if (a.traitName === '日蝕') return -1;
+        if (b.traitName === '日蝕') return 1;
+        if (a.isActive !== b.isActive) return b.isActive ? 1 : -1;
+        if (a.activeTierIndex !== b.activeTierIndex) return b.activeTierIndex - a.activeTierIndex;
+        return b.count - a.count;
+      });
+
+      const totalActive = traitEntries.filter(t => t.isActive).length;
+      activeCountElem.innerText = `${totalActive} 個已激活`;
+      traitsContainer.innerHTML = '';
+
+      traitEntries.forEach(item => {
+        const card = document.createElement('div');
+        card.className = `tft-trait-card ${item.isActive ? 'active-tier' : ''}`;
+
+        let bpHTML = '';
+        item.bps.forEach((bp, idx) => {
+          const isReached = item.count >= bp;
+          const isCurrentTier = (idx === item.activeTierIndex);
+          const numClass = isCurrentTier ? 'tft-breakpoint-num highlight-gold' : (isReached ? 'tft-breakpoint-num reached' : 'tft-breakpoint-num');
+          bpHTML += `<span class="${numClass}">${bp}</span>`;
+          if (idx < item.bps.length - 1) {
+            bpHTML += `<span class="tft-breakpoint-arrow">&gt;</span>`;
+          }
+        });
+
+        card.innerHTML = `
+          <div class="tft-icon-box">${item.icon}</div>
+          <div class="tft-count-badge ${item.badgeClass}">${item.count}</div>
+          <div class="tft-trait-info">
+            <div class="tft-trait-name">${item.traitName}</div>
+            <div class="tft-breakpoints">${bpHTML}</div>
+          </div>
+        `;
+
+        card.addEventListener('mouseenter', (e) => showTraitTooltip(e, item.traitName, item.count));
+        card.addEventListener('mousemove', (e) => moveTraitTooltip(e));
+        card.addEventListener('mouseleave', hideTraitTooltip);
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showTraitTooltip(e, item.traitName, item.count);
+        });
+
+        traitsContainer.appendChild(card);
+      });
+
+      let adviceHTML = `
+        <div class="diagnosis-item">🛡️ 前排坦克：<b>${tankCount}</b> 位 ｜ ⚔️ 後排輸出：<b>${dpsCount}</b> 位</div>
+      `;
+
+      // 若場上有拉克絲，顯示「化身」起源快速切換器 (+2 起源)
+      if (activeHeroIds.includes('lux')) {
+        const optionsHTML = LUX_ORIGINS.map(orig =>
+          `<option value="${orig}" ${orig === luxOrigin ? 'selected' : ''}>${orig} (+2)</option>`
+        ).join('');
+        adviceHTML += `
+          <div class="diagnosis-item" style="color: #fde047; flex-wrap: wrap; gap: 4px; background: rgba(251, 191, 36, 0.1); padding: 4px 6px; border-radius: 4px;">
+            <span>🌟 <b>拉克絲化身起源</b>：</span>
+            <select onchange="setLuxOrigin(this.value)" style="background:#090e17;color:#fde047;border:1px solid #f59e0b;border-radius:4px;padding:1px 4px;font-size:0.75rem;font-weight:700;cursor:pointer;">
+              ${optionsHTML}
+            </select>
+          </div>
+        `;
+      }
+
+      if (activeHeroIds.includes('elderdragon')) {
+        adviceHTML += `<div class="diagnosis-item" style="color: #38bdf8;">🐲 <b>頂級掠食者</b>：遠古巨龍佔 2 人口，並提供 <b>+2 峽谷巨獸</b> 計數。</div>`;
+      }
+
+      if (traitCounts['日蝕']) {
+        adviceHTML += `<div class="diagnosis-item" style="color: #ec4899;">🌘 <b>隱藏羈絆【日蝕】已啟動</b>：3 月華 + 3 日輝觸發週期真傷斬殺！</div>`;
+      }
+
+      if (hasDuplicates) {
+        adviceHTML += `<div class="diagnosis-item" style="color: #fbbf24;">⚠️ <b>存在同名英雄</b>：戰棋規則下同名英雄僅累計 1 次羈絆。</div>`;
+      }
+      if (totalPop > currentLevel) {
+        adviceHTML += `<div class="diagnosis-item" style="color: #f87171;">⚠️ <b>人口超額</b>：當前佔用人口 (${totalPop}) 超過人口等級上限 (${currentLevel})！</div>`;
+      }
+      if (tankCount < 2 && activeHeroIds.length >= 3) {
+        adviceHTML += `<div class="diagnosis-item" style="color: #f87171;">⚠️ <b>前排偏薄弱</b>：建議從推薦清單補入 1~2 位坦克。</div>`;
+      } else if (dpsCount < 2 && activeHeroIds.length >= 3) {
+        adviceHTML += `<div class="diagnosis-item" style="color: #f87171;">⚠️ <b>輸出不足</b>：缺少副 C 位，請挑選射手或魔導師。</div>`;
+      } else if (activeHeroIds.length >= 4) {
+        adviceHTML += `<div class="diagnosis-item" style="color: #34d399;">✅ <b>陣容架構平衡</b>：攻守比例健康，請持續提升羈絆層級！</div>`;
+      }
+      diagBox.innerHTML = adviceHTML;
+    }
+
+    // AI 推薦 (支援 S18.6 門檻、遠古巨龍 +2 峽谷、拉克絲 +2 起源與日蝕觸發推薦，並同步更新棋盤下方速選列)
+    function updateRecommendations() {
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      const recContainer = document.getElementById('recommendHeroesList');
+      const quickContainer = document.getElementById('quickBoardRecs');
+      const quickTitle = document.getElementById('quickRecTitle');
+      const recSubtitle = document.getElementById('recTabSubtitle');
+
+      if (recContainer) recContainer.innerHTML = '';
+      if (quickContainer) quickContainer.innerHTML = '';
+
+      // 棋盤為空時：提供 S18.6 熱門開局與核心建隊英雄推薦，避免空白
+      if (activeHeroIds.length === 0) {
+        if (quickTitle) quickTitle.innerText = '🔥 熱門開局與體系核心速選 (點擊直接上陣)';
+        if (recSubtitle) recSubtitle.innerText = '棋盤尚無英雄：以下為 S18.6 主流體系開局與核心建隊英雄，點擊即可一鍵上陣並啟動 AI 演算';
+
+        const starterConfigs = [
+          { id: 'yorick', badge: '盛放/重裝開局', reason: '1費優質前排，同時開啟【盛放繁花】【重裝戰士】【喚物大師】三大體系' },
+          { id: 'gromp', badge: '巨獸/重裝開局', reason: '1費峽谷巨獸核心坦克，前期湊 3 峽谷巨獸享霸主印記' },
+          { id: 'rakan', badge: '雙前排萬金油', reason: '2費兼具【妖精】【重裝戰士】【先鋒】，百搭過渡前排' },
+          { id: 'elise', badge: '女巫/神木核心', reason: '3費主坦，串聯【女巫】收集精華與【神木精靈】植物雙體系' },
+          { id: 'diana', badge: '月華/日蝕前排', reason: '3費【月華之光】【先鋒】核心，可轉職 5 月華或湊 3 月華+3日輝【日蝕】' },
+          { id: 'aphelios', badge: '月華/射手主C', reason: '3費【月華之光】【迅捷射手】雙修主 C，賭 3 星戰力極強' },
+          { id: 'karma', badge: '盛放/魔導主C', reason: '4費【盛放繁花】【魔導師】核心大 C，施法疊加全隊魔攻' },
+          { id: 'sentinel', badge: '神木/巨像主坦', reason: '4費【巨石化身】【神木精靈】【捍衛者】，鄰格無友軍享 15% 減傷' },
+          { id: 'elderdragon', badge: '巨獸頂級掠食', reason: '5費佔 2 人口，單卡直接提供 +2【峽谷巨獸】計數與真實傷害吐息' },
+          { id: 'lux', badge: '化身 +2 起源', reason: '5費【化身】可自由切換 9 大起源並提供 +2 雙倍計數，直衝稜彩大羈絆' }
+        ];
+
+        starterConfigs.slice(0, 5).forEach(st => {
+          const hero = HERO_DATA.find(h => h.id === st.id);
+          if (!hero || !quickContainer) return;
+          const mini = document.createElement('div');
+          mini.className = `quick-rec-mini cost-border-${hero.cost}`;
+          mini.title = `${hero.name} (${hero.cost}費) - ${st.reason}`;
+          mini.innerHTML = `
+            <div class="q-top">
+              <span class="q-name">${hero.name}</span>
+              <span class="card-cost-badge cost-tag-${hero.cost}">${hero.cost}費</span>
+            </div>
+            <div class="q-reason">🔥 ${st.badge}</div>
+          `;
+          mini.onclick = () => addHeroToFirstAvailable(hero.id);
+          quickContainer.appendChild(mini);
+        });
+
+        starterConfigs.forEach(st => {
+          const hero = HERO_DATA.find(h => h.id === st.id);
+          if (!hero || !recContainer) return;
+          if (searchQuery && !hero.name.includes(searchQuery) && !hero.traits.some(t => t.includes(searchQuery))) return;
+          const card = document.createElement('div');
+          card.className = `rec-card cost-border-${hero.cost}`;
+          card.draggable = true;
+          card.innerHTML = `
+            <div class="rec-header">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 800; font-size: 0.88rem; color: #f8fafc;">${hero.name}</span>
+                <span class="card-cost-badge cost-tag-${hero.cost}">${hero.cost}費</span>
+              </div>
+              <span class="rec-match-badge">🔥 ${st.badge}</span>
+            </div>
+            <div class="card-traits">
+              ${hero.traits.map(t => `<span class="card-trait-tag">${t}</span>`).join('')}
+            </div>
+            <div class="rec-reason">💡 ${st.reason}</div>
+          `;
+          card.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', JSON.stringify({ heroId: hero.id, fromSlot: null }));
+          });
+          card.addEventListener('click', () => addHeroToFirstAvailable(hero.id));
+          recContainer.appendChild(card);
+        });
+        return;
+      }
+
+      if (quickTitle) quickTitle.innerText = '✨ 最佳補位單卡速選 (依場上羈絆即時演算)';
+      if (recSubtitle) recSubtitle.innerText = `已根據場上 ${activeHeroIds.length} 位不重複英雄，演算最能湊齊下階門檻與補足前後排的推薦人選`;
+
+      const { traitCounts: currentTraitCounts, tankCount, dpsCount } = computeBoardTraits(activeHeroIds);
+
+      const candidates = HERO_DATA.filter(h => !activeHeroIds.includes(h.id));
+      const scoredCandidates = [];
+
+      candidates.forEach(candidate => {
+        let score = 0;
+        let reasons = [];
+        let sharedTraits = [];
+        let shortHint = '';
+
+        const candTraits = [...candidate.traits];
+        if (candidate.id === 'lux' && luxOrigin && !candTraits.includes(luxOrigin)) {
+          candTraits.push(luxOrigin);
+        }
+
+        candTraits.forEach(trait => {
+          if (currentTraitCounts[trait]) {
+            const currentTotal = currentTraitCounts[trait];
+            const cfg = TRAIT_CONFIG[trait] || { breakpoints: [2, 4] };
+            const addWeight = (candidate.id === 'elderdragon' && trait === '峽谷巨獸') || (candidate.id === 'lux' && trait === luxOrigin) ? 2 : 1;
+            const newTotal = currentTotal + addWeight;
+            const crossedBp = cfg.breakpoints.find(bp => bp > currentTotal && bp <= newTotal);
+
+            if (crossedBp) {
+              score += 45;
+              sharedTraits.push(`⚡啟動【${trait}】(${crossedBp})`);
+              if (!shortHint) shortHint = `⚡湊齊 ${crossedBp} ${trait}`;
+            } else {
+              score += 20 * currentTotal;
+              sharedTraits.push(`${trait}(${currentTotal}→${newTotal})`);
+              if (!shortHint) shortHint = `+${addWeight} ${trait}(${newTotal})`;
+            }
+          }
+        });
+
+        // 檢查是否能湊齊隱藏羈絆【日蝕】(3 月華之光 + 3 日輝之光)
+        const lunarNow = currentTraitCounts['月華之光'] || 0;
+        const solarNow = currentTraitCounts['日輝之光'] || 0;
+        if (lunarNow >= 3 && solarNow === 2 && candidate.traits.includes('日輝之光')) {
+          score += 55;
+          sharedTraits.unshift('🌘觸發【日蝕】');
+          shortHint = '🌘觸發隱藏【日蝕】';
+        } else if (solarNow >= 3 && lunarNow === 2 && candidate.traits.includes('月華之光')) {
+          score += 55;
+          sharedTraits.unshift('🌘觸發【日蝕】');
+          shortHint = '🌘觸發隱藏【日蝕】';
+        }
+
+        if (sharedTraits.length > 0) {
+          reasons.push(sharedTraits.join('、'));
+        }
+
+        if (tankCount < 2 && candidate.role === 'tank') {
+          score += 15;
+          reasons.push('🛡️補前排防線');
+          if (!shortHint) shortHint = '🛡️補前排坦克';
+        } else if (dpsCount < 2 && candidate.role === 'dps') {
+          score += 15;
+          reasons.push('⚔️補後排火力');
+          if (!shortHint) shortHint = '⚔️補後排輸出';
+        }
+
+        if (candidate.cost >= 4) score += 10;
+
+        const matchSearch = searchQuery === '' ||
+          candidate.name.includes(searchQuery) ||
+          candidate.traits.some(t => t.includes(searchQuery));
+
+        if (score > 0 && matchSearch) {
+          scoredCandidates.push({ hero: candidate, score, reasons, shortHint: shortHint || candidate.traits.join('/') });
+        }
+      });
+
+      scoredCandidates.sort((a, b) => b.score - a.score);
+
+      // 渲染棋盤下方 Top 5 速選列
+      if (quickContainer) {
+        const quickTop = scoredCandidates.slice(0, 5);
+        if (quickTop.length === 0) {
+          quickContainer.innerHTML = `<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.75rem; text-align: center; padding: 8px;">暫無對應推薦單卡</div>`;
+        } else {
+          quickTop.forEach(({ hero, score, shortHint, reasons }) => {
+            const mini = document.createElement('div');
+            mini.className = `quick-rec-mini cost-border-${hero.cost}`;
+            mini.draggable = true;
+            mini.title = `點擊或拖曳 ${hero.name} 上陣｜${reasons.join(' ｜ ')}`;
+            mini.innerHTML = `
+              <div class="q-top">
+                <span class="q-name">${hero.name}</span>
+                <span class="card-cost-badge cost-tag-${hero.cost}">${hero.cost}費</span>
+              </div>
+              <div class="q-reason">${shortHint}</div>
+            `;
+            mini.addEventListener('dragstart', (e) => {
+              e.dataTransfer.setData('text/plain', JSON.stringify({ heroId: hero.id, fromSlot: null }));
+            });
+            mini.addEventListener('click', () => addHeroToFirstAvailable(hero.id));
+            quickContainer.appendChild(mini);
+          });
+        }
+      }
+
+      // 渲染右側「✨ 單卡推薦」雙欄完整卡片 (Top 12)
+      const topPicks = scoredCandidates.slice(0, 12);
+      if (topPicks.length === 0) {
+        if (recContainer) {
+          recContainer.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 30px 10px; font-size: 0.85rem;">未找到符合條件的關聯推薦英雄。</div>`;
+        }
+        return;
+      }
+
+      topPicks.forEach(({ hero, score, reasons }) => {
+        const card = document.createElement('div');
+        card.className = `rec-card cost-border-${hero.cost}`;
+        card.draggable = true;
+        card.innerHTML = `
+          <div class="rec-header">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-weight: 800; font-size: 0.88rem; color: #f8fafc;">${hero.name}</span>
+              <span class="card-cost-badge cost-tag-${hero.cost}">${hero.cost}費</span>
+            </div>
+            <span class="rec-match-badge">契合 +${score}</span>
+          </div>
+          <div class="card-traits">
+            ${hero.traits.map(t => `<span class="card-trait-tag">${t}</span>`).join('')}
+          </div>
+          <div class="rec-reason">
+            💡 ${reasons.join(' ｜ ')}
+          </div>
+        `;
+
+        card.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({ heroId: hero.id, fromSlot: null }));
+        });
+        card.addEventListener('click', () => addHeroToFirstAvailable(hero.id));
+        recContainer.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // S18.6 數據網站熱門陣容導航 & 自訂收藏系統 (LocalStorage 持久化)
+    // ==========================================
+    const CUSTOM_COMPS_STORAGE_KEY = 'tft_s186_custom_comps_v1';
+    let customComps = [];
+    let metaSourceFilter = 'all'; // 'all' | 'official' | 'custom'
+    let expandedCompIndices = new Set();
+    let allCompsExpanded = false;
+
+    function loadCustomCompsFromStorage() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_COMPS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            customComps = parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load custom comps:', e);
+      }
+      updateCustomCompCountBadge();
+    }
+
+    function saveCustomCompsToStorage() {
+      try {
+        localStorage.setItem(CUSTOM_COMPS_STORAGE_KEY, JSON.stringify(customComps));
+      } catch (e) {
+        console.error('Failed to save custom comps:', e);
+      }
+      updateCustomCompCountBadge();
+    }
+
+    function updateCustomCompCountBadge() {
+      const badge = document.getElementById('customCompCount');
+      if (badge) badge.innerText = customComps.length;
+    }
+
+    function getAllComps() {
+      return [...customComps, ...META_COMPS_DB];
+    }
+
+    function setMetaSourceFilter(filter) {
+      metaSourceFilter = filter;
+      const btnAll = document.getElementById('metaFilterAll');
+      const btnOff = document.getElementById('metaFilterOfficial');
+      const btnCus = document.getElementById('metaFilterCustom');
+      [btnAll, btnOff, btnCus].forEach(b => { if (b) b.classList.remove('active'); });
+      if (filter === 'all' && btnAll) btnAll.classList.add('active');
+      if (filter === 'official' && btnOff) btnOff.classList.add('active');
+      if (filter === 'custom' && btnCus) btnCus.classList.add('active');
+      renderMetaCompsView();
+    }
+
+    function toggleSaveCompPanel(forceState) {
+      const panel = document.getElementById('saveCompPanel');
+      if (!panel) return;
+      const willOpen = forceState !== undefined ? forceState : !panel.classList.contains('open');
+
+      if (willOpen) {
+        const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+        if (activeHeroIds.length === 0) {
+          showToast('⚠️ 請先在左側棋盤上放置英雄，再點擊「存入導航」！', 'warning');
+          return;
+        }
+
+        // 自動分析當前棋盤的啟動羈絆與主C/主坦候選
+        const { traitCounts } = computeBoardTraits(activeHeroIds);
+        const activeTraits = [];
+        Object.entries(traitCounts).forEach(([t, count]) => {
+          const cfg = TRAIT_CONFIG[t];
+          if (cfg && cfg.breakpoints.some(bp => count >= bp)) {
+            activeTraits.push({ t, count });
+          }
+        });
+        activeTraits.sort((a, b) => b.count - a.count);
+
+        const topTraitLabel = activeTraits.length > 0
+          ? activeTraits.slice(0, 2).map(x => `${x.count}${x.t}`).join('')
+          : '自訂戰術';
+
+        const boardHeroes = activeHeroIds
+          .map(id => HERO_DATA.find(h => h.id === id))
+          .filter(Boolean)
+          .sort((a, b) => b.cost - a.cost);
+
+        const bestCarry = boardHeroes.find(h => h.role === 'dps') || boardHeroes[0];
+        const bestTank = boardHeroes.find(h => h.role === 'tank') || boardHeroes[0];
+
+        const nameInput = document.getElementById('customCompName');
+        const styleInput = document.getElementById('customCompStyle');
+        const carrySelect = document.getElementById('customCompCarryId');
+        const tankSelect = document.getElementById('customCompTankId');
+
+        if (nameInput && !nameInput.value) {
+          nameInput.value = `⭐ ${topTraitLabel} ${bestCarry ? bestCarry.name : ''}陣`;
+        }
+        if (styleInput && !styleInput.value) {
+          styleInput.value = `${currentLevel}等成型`;
+        }
+
+        if (carrySelect) {
+          carrySelect.innerHTML = boardHeroes.map(h =>
+            `<option value="${h.id}" ${bestCarry && h.id === bestCarry.id ? 'selected' : ''}>👑 主C：${h.name} (${h.cost}費)</option>`
+          ).join('');
+        }
+        if (tankSelect) {
+          tankSelect.innerHTML = boardHeroes.map(h =>
+            `<option value="${h.id}" ${bestTank && h.id === bestTank.id ? 'selected' : ''}>🛡️ 主坦：${h.name} (${h.cost}費)</option>`
+          ).join('');
+        }
+      }
+
+      panel.classList.toggle('open', willOpen);
+    }
+
+    function saveCurrentBoardAsComp() {
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      if (activeHeroIds.length === 0) {
+        showToast('⚠️ 棋盤上沒有英雄，無法儲存陣容！', 'warning');
+        return;
+      }
+
+      const nameInput = document.getElementById('customCompName');
+      const tierSelect = document.getElementById('customCompTier');
+      const styleInput = document.getElementById('customCompStyle');
+      const carrySelect = document.getElementById('customCompCarryId');
+      const carryDescInput = document.getElementById('customCompCarryDesc');
+      const tankSelect = document.getElementById('customCompTankId');
+      const tankDescInput = document.getElementById('customCompTankDesc');
+      const strategyInput = document.getElementById('customCompStrategy');
+
+      const { traitCounts } = computeBoardTraits(activeHeroIds);
+      const activeTraitStrs = [];
+      Object.entries(traitCounts)
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([t, count]) => {
+          const cfg = TRAIT_CONFIG[t];
+          if (cfg && cfg.breakpoints.some(bp => count >= bp)) {
+            activeTraitStrs.push(`${count} ${t}`);
+          }
+        });
+
+      const carryHero = HERO_DATA.find(h => h.id === (carrySelect ? carrySelect.value : '')) || HERO_DATA.find(h => h.id === activeHeroIds[0]);
+      const tankHero = HERO_DATA.find(h => h.id === (tankSelect ? tankSelect.value : '')) || carryHero;
+
+      const positions = [];
+      boardState.forEach((heroId, slot) => {
+        if (heroId) positions.push({ heroId, slot });
+      });
+
+      const newComp = {
+        id: 'custom_' + Date.now(),
+        isCustom: true,
+        name: (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : `⭐ 自訂陣容 (${activeHeroIds.length}人)`,
+        tier: tierSelect ? tierSelect.value : 'S',
+        source: '⭐ 我的自訂收藏',
+        stats: `人口等級 ${currentLevel} 等｜共 ${getBoardPopCount(boardState)} 人口`,
+        playstyle: (styleInput && styleInput.value.trim()) ? styleInput.value.trim() : `${currentLevel}等成型`,
+        luxOrigin: luxOrigin,
+        coreTraits: activeTraitStrs.length > 0 ? activeTraitStrs.slice(0, 5).join(' ｜ ') : '彈性混搭羈絆',
+        carry: {
+          id: carryHero ? carryHero.id : activeHeroIds[0],
+          name: carryHero ? `${carryHero.name} (${carryHero.cost}費)` : '自訂主 C',
+          desc: (carryDescInput && carryDescInput.value.trim()) ? carryDescInput.value.trim() : '彈性物理/魔法核心裝'
+        },
+        tank: {
+          id: tankHero ? tankHero.id : activeHeroIds[0],
+          name: tankHero ? `${tankHero.name} (${tankHero.cost}費)` : '自訂主坦',
+          desc: (tankDescInput && tankDescInput.value.trim()) ? tankDescInput.value.trim() : '狂徒/石像鬼/防禦裝'
+        },
+        strategy: (strategyInput && strategyInput.value.trim())
+          ? strategyInput.value.trim()
+          : `玩家自訂儲存陣容（建立於 ${new Date().toLocaleDateString()}，預設拉克絲化身：${luxOrigin}）。`,
+        targetLevel: currentLevel,
+        champions: activeHeroIds,
+        positions: positions
+      };
+
+      customComps.unshift(newComp);
+      saveCustomCompsToStorage();
+
+      // 清空表單並關閉抽屜
+      if (nameInput) nameInput.value = '';
+      if (carryDescInput) carryDescInput.value = '';
+      if (tankDescInput) tankDescInput.value = '';
+      if (strategyInput) strategyInput.value = '';
+      toggleSaveCompPanel(false);
+
+      renderMetaCompsView();
+      showToast(`💾 已將「<b>${newComp.name}</b>」儲存至陣容導航收藏！`, 'success');
+    }
+
+    function overwriteCustomCompBoard(compId) {
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      if (activeHeroIds.length === 0) {
+        showToast('⚠️ 當前棋盤為空，無法覆蓋更新站位！', 'warning');
+        return;
+      }
+      const target = customComps.find(c => c.id === compId);
+      if (!target) return;
+
+      const { traitCounts } = computeBoardTraits(activeHeroIds);
+      const activeTraitStrs = [];
+      Object.entries(traitCounts)
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([t, count]) => {
+          const cfg = TRAIT_CONFIG[t];
+          if (cfg && cfg.breakpoints.some(bp => count >= bp)) {
+            activeTraitStrs.push(`${count} ${t}`);
+          }
+        });
+
+      const positions = [];
+      boardState.forEach((heroId, slot) => {
+        if (heroId) positions.push({ heroId, slot });
+      });
+
+      target.champions = activeHeroIds;
+      target.positions = positions;
+      target.targetLevel = currentLevel;
+      target.luxOrigin = luxOrigin;
+      target.coreTraits = activeTraitStrs.length > 0 ? activeTraitStrs.slice(0, 5).join(' ｜ ') : '彈性混搭羈絆';
+      target.stats = `人口等級 ${currentLevel} 等｜共 ${getBoardPopCount(boardState)} 人口`;
+
+      saveCustomCompsToStorage();
+      renderMetaCompsView();
+      showToast(`🔄 已用當前棋盤更新「<b>${target.name}</b>」的英雄與站位！`, 'success');
+    }
+
+    function deleteCustomComp(compId) {
+      const idx = customComps.findIndex(c => c.id === compId);
+      if (idx === -1) return;
+      const removed = customComps[idx];
+      customComps.splice(idx, 1);
+      saveCustomCompsToStorage();
+      if (ghostCompIndex !== null) {
+        ghostCompIndex = null;
+        const btn = document.getElementById('clearGhostBtn');
+        if (btn) btn.style.display = 'none';
+      }
+      renderBoard();
+      showToast(`🗑️ 已刪除自訂陣容「${removed.name}」。`, 'info');
+    }
+
+    function toggleCompDetail(compIdx) {
+      if (expandedCompIndices.has(compIdx)) {
+        expandedCompIndices.delete(compIdx);
+      } else {
+        expandedCompIndices.add(compIdx);
+      }
+      const drawer = document.getElementById(`compDrawer_${compIdx}`);
+      const btn = document.getElementById(`compDetailBtn_${compIdx}`);
+      if (drawer) {
+        drawer.classList.toggle('open', expandedCompIndices.has(compIdx));
+      }
+      if (btn) {
+        btn.classList.toggle('active-detail', expandedCompIndices.has(compIdx));
+        btn.innerText = expandedCompIndices.has(compIdx) ? '📖 收起' : '📖 攻略';
+      }
+    }
+
+    function toggleAllCompDetails() {
+      allCompsExpanded = !allCompsExpanded;
+      const allComps = getAllComps();
+      if (allCompsExpanded) {
+        allComps.forEach((_, idx) => expandedCompIndices.add(idx));
+      } else {
+        expandedCompIndices.clear();
+      }
+      const toggleBtn = document.getElementById('toggleAllCompsBtn');
+      if (toggleBtn) {
+        toggleBtn.innerText = allCompsExpanded ? '📖 收起全部攻略' : '📖 展開全部攻略';
+      }
+      renderMetaCompsView();
+    }
+
+    function calculateMetaCompMatches() {
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      const allComps = getAllComps();
+
+      return allComps.map((comp, compIdx) => {
+        const totalNeeded = comp.champions.length;
+        const owned = [];
+        const missing = [];
+
+        comp.champions.forEach(cId => {
+          if (activeHeroIds.includes(cId)) {
+            owned.push(cId);
+          } else {
+            missing.push(cId);
+          }
+        });
+
+        const matchCount = owned.length;
+        const matchPercent = Math.round((matchCount / totalNeeded) * 100);
+
+        return {
+          comp,
+          compIdx,
+          matchCount,
+          totalNeeded,
+          matchPercent,
+          owned,
+          missing
+        };
+      });
+    }
+
+    function renderMetaCompsView() {
+      const container = document.getElementById('metaCompsList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      updateCustomCompCountBadge();
+      const matches = calculateMetaCompMatches();
+
+      // 依契合度高至低排序；若契合度相同，自訂收藏優先，其次依 Tier (S > A+ > A)
+      const tierWeights = { 'S': 3, 'A+': 2, 'A': 1, 'B': 0 };
+      matches.sort((a, b) => {
+        if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
+        if (b.matchPercent !== a.matchPercent) return b.matchPercent - a.matchPercent;
+        if (Boolean(a.comp.isCustom) !== Boolean(b.comp.isCustom)) return a.comp.isCustom ? -1 : 1;
+        const weightA = tierWeights[a.comp.tier] || 0;
+        const weightB = tierWeights[b.comp.tier] || 0;
+        return weightB - weightA;
+      });
+
+      // 來源分類與搜尋關鍵字過濾
+      const filteredMatches = matches.filter(({ comp }) => {
+        if (metaSourceFilter === 'official' && comp.isCustom) return false;
+        if (metaSourceFilter === 'custom' && !comp.isCustom) return false;
+
+        if (!searchQuery) return true;
+        const query = searchQuery.toLowerCase();
+        const matchName = comp.name.toLowerCase().includes(query);
+        const matchTraits = comp.coreTraits.toLowerCase().includes(query);
+        const matchSource = (comp.source || '').toLowerCase().includes(query);
+        const matchChamps = comp.champions.some(cid => {
+          const h = HERO_DATA.find(x => x.id === cid);
+          return h && h.name.toLowerCase().includes(query);
+        });
+        return matchName || matchTraits || matchSource || matchChamps;
+      });
+
+      if (filteredMatches.length === 0) {
+        if (metaSourceFilter === 'custom' && customComps.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; color: var(--text-muted); padding: 32px 15px; font-size: 0.84rem; background: #0d1522; border-radius: 8px; border: 1px dashed #283750;">
+              ⭐ 您尚未收藏任何自訂陣容。<br>
+              <span style="font-size: 0.76rem; color: #94a3b8;">先在中央棋盤擺好英雄與站位，再點擊上方「<b>➕ 將當前棋盤存入導航</b>」即可永久保存！</span>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 30px 10px; font-size: 0.85rem;">找不到符合條件的陣容。</div>`;
+        }
+        return;
+      }
+
+      filteredMatches.forEach(({ comp, compIdx, matchCount, totalNeeded, matchPercent, owned }) => {
+        const card = document.createElement('div');
+        const isGhostActive = (ghostCompIndex === compIdx);
+        const isDetailOpen = expandedCompIndices.has(compIdx);
+        card.className = `meta-comp-card ${isGhostActive ? 'active-target' : ''}`;
+
+        // 契合度標籤樣式
+        let matchBadgeClass = 'low';
+        if (matchPercent >= 60 || matchCount >= 4) matchBadgeClass = 'high';
+        else if (matchPercent >= 30 || matchCount >= 2) matchBadgeClass = 'medium';
+
+        // Tier 徽章樣式
+        let tierClass = 'tier-s';
+        if (comp.tier === 'A+') tierClass = 'tier-aplus';
+        else if (comp.tier === 'A') tierClass = 'tier-a';
+
+        // 核心羈絆標籤陣列
+        const traitsHTML = comp.coreTraits.split('｜').map(t => `<span>${t.trim()}</span>`).join('');
+
+        // 英雄晶片 (已持有 vs 待抓目標，帶費率左邊框色)
+        const champChipsHTML = comp.champions.map(cId => {
+          const hero = HERO_DATA.find(h => h.id === cId) || { name: cId, cost: 1 };
+          const isOwned = owned.includes(cId);
+          if (isOwned) {
+            return `<span class="comp-hero-chip owned cost-border-${hero.cost}" title="${hero.name} (${hero.cost}費) 已在場上">✔ ${hero.name}</span>`;
+          } else {
+            return `<span class="comp-hero-chip missing cost-border-${hero.cost}" title="點擊將 ${hero.name} (${hero.cost}費) 放入棋盤" onclick="addHeroToFirstAvailable('${cId}')"><span class="chip-cost" style="color:#94a3b8;font-size:0.62rem;">${hero.cost}費</span>${hero.name}</span>`;
+          }
+        }).join('');
+
+        const sourceBadgeHTML = comp.isCustom
+          ? `<span class="comp-source-tag custom-badge">⭐ 自訂收藏</span>`
+          : `<span class="comp-source-tag">${comp.source || 'MetaTFT 18.6'}</span>`;
+
+        const customActionsHTML = comp.isCustom
+          ? `
+            <button class="comp-mini-btn" onclick="overwriteCustomCompBoard('${comp.id}')" title="以當前棋盤上的英雄與站位覆蓋更新此收藏">🔄 更新站位</button>
+            <button class="comp-mini-btn btn-danger" onclick="deleteCustomComp('${comp.id}')" title="刪除此自訂陣容">🗑️</button>
+          `
+          : '';
+
+        card.innerHTML = `
+          <div class="comp-header">
+            <div class="comp-title-left">
+              <span class="comp-tier-badge ${tierClass}">${comp.tier}</span>
+              <span class="comp-name">${comp.name}</span>
+              <span class="comp-lvl-tag">${comp.playstyle || ((comp.targetLevel || 9) + '等成型')}</span>
+              ${sourceBadgeHTML}
+            </div>
+            <div class="comp-header-right">
+              <span class="comp-match-badge ${matchBadgeClass}">契合 ${matchCount}/${totalNeeded} (${matchPercent}%)</span>
+              <button id="compDetailBtn_${compIdx}" class="comp-mini-btn ${isDetailOpen ? 'active-detail' : ''}" onclick="toggleCompDetail(${compIdx})" title="展開/收起主C主坦裝備、勝率數據與營運攻略">
+                ${isDetailOpen ? '📖 收起' : '📖 攻略'}
+              </button>
+              <button class="comp-mini-btn ${isGhostActive ? 'active-ghost' : ''}" onclick="toggleGhostPreview(${compIdx})" title="在左側棋盤上投影此陣容的建議站位">
+                ${isGhostActive ? '✕ 關閉站位' : '👁️ 站位'}
+              </button>
+              <button class="comp-mini-btn btn-load" onclick="applyCompDirectly(${compIdx})" title="清空棋盤並直接載入此陣容完整站位">
+                🚀 套用
+              </button>
+              ${customActionsHTML}
+            </div>
+          </div>
+
+          <div class="comp-body-row">
+            <div class="comp-champions-grid">
+              ${champChipsHTML}
+            </div>
+            <div class="comp-traits-bar">
+              ${traitsHTML}
+              <span style="color:#fbbf24;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.08);">👑 ${comp.carry.name}</span>
+              <span style="color:#38bdf8;border-color:rgba(56,189,248,0.3);background:rgba(56,189,248,0.08);">🛡️ ${comp.tank.name}</span>
+            </div>
+          </div>
+
+          <div id="compDrawer_${compIdx}" class="comp-details-drawer ${isDetailOpen ? 'open' : ''}">
+            ${comp.stats ? `<div style="font-size:0.68rem;color:#34d399;font-weight:700;background:rgba(16,185,129,0.08);padding:3px 8px;border-radius:4px;border:1px solid rgba(16,185,129,0.25);">📊 <b>18.6 實戰數據 (${comp.source || '統計'})</b>：${comp.stats}</div>` : ''}
+            <div class="comp-core-roles">
+              <span class="core-carry">👑 主 C：${comp.carry.name} <span style="font-size:0.68rem;color:#cbd5e1;font-weight:500;">(${comp.carry.desc})</span></span>
+              <span class="core-tank">🛡️ 主坦：${comp.tank.name} <span style="font-size:0.68rem;color:#cbd5e1;font-weight:500;">(${comp.tank.desc})</span></span>
+            </div>
+            <div class="comp-strategy-tip">
+              💡 <b>營運與站位思路</b>：${comp.strategy}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // 棋盤站位幽靈導航投影
+    function toggleGhostPreview(compIdx) {
+      if (ghostCompIndex === compIdx) {
+        clearGhostPreview();
+      } else {
+        ghostCompIndex = compIdx;
+        const btn = document.getElementById('clearGhostBtn');
+        if (btn) btn.style.display = 'inline-block';
+        renderBoard();
+        const allComps = getAllComps();
+        const comp = allComps[compIdx];
+        if (comp) {
+          showToast(`📍 已在棋盤上投影「${comp.name}」的建議站位！`, 'info');
+        }
+      }
+    }
+
+    function clearGhostPreview() {
+      ghostCompIndex = null;
+      const btn = document.getElementById('clearGhostBtn');
+      if (btn) btn.style.display = 'none';
+      renderBoard();
+      showToast('已關閉站位導航投影。', 'info');
+    }
+
+    // 一鍵載入完整主流或自訂陣容
+    function applyCompDirectly(compIdx) {
+      const allComps = getAllComps();
+      const comp = allComps[compIdx];
+      if (!comp) return;
+
+      clearBoard();
+      if (comp.targetLevel) {
+        currentLevel = Math.max(currentLevel, comp.targetLevel);
+      } else {
+        currentLevel = Math.max(currentLevel, comp.positions.length);
+      }
+      if (comp.luxOrigin && LUX_ORIGINS.includes(comp.luxOrigin)) {
+        luxOrigin = comp.luxOrigin;
+      } else if (comp.name.includes('盛放繁花')) {
+        luxOrigin = '盛放繁花';
+      }
+      updateLevelDisplay();
+
+      comp.positions.forEach(pos => {
+        if (pos.slot >= 0 && pos.slot < boardState.length) {
+          boardState[pos.slot] = pos.heroId;
+        }
+      });
+
+      ghostCompIndex = null;
+      const btn = document.getElementById('clearGhostBtn');
+      if (btn) btn.style.display = 'none';
+
+      renderBoard();
+      showToast(`🚀 已成功載入「${comp.name}」標準站位配置！`, 'success');
+    }
+
+    // ==========================================
+    // 🪙 依費用分層英雄庫 (支援「全部費用分層總覽」與「單一費用篩選」)
+    // ==========================================
+    const COST_TIER_LABELS = {
+      1: { title: '🪙 1 費英雄 (灰階基礎卡)', color: '#94a3b8' },
+      2: { title: '🟢 2 費英雄 (綠階過渡核心)', color: '#22c55e' },
+      3: { title: '🔵 3 費英雄 (藍階中堅主力)', color: '#38bdf8' },
+      4: { title: '🟣 4 費英雄 (紫階陣容主 C / 主坦)', color: '#c084fc' },
+      5: { title: '🟡 5 費英雄 (金階傳奇大卡)', color: '#fbbf24' }
+    };
+
+    function renderCostLibrary() {
+      const list = document.getElementById('heroesListCost');
+      if (!list) return;
+      list.innerHTML = '';
+
+      const filtered = HERO_DATA.filter(hero => {
+        const matchCost = selectedCostFilter === 'all' || hero.cost === selectedCostFilter;
+        const matchSearch = searchQuery === '' ||
+          hero.name.includes(searchQuery) ||
+          hero.traits.some(t => t.includes(searchQuery));
+        return matchCost && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 30px 0; font-size: 0.85rem;">找不到符合條件的英雄</div>`;
+        return;
+      }
+
+      if (selectedCostFilter === 'all') {
+        [1, 2, 3, 4, 5].forEach(cost => {
+          const tierHeroes = filtered.filter(h => h.cost === cost);
+          if (tierHeroes.length === 0) return;
+
+          const section = document.createElement('div');
+          section.className = 'cost-tier-section';
+          const meta = COST_TIER_LABELS[cost];
+          const onBoardInTier = tierHeroes.filter(h => boardState.includes(h.id)).length;
+
+          section.innerHTML = `
+            <div class="cost-tier-header">
+              <span class="tier-label" style="color: ${meta.color};">
+                <span class="cost-dot cost-dot-${cost}"></span>
+                ${meta.title}
+              </span>
+              <span class="tier-count">${onBoardInTier > 0 ? `<b style="color:#60a5fa;">${onBoardInTier} 在場</b> / ` : ''}共 ${tierHeroes.length} 位</span>
+            </div>
+          `;
+
+          const grid = document.createElement('div');
+          grid.className = 'cost-tier-grid';
+          tierHeroes.forEach(hero => grid.appendChild(createHeroCard(hero)));
+          section.appendChild(grid);
+          list.appendChild(section);
+        });
+      } else {
+        const section = document.createElement('div');
+        section.className = 'cost-tier-section';
+        const meta = COST_TIER_LABELS[selectedCostFilter] || { title: `${selectedCostFilter} 費英雄`, color: '#e2e8f0' };
+        section.innerHTML = `
+          <div class="cost-tier-header">
+            <span class="tier-label" style="color: ${meta.color};">
+              <span class="cost-dot cost-dot-${selectedCostFilter}"></span>
+              ${meta.title}
+            </span>
+            <span class="tier-count">共 ${filtered.length} 位英雄</span>
+          </div>
+        `;
+        const grid = document.createElement('div');
+        grid.className = 'cost-tier-grid';
+        filtered.forEach(hero => grid.appendChild(createHeroCard(hero)));
+        section.appendChild(grid);
+        list.appendChild(section);
+      }
+    }
+
+    // ==========================================
+    // 🛡️ 依羈絆雙欄高密度分組視圖 (支援分類篩選與 10 大專屬特質合併收納)
+    // ==========================================
+    const ORIGIN_TRAITS = [
+      '盛放繁花', '神木精靈', '女巫', '峽谷巨獸', '黑荊棘',
+      '百戰老兵', '地獄火使者', '妖精', '日輝之光', '月華之光', '野性原始'
+    ];
+    const CLASS_TRAITS = [
+      '先鋒', '重裝戰士', '武鬥家', '捍衛者', '魔導師', '神諭者',
+      '處刑者', '迅捷射手', '獵手', '破壞者', '幻化者', '喚物大師', '奪命花妖', '宿敵'
+    ];
+    const UNIQUE_TRAITS = [
+      '翡翠化身', '刺荊之女', '頂級掠食者', '賞金獵手', '月相調和',
+      '綠林慈父', '化身', '原始林', '巨石化身', '腐蝕'
+    ];
+
+    let selectedTraitCategory = 'all';
+
+    function setTraitCategory(cat, btn) {
+      selectedTraitCategory = cat;
+      selectedTraitFilter = 'all';
+      document.querySelectorAll('.trait-cat-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      initTraitChips();
+      renderTraitLibrary();
+    }
+
+    function getCategoryTraits(cat) {
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      const { traitCounts } = computeBoardTraits(activeHeroIds);
+      if (cat === 'origin') return ORIGIN_TRAITS;
+      if (cat === 'class') return CLASS_TRAITS;
+      if (cat === 'unique') return UNIQUE_TRAITS;
+      if (cat === 'active') {
+        return ALL_TRAITS.filter(t => (traitCounts[t] || 0) > 0);
+      }
+      return [...ORIGIN_TRAITS, ...CLASS_TRAITS];
+    }
+
+    function initTraitChips() {
+      const container = document.getElementById('traitFilterChips');
+      if (!container) return;
+
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      const { traitCounts } = computeBoardTraits(activeHeroIds);
+      const traitsPool = getCategoryTraits(selectedTraitCategory);
+
+      container.innerHTML = `
+        <button class="trait-chip-btn ${selectedTraitFilter === 'all' ? 'active' : ''}" onclick="setTraitFilter('all', this)">
+          顯示全部 (${traitsPool.length}${selectedTraitCategory === 'all' ? '+專屬' : ''})
+        </button>
+      `;
+
+      traitsPool.forEach(t => {
+        const cfg = TRAIT_CONFIG[t] || { icon: '🛡️' };
+        const count = traitCounts[t] || 0;
+        const btn = document.createElement('button');
+        btn.className = `trait-chip-btn ${selectedTraitFilter === t ? 'active' : ''}`;
+        btn.innerHTML = `${cfg.icon} ${t}${count > 0 ? ` <b style="color:#fde047;">(${count})</b>` : ''}`;
+        btn.onclick = () => setTraitFilter(t, btn);
+        container.appendChild(btn);
+      });
+
+      if (selectedTraitCategory === 'all') {
+        const uBtn = document.createElement('button');
+        uBtn.className = `trait-chip-btn ${selectedTraitFilter === '__UNIQUES__' ? 'active' : ''}`;
+        uBtn.innerHTML = `🌟 專屬傳奇特質 (10)`;
+        uBtn.onclick = () => setTraitFilter('__UNIQUES__', uBtn);
+        container.appendChild(uBtn);
+      }
+    }
+
+    function renderTraitLibrary() {
+      const list = document.getElementById('traitGroupsList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      const { traitCounts } = computeBoardTraits(activeHeroIds);
+
+      let traitsToShow = [];
+      let includeConsolidatedUniques = false;
+
+      if (selectedTraitFilter === '__UNIQUES__') {
+        includeConsolidatedUniques = true;
+      } else if (selectedTraitFilter !== 'all') {
+        traitsToShow = [selectedTraitFilter];
+      } else if (selectedTraitCategory === 'unique') {
+        includeConsolidatedUniques = true;
+      } else {
+        traitsToShow = getCategoryTraits(selectedTraitCategory);
+        if (selectedTraitCategory === 'all') {
+          includeConsolidatedUniques = true;
+        }
+      }
+
+      let foundAny = false;
+
+      traitsToShow.forEach(trait => {
+        const heroes = HERO_DATA.filter(h => {
+          const hasTrait = h.traits.includes(trait) || (h.id === 'lux' && luxOrigin === trait);
+          const matchSearch = searchQuery === '' ||
+            h.name.includes(searchQuery) ||
+            h.traits.some(t => t.includes(searchQuery));
+          return hasTrait && matchSearch;
+        }).sort((a, b) => a.cost - b.cost);
+
+        if (heroes.length > 0) {
+          foundAny = true;
+          const cfg = TRAIT_CONFIG[trait] || { breakpoints: [2, 4], icon: '🛡️' };
+          const currentCount = traitCounts[trait] || 0;
+          const isReached = cfg.breakpoints.some(bp => currentCount >= bp);
+
+          const groupCard = document.createElement('div');
+          groupCard.className = `trait-group-card ${heroes.length >= 7 ? 'full-span' : ''}`;
+          if (isReached) {
+            groupCard.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+          }
+
+          groupCard.innerHTML = `
+            <div class="trait-group-header">
+              <div class="tg-title">
+                <span>${cfg.icon} ${trait}</span>
+                <span class="tg-bp">(${cfg.breakpoints.join('/')})</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${currentCount > 0 ? `<span class="tg-active-count">場上 ${currentCount}</span>` : ''}
+                <span style="font-size: 0.68rem; color: var(--text-muted);">${heroes.length} 位</span>
+              </div>
+            </div>
+          `;
+          const heroesContainer = document.createElement('div');
+          heroesContainer.className = `trait-group-heroes ${heroes.length >= 7 ? 'wide-grid' : ''}`;
+          heroes.forEach(h => heroesContainer.appendChild(createHeroCard(h)));
+          groupCard.appendChild(heroesContainer);
+          list.appendChild(groupCard);
+        }
+      });
+
+      // 將 10 個單人專屬特質合併為單一高密度專區，消除 10 個獨立單卡框造成的版面破碎
+      if (includeConsolidatedUniques) {
+        const uniqueHeroes = HERO_DATA.filter(h => {
+          const hasUnique = h.traits.some(t => UNIQUE_TRAITS.includes(t));
+          const matchSearch = searchQuery === '' ||
+            h.name.includes(searchQuery) ||
+            h.traits.some(t => t.includes(searchQuery));
+          return hasUnique && matchSearch;
+        }).sort((a, b) => a.cost - b.cost);
+
+        if (uniqueHeroes.length > 0) {
+          foundAny = true;
+          const uniqueCard = document.createElement('div');
+          uniqueCard.className = 'trait-group-card full-span';
+          uniqueCard.innerHTML = `
+            <div class="trait-group-header">
+              <div class="tg-title">
+                <span>🌟 4費 / 5費專屬傳奇特質 (單人即啟動 [1])</span>
+              </div>
+              <span style="font-size: 0.68rem; color: var(--text-muted);">共 ${uniqueHeroes.length} 位專屬英雄</span>
+            </div>
+          `;
+          const heroesContainer = document.createElement('div');
+          heroesContainer.className = 'trait-group-heroes wide-grid';
+          uniqueHeroes.forEach(h => heroesContainer.appendChild(createHeroCard(h)));
+          uniqueCard.appendChild(heroesContainer);
+          list.appendChild(uniqueCard);
+        }
+      }
+
+      if (!foundAny) {
+        list.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 30px 0; font-size: 0.85rem;">找不到符合條件的英雄或羈絆</div>`;
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tabMetaBtn = document.getElementById('tabMetaBtn');
+      const tabRecBtn = document.getElementById('tabRecBtn');
+      const tabCostBtn = document.getElementById('tabCostBtn');
+      const tabTraitBtn = document.getElementById('tabTraitBtn');
+
+      const metaView = document.getElementById('metaTabView');
+      const recView = document.getElementById('recTabView');
+      const costView = document.getElementById('costTabView');
+      const traitView = document.getElementById('traitTabView');
+
+      [tabMetaBtn, tabRecBtn, tabCostBtn, tabTraitBtn].forEach(b => { if (b) b.classList.remove('active'); });
+      [metaView, recView, costView, traitView].forEach(v => { if (v) v.style.display = 'none'; });
+
+      if (tab === 'meta') {
+        if (tabMetaBtn) tabMetaBtn.classList.add('active');
+        if (metaView) metaView.style.display = 'flex';
+        renderMetaCompsView();
+      } else if (tab === 'rec') {
+        if (tabRecBtn) tabRecBtn.classList.add('active');
+        if (recView) recView.style.display = 'flex';
+        updateRecommendations();
+      } else if (tab === 'cost') {
+        if (tabCostBtn) tabCostBtn.classList.add('active');
+        if (costView) costView.style.display = 'flex';
+        renderCostLibrary();
+      } else {
+        if (tabTraitBtn) tabTraitBtn.classList.add('active');
+        if (traitView) traitView.style.display = 'flex';
+        initTraitChips();
+        renderTraitLibrary();
+      }
+    }
+
+    function handleSearch() {
+      const input = document.getElementById('searchInput');
+      searchQuery = input ? input.value.trim() : '';
+      const clearBtn = document.getElementById('searchClearBtn');
+      if (clearBtn) {
+        clearBtn.style.display = searchQuery ? 'block' : 'none';
+      }
+      if (currentTab === 'meta') renderMetaCompsView();
+      else if (currentTab === 'rec') updateRecommendations();
+      else if (currentTab === 'cost') renderCostLibrary();
+      else renderTraitLibrary();
+    }
+
+    function clearSearchInput() {
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      handleSearch();
+    }
+
+    function setCostFilter(cost, btn) {
+      selectedCostFilter = cost === 'all' ? 'all' : parseInt(cost);
+      document.querySelectorAll('.cost-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCostLibrary();
+    }
+
+    function setTraitFilter(trait, btn) {
+      selectedTraitFilter = trait;
+      document.querySelectorAll('.trait-chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTraitLibrary();
+    }
+
+    function clearBoard() {
+      boardState = Array(BOARD_ROWS * BOARD_COLS).fill(null);
+      renderBoard();
+      showToast('🧹 已清空棋盤上的所有英雄。', 'info');
+    }
+
+    function loadSampleComp() {
+      clearBoard();
+      currentLevel = 9;
+      luxOrigin = '盛放繁花';
+      updateLevelDisplay();
+      const sample = [
+        { index: 1, id: 'yorick' },      // 約瑞科 (盛放繁花 1, 重裝 1, 喚物 1)
+        { index: 2, id: 'rakan' },       // 銳空 (妖精 1, 重裝 2, 先鋒 1)
+        { index: 3, id: 'sett' },        // 賽特 (盛放繁花 2, 武鬥 1)
+        { index: 4, id: 'masteryi' },    // 易大師 (盛放繁花 3, 幻化 1)
+        { index: 21, id: 'yunara' },     // 尤娜拉 (盛放繁花 4, 處刑 1)
+        { index: 23, id: 'karma' },      // 卡瑪 (盛放繁花 5, 魔導 1)
+        { index: 24, id: 'ahri' },       // 阿璃 (盛放繁花 6, 魔導 2)
+        { index: 26, id: 'ashe' },       // 艾希 (盛放繁花 7, 獵手 1)
+        { index: 27, id: 'lux' }         // 拉克絲 (化身: 盛放繁花 +2 -> 啟動 9 盛放繁花稜彩!)
+      ];
+      sample.forEach(s => {
+        boardState[s.index] = s.id;
+      });
+      renderBoard();
+      showToast('✨ 已載入 18.6 經典【9 盛放繁花（含拉克絲化身+2）】9 人口示範陣容！', 'success');
+    }
+
+    // 陣容代碼匯出功能 (Base64 JSON)
+    function copyCompCode() {
+      const activeUnits = [];
+      boardState.forEach((id, idx) => {
+        if (id) activeUnits.push({ i: idx, id });
+      });
+      if (activeUnits.length === 0) {
+        showToast('⚠️ 目前棋盤上沒有英雄，無法導出陣容代碼。', 'warning');
+        return;
+      }
+      const data = { v: '18.6', lvl: currentLevel, lux: luxOrigin, u: activeUnits };
+      const code = btoa(encodeURIComponent(JSON.stringify(data)));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast('📋 陣容代碼已成功複製到剪貼簿！', 'success');
+        }).catch(() => {
+          prompt('請手動複製陣容代碼：', code);
+        });
+      } else {
+        prompt('請手動複製陣容代碼：', code);
+      }
+    }
+
+    // 陣容代碼匯入還原
+    function importCompCode() {
+      const input = prompt('請貼上陣容代碼 (Base64 代碼)：');
+      if (!input || !input.trim()) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(atob(input.trim())));
+        if (decoded && Array.isArray(decoded.u)) {
+          clearBoard();
+          if (decoded.lvl) {
+            currentLevel = Math.min(10, Math.max(1, decoded.lvl));
+            updateLevelDisplay();
+          }
+          if (decoded.lux && LUX_ORIGINS.includes(decoded.lux)) {
+            luxOrigin = decoded.lux;
+          }
+          decoded.u.forEach(item => {
+            if (item.i >= 0 && item.i < boardState.length && HERO_DATA.some(h => h.id === item.id)) {
+              boardState[item.i] = item.id;
+            }
+          });
+          renderBoard();
+          showToast('🎉 陣容代碼載入成功！', 'success');
+        } else {
+          showToast('❌ 代碼格式不符，請確認是否為本模擬器生成的代碼。', 'warning');
+        }
+      } catch (e) {
+        showToast('❌ 無效的陣容代碼字串！', 'warning');
+      }
+    }
+
+    // 陣容純文字版複製 (便於社群分享)
+    function copyCompText() {
+      const activeHeroIds = Array.from(new Set(boardState.filter(id => id !== null)));
+      if (activeHeroIds.length === 0) {
+        showToast('⚠️ 棋盤為空，無陣容資訊可複製。', 'warning');
+        return;
+      }
+      const totalPop = getBoardPopCount(boardState);
+      const heroNames = activeHeroIds.map(id => {
+        const h = HERO_DATA.find(x => x.id === id);
+        if (!h) return id;
+        if (h.id === 'elderdragon') return `${h.name}(5費/2人口)`;
+        if (h.id === 'lux') return `${h.name}(5費/化身:${luxOrigin}+2)`;
+        return `${h.name}(${h.cost}費)`;
+      });
+
+      const { traitCounts } = computeBoardTraits(activeHeroIds);
+      const activeTraits = [];
+      Object.entries(traitCounts).forEach(([t, count]) => {
+        const cfg = TRAIT_CONFIG[t];
+        if (cfg && cfg.breakpoints.some(bp => count >= bp)) {
+          activeTraits.push(`${count} ${t}`);
+        }
+      });
+
+      const text = `【TFT S18.6 蒼林祕境 陣容配置】\n` +
+        `人口等級：${currentLevel} 等 (佔用人口：${totalPop} / 英雄數：${activeHeroIds.length})\n` +
+        `啟用羈絆：${activeTraits.length > 0 ? activeTraits.join(' ｜ ') : '無'}\n` +
+        `上陣英雄：${heroNames.join('、')}\n` +
+        `── 由 TFT S18.6 模擬器生成 ──`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('📝 陣容文字摘要已複製到剪貼簿！', 'success');
+        }).catch(() => {
+          prompt('請複製文字摘要：', text);
+        });
+      } else {
+        prompt('請複製文字摘要：', text);
+      }
+    }
+
+    // 辦公白底 / 深色模式切換（跨版本共用偏好設定，預設辦公白底）
+    const THEME_STORAGE_KEY = 'tft_ui_theme_v1';
+    function applyTheme(mode) {
+      const isLight = mode !== 'dark';
+      document.body.classList.toggle('theme-light', isLight);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.innerText = isLight ? '🌙 深色模式' : '📄 辦公白底';
+    }
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        applyTheme(saved || 'light');
+      } catch (e) { applyTheme('light'); }
+    }
+    function toggleTheme() {
+      const next = document.body.classList.contains('theme-light') ? 'dark' : 'light';
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) { }
+      applyTheme(next);
+    }
+
+    initTheme();
+    loadCustomCompsFromStorage();
+    initBoard();
+    renderCostLibrary();
+    initTraitChips();
+    switchTab('meta');
+  </script>
+</body>
+
+</html>

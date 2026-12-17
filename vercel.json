@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/TFT_S19.html"
+    }
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 25,
+      "includeFiles": "meta_s19_live.json"
+    }
+  }
+}

@@ -1,0 +1,3152 @@
+{
+  "version": "19.2",
+  "fetchedAt": "2026-12-17T07:39:08.742Z",
+  "sourceStatDateTime": "2026-12-17T05:26:40.000Z",
+  "totalGamesAnalyzed": 8780568,
+  "sourceName": "OP.GG Official Live API (mcp-api.op.gg)",
+  "comps": [
+    {
+      "id": "opgg_live_88cfcc62547738bdb48a58bc45c60bc7",
+      "isLiveApi": true,
+      "name": "🔥 古典樂 瑟雷西",
+      "tier": "OP",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #3.78｜前四率 63.3%｜吃雞率 18.9%｜出場率 5.82%｜樣本 372,266 場",
+      "playstyle": "Fast 8 營運",
+      "teamCode": "0241544a40041140841943243a42a000TFTSet19",
+      "coreTraits": "4 古典樂 ｜ 3 爵士樂 ｜ 2 主唱 ｜ 2 安可 ｜ 2 保鑣 ｜ 2 奧術大師 ｜ 1 心鋼之聲 ｜ 1 R&B",
+      "carry": {
+        "id": "jhin",
+        "name": "燼 (4費)",
+        "desc": "死神之刃 / 無盡之刃 / 最後耳語"
+      },
+      "tank": {
+        "id": "thresh",
+        "name": "瑟雷西 (4費)",
+        "desc": "皇冠守衛 / 石像鬼磐核 / 振奮盔甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "thresh",
+          "name": "瑟雷西",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 1,
+          "items": [
+            "皇冠守衛",
+            "石像鬼磐核",
+            "振奮盔甲"
+          ],
+          "tempHolder": "前期可暫給【納瑟斯】過渡，拆裝/換星再轉"
+        },
+        {
+          "heroId": "jhin",
+          "name": "燼",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "👑 主C",
+          "priority": 2,
+          "items": [
+            "死神之刃",
+            "無盡之刃",
+            "最後耳語"
+          ],
+          "tempHolder": "前期由【卡特蓮娜 (1費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "vladimir",
+          "name": "弗拉迪米爾",
+          "cost": 5,
+          "tier": 2,
+          "roleLabel": "⚔️ 副C",
+          "priority": 3,
+          "items": [
+            "適性神盔",
+            "藍Buff",
+            "黑魔禁書"
+          ],
+          "tempHolder": "前期由【煞蜜拉 (2費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "smeech",
+          "name": "史密奇",
+          "cost": 7,
+          "tier": 2,
+          "roleLabel": "⚔️ 副C",
+          "priority": 4,
+          "items": [
+            "嗜血者",
+            "史特拉克手套",
+            "泰坦的決意"
+          ],
+          "tempHolder": "前期由【睿娜妲 (2費過渡)】先穿，後期賣掉轉裝"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "4 古典樂",
+            "2 保鑣",
+            "1 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "katarina",
+              "slot": 19,
+              "isTemp": true,
+              "replacedBy": "燼"
+            },
+            {
+              "heroId": "nasus",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "renataglasc",
+              "slot": 26,
+              "isTemp": true,
+              "replacedBy": "史密奇"
+            },
+            {
+              "heroId": "samira",
+              "slot": 27,
+              "isTemp": true,
+              "replacedBy": "弗拉迪米爾"
+            },
+            {
+              "heroId": "ksante",
+              "slot": 20,
+              "isTemp": false
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期穩血過渡陣；其中【卡特蓮娜、睿娜妲、煞蜜拉】為過渡卡（可放心打工穿裝，之後會換掉）。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "4 古典樂",
+            "2 爵士樂",
+            "2 保鑣",
+            "2 主唱",
+            "1 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "lucian",
+              "slot": 26,
+              "isTemp": false
+            },
+            {
+              "heroId": "nasus",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "renataglasc",
+              "slot": 25,
+              "isTemp": true,
+              "replacedBy": "史密奇"
+            },
+            {
+              "heroId": "samira",
+              "slot": 27,
+              "isTemp": true,
+              "replacedBy": "弗拉迪米爾"
+            },
+            {
+              "heroId": "galio",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "ksante",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "thresh",
+              "slot": 4,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "katarina"
+          ],
+          "swapIn": [
+            "lucian",
+            "galio",
+            "thresh"
+          ],
+          "tip": "換下 卡特蓮娜，補進 路西恩、加里歐、瑟雷西 過渡穩血。"
+        },
+        {
+          "label": "9 等最終成型",
+          "level": 9,
+          "timing": "5-1 以後衝 9 成型",
+          "traits": [
+            "4 古典樂",
+            "3 爵士樂",
+            "2 主唱",
+            "2 安可",
+            "2 保鑣",
+            "2 奧術大師",
+            "1 心鋼之聲",
+            "1 R&B"
+          ],
+          "units": [
+            {
+              "heroId": "lucian",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "nasus",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "galio",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "ksante",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "jhin",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "mel",
+              "slot": 25,
+              "isTemp": false
+            },
+            {
+              "heroId": "thresh",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "vladimir",
+              "slot": 17,
+              "isTemp": false
+            },
+            {
+              "heroId": "smeech",
+              "slot": 26,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "renataglasc",
+            "samira"
+          ],
+          "swapIn": [
+            "jhin",
+            "mel",
+            "vladimir",
+            "smeech"
+          ],
+          "tip": "最終成型陣！換下所有過渡卡並把神裝轉給高費核心，按站位表對位敵方主C。"
+        }
+      ],
+      "tempUnitsSummary": [
+        {
+          "heroId": "katarina",
+          "name": "卡特蓮娜",
+          "cost": 1,
+          "stage": "5等",
+          "replacedBy": "燼",
+          "reason": "打工穿【燼】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "renataglasc",
+          "name": "睿娜妲",
+          "cost": 2,
+          "stage": "5等~7等",
+          "replacedBy": "史密奇",
+          "reason": "打工穿【史密奇】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "samira",
+          "name": "煞蜜拉",
+          "cost": 2,
+          "stage": "5等~7等",
+          "replacedBy": "弗拉迪米爾",
+          "reason": "打工穿【弗拉迪米爾】裝備，後期賣出轉裝"
+        }
+      ],
+      "strategy": "【過渡會換掉】卡特蓮娜(→燼)、睿娜妲(→史密奇)、煞蜜拉(→弗拉迪米爾) ｜ 【統計樣本】OP.GG 真實對局 372,266 場",
+      "targetLevel": 9,
+      "champions": [
+        "lucian",
+        "nasus",
+        "galio",
+        "ksante",
+        "jhin",
+        "mel",
+        "thresh",
+        "vladimir",
+        "smeech"
+      ],
+      "positions": [
+        {
+          "heroId": "lucian",
+          "slot": 21
+        },
+        {
+          "heroId": "nasus",
+          "slot": 3
+        },
+        {
+          "heroId": "galio",
+          "slot": 1
+        },
+        {
+          "heroId": "ksante",
+          "slot": 2
+        },
+        {
+          "heroId": "jhin",
+          "slot": 27
+        },
+        {
+          "heroId": "mel",
+          "slot": 25
+        },
+        {
+          "heroId": "thresh",
+          "slot": 4
+        },
+        {
+          "heroId": "vladimir",
+          "slot": 17
+        },
+        {
+          "heroId": "smeech",
+          "slot": 26
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_087f00f41bd869249b2d86386abadedb",
+      "isLiveApi": true,
+      "name": "🔥 保鑣 賈克斯",
+      "tier": "OP",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #2.40｜前四率 88.3%｜吃雞率 39.7%｜出場率 3.63%｜樣本 232,166 場",
+      "playstyle": "6 等慢 D 三星",
+      "teamCode": "0240f41340744a427411412438000000TFTSet19",
+      "coreTraits": "6 保鑣 ｜ 2 EDM ｜ 1 獨立音樂人 ｜ 1 心鋼之聲",
+      "carry": {
+        "id": "jax",
+        "name": "賈克斯 (2費3星)",
+        "desc": "嗜血者 / 精進之矛 / 泰坦的決意"
+      },
+      "tank": {
+        "id": "nasus",
+        "name": "納瑟斯 (2費3星)",
+        "desc": "皇冠守衛 / 振奮盔甲 / 好戰者鎧甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "jax",
+          "name": "賈克斯",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "嗜血者",
+            "精進之矛",
+            "泰坦的決意"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "seraphine",
+          "name": "瑟菈紛",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "✨ 輔助/副核",
+          "priority": 2,
+          "items": [
+            "黑魔禁書",
+            "精進之矛",
+            "虛空之杖"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "nasus",
+          "name": "納瑟斯",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 3,
+          "items": [
+            "皇冠守衛",
+            "振奮盔甲",
+            "好戰者鎧甲"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "vi",
+          "name": "菲艾",
+          "cost": 5,
+          "tier": 2,
+          "roleLabel": "🛡️ 副坦",
+          "priority": 4,
+          "items": [
+            "嗜血者",
+            "史特拉克手套",
+            "泰坦的決意"
+          ],
+          "tempHolder": "前期可暫給【凱能】過渡，拆裝/換星再轉"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "4 保鑣"
+          ],
+          "units": [
+            {
+              "heroId": "kennen",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "lillia",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "jax",
+              "slot": 7,
+              "isTemp": false
+            },
+            {
+              "heroId": "nasus",
+              "slot": 1,
+              "isTemp": false
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期即開始收集本家低費核心，存經濟準備中後期發力。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "6 保鑣",
+            "2 古典樂",
+            "1 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "lillia",
+              "slot": 5,
+              "isTemp": false
+            },
+            {
+              "heroId": "jax",
+              "slot": 14,
+              "isTemp": false
+            },
+            {
+              "heroId": "nasus",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "renataglasc",
+              "slot": 21,
+              "isTemp": true,
+              "replacedBy": "瑟菈紛"
+            },
+            {
+              "heroId": "ksante",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "tibbers",
+              "slot": 4,
+              "isTemp": true,
+              "replacedBy": "菲艾"
+            },
+            {
+              "heroId": "leona",
+              "slot": 3,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "kennen"
+          ],
+          "swapIn": [
+            "renataglasc",
+            "ksante",
+            "tibbers",
+            "leona"
+          ],
+          "tip": "換下 凱能，補進 睿娜妲、卡桑帝、泰貝爾、雷歐娜 過渡穩血。"
+        },
+        {
+          "label": "8 等最終成型",
+          "level": 8,
+          "timing": "4-2 ~ 4-5 抽乾成型",
+          "traits": [
+            "6 保鑣",
+            "2 EDM",
+            "1 獨立音樂人",
+            "1 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "kennen",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "lillia",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "jax",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "nasus",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "seraphine",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "ksante",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "leona",
+              "slot": 5,
+              "isTemp": false
+            },
+            {
+              "heroId": "vi",
+              "slot": 6,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "renataglasc",
+            "tibbers"
+          ],
+          "swapIn": [
+            "kennen",
+            "seraphine",
+            "vi"
+          ],
+          "tip": "最終成型陣！重點追三星：凱能、莉莉亞、賈克斯、納瑟斯、瑟菈紛，補齊高費掛件完成最終羈絆。"
+        }
+      ],
+      "tempUnitsSummary": [
+        {
+          "heroId": "renataglasc",
+          "name": "睿娜妲",
+          "cost": 2,
+          "stage": "7等",
+          "replacedBy": "瑟菈紛",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        },
+        {
+          "heroId": "tibbers",
+          "name": "泰貝爾",
+          "cost": 3,
+          "stage": "7等",
+          "replacedBy": "菲艾",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        }
+      ],
+      "strategy": "【必追三星】凱能、莉莉亞、賈克斯、納瑟斯、瑟菈紛 ｜ 【過渡會換掉】睿娜妲(→瑟菈紛)、泰貝爾(→菲艾) ｜ 【統計樣本】OP.GG 真實對局 232,166 場",
+      "targetLevel": 8,
+      "champions": [
+        "kennen",
+        "lillia",
+        "jax",
+        "nasus",
+        "seraphine",
+        "ksante",
+        "leona",
+        "vi"
+      ],
+      "positions": [
+        {
+          "heroId": "kennen",
+          "slot": 21
+        },
+        {
+          "heroId": "lillia",
+          "slot": 0
+        },
+        {
+          "heroId": "jax",
+          "slot": 1
+        },
+        {
+          "heroId": "nasus",
+          "slot": 2
+        },
+        {
+          "heroId": "seraphine",
+          "slot": 3
+        },
+        {
+          "heroId": "ksante",
+          "slot": 4
+        },
+        {
+          "heroId": "leona",
+          "slot": 5
+        },
+        {
+          "heroId": "vi",
+          "slot": 6
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_a7bbb81dc0861fb3133bfed3950b6749",
+      "isLiveApi": true,
+      "name": "🔥 重裝戰士 汎",
+      "tier": "OP",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #3.91｜前四率 62.5%｜吃雞率 13.7%｜出場率 3.73%｜樣本 238,998 場",
+      "playstyle": "Fast 9 營運",
+      "teamCode": "0240244743044943743f442420435000TFTSet19",
+      "coreTraits": "1 迪斯可 ｜ 4 重裝戰士 ｜ 3 魔術射手 ｜ 3 殺五社 ｜ 3 沙灘流行 ｜ 3 搖滾 ｜ 2 叛逆者",
+      "carry": {
+        "id": "vayne",
+        "name": "汎 (4費)",
+        "desc": "鬼索的狂暴之刃 / 海妖之怒 / 最後耳語"
+      },
+      "tank": {
+        "id": "zac",
+        "name": "札克 (4費)",
+        "desc": "皇冠守衛 / 石像鬼磐核 / 振奮盔甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "vayne",
+          "name": "汎",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "鬼索的狂暴之刃",
+            "海妖之怒",
+            "最後耳語"
+          ],
+          "tempHolder": "前期由【煞蜜拉 (2費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "zac",
+          "name": "札克",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 2,
+          "items": [
+            "皇冠守衛",
+            "石像鬼磐核",
+            "振奮盔甲"
+          ],
+          "tempHolder": "前期由【卡蜜兒 (2費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "graves",
+          "name": "葛雷夫",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "⚔️ 副C",
+          "priority": 3,
+          "items": [
+            "正義手套",
+            "史特拉克手套",
+            "打手連枷"
+          ],
+          "tempHolder": "前期可暫給【吶兒】過渡，拆裝/換星再轉"
+        },
+        {
+          "heroId": "pyke",
+          "name": "派克",
+          "cost": 5,
+          "tier": 2,
+          "roleLabel": "⚔️ 副C",
+          "priority": 4,
+          "items": [
+            "夜色緣界",
+            "正義手套",
+            "史特拉克手套"
+          ],
+          "tempHolder": "前期由【斯溫 (3費過渡)】先穿，後期賣掉轉裝"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "3 搖滾",
+            "2 魔術射手"
+          ],
+          "units": [
+            {
+              "heroId": "gnar",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "olaf",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "camille",
+              "slot": 1,
+              "isTemp": true,
+              "replacedBy": "札克"
+            },
+            {
+              "heroId": "samira",
+              "slot": 22,
+              "isTemp": true,
+              "replacedBy": "汎"
+            },
+            {
+              "heroId": "swain",
+              "slot": 3,
+              "isTemp": true,
+              "replacedBy": "派克"
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期穩血過渡陣；其中【卡蜜兒、煞蜜拉、斯溫】為過渡卡（可放心打工穿裝，之後會換掉）。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "4 搖滾",
+            "3 Illbeats",
+            "2 重裝戰士",
+            "2 主唱",
+            "2 魔術射手"
+          ],
+          "units": [
+            {
+              "heroId": "olaf",
+              "slot": 14,
+              "isTemp": false
+            },
+            {
+              "heroId": "illaoi",
+              "slot": 3,
+              "isTemp": true,
+              "replacedBy": "約瑞科"
+            },
+            {
+              "heroId": "braum",
+              "slot": 16,
+              "isTemp": true,
+              "replacedBy": "約瑞科"
+            },
+            {
+              "heroId": "draven",
+              "slot": 21,
+              "isTemp": true,
+              "replacedBy": "派克"
+            },
+            {
+              "heroId": "swain",
+              "slot": 15,
+              "isTemp": true,
+              "replacedBy": "派克"
+            },
+            {
+              "heroId": "vayne",
+              "slot": 22,
+              "isTemp": false
+            },
+            {
+              "heroId": "pyke",
+              "slot": 23,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "gnar",
+            "camille",
+            "samira"
+          ],
+          "swapIn": [
+            "illaoi",
+            "braum",
+            "draven",
+            "vayne",
+            "pyke"
+          ],
+          "tip": "換下 吶兒、卡蜜兒、煞蜜拉，補進 伊羅旖、布郎姆、達瑞文、汎、派克 過渡穩血。"
+        },
+        {
+          "label": "9 等最終成型",
+          "level": 9,
+          "timing": "5-1 以後衝 9 成型",
+          "traits": [
+            "1 迪斯可",
+            "4 重裝戰士",
+            "3 魔術射手",
+            "3 殺五社",
+            "3 沙灘流行",
+            "3 搖滾",
+            "2 叛逆者"
+          ],
+          "units": [
+            {
+              "heroId": "gnar",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "olaf",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "taric",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "graves",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "vayne",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "yorick",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "zac",
+              "slot": 5,
+              "isTemp": false
+            },
+            {
+              "heroId": "pyke",
+              "slot": 6,
+              "isTemp": false
+            },
+            {
+              "heroId": "twistedfate",
+              "slot": 7,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "illaoi",
+            "braum",
+            "draven",
+            "swain"
+          ],
+          "swapIn": [
+            "gnar",
+            "taric",
+            "graves",
+            "yorick",
+            "zac",
+            "twistedfate"
+          ],
+          "tip": "最終成型陣！換下所有過渡卡並把神裝轉給高費核心，按站位表對位敵方主C。"
+        }
+      ],
+      "tempUnitsSummary": [
+        {
+          "heroId": "camille",
+          "name": "卡蜜兒",
+          "cost": 2,
+          "stage": "5等",
+          "replacedBy": "札克",
+          "reason": "打工穿【札克】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "samira",
+          "name": "煞蜜拉",
+          "cost": 2,
+          "stage": "5等",
+          "replacedBy": "汎",
+          "reason": "打工穿【汎】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "swain",
+          "name": "斯溫",
+          "cost": 3,
+          "stage": "5等~7等",
+          "replacedBy": "派克",
+          "reason": "打工穿【派克】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "illaoi",
+          "name": "伊羅旖",
+          "cost": 2,
+          "stage": "7等",
+          "replacedBy": "約瑞科",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        },
+        {
+          "heroId": "braum",
+          "name": "布郎姆",
+          "cost": 3,
+          "stage": "7等",
+          "replacedBy": "約瑞科",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        },
+        {
+          "heroId": "draven",
+          "name": "達瑞文",
+          "cost": 3,
+          "stage": "7等",
+          "replacedBy": "派克",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        }
+      ],
+      "strategy": "【過渡會換掉】卡蜜兒(→札克)、煞蜜拉(→汎)、斯溫(→派克)、伊羅旖(→約瑞科)、布郎姆(→約瑞科)、達瑞文(→派克) ｜ 【統計樣本】OP.GG 真實對局 238,998 場",
+      "targetLevel": 9,
+      "champions": [
+        "gnar",
+        "olaf",
+        "taric",
+        "graves",
+        "vayne",
+        "yorick",
+        "zac",
+        "pyke",
+        "twistedfate"
+      ],
+      "positions": [
+        {
+          "heroId": "gnar",
+          "slot": 21
+        },
+        {
+          "heroId": "olaf",
+          "slot": 0
+        },
+        {
+          "heroId": "taric",
+          "slot": 1
+        },
+        {
+          "heroId": "graves",
+          "slot": 2
+        },
+        {
+          "heroId": "vayne",
+          "slot": 3
+        },
+        {
+          "heroId": "yorick",
+          "slot": 4
+        },
+        {
+          "heroId": "zac",
+          "slot": 5
+        },
+        {
+          "heroId": "pyke",
+          "slot": 6
+        },
+        {
+          "heroId": "twistedfate",
+          "slot": 7
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_2c320cb44776580e054f3971e55568a3",
+      "isLiveApi": true,
+      "name": "🔥 重裝戰士 艾希",
+      "tier": "OP",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #2.77｜前四率 86.2%｜吃雞率 21.8%｜出場率 1.86%｜樣本 119,389 場",
+      "playstyle": "6 等慢 D 三星",
+      "teamCode": "024304443f03f241642e43f442000000TFTSet19",
+      "coreTraits": "4 重裝戰士 ｜ 4 沙灘流行 ｜ 2 奧術大師 ｜ 2 迅捷打擊者 ｜ 2 超流行 ｜ 2 編舞家",
+      "carry": {
+        "id": "ashe",
+        "name": "艾希 (2費3星)",
+        "desc": "死神之刃 / 無盡之刃 / 最後耳語"
+      },
+      "tank": {
+        "id": "annie",
+        "name": "安妮 (2費3星)",
+        "desc": "皇冠守衛 / 石像鬼磐核 / 石像鬼磐核"
+      },
+      "itemHolders": [
+        {
+          "heroId": "ashe",
+          "name": "艾希",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "死神之刃",
+            "無盡之刃",
+            "最後耳語"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "annie",
+          "name": "安妮",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 2,
+          "items": [
+            "皇冠守衛",
+            "石像鬼磐核",
+            "石像鬼磐核"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "lulu",
+          "name": "露璐",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "✨ 輔助/副核",
+          "priority": 3,
+          "items": [
+            "大天使之杖",
+            "藍Buff",
+            "精進之矛"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "zac",
+          "name": "札克",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "🛡️ 副坦",
+          "priority": 4,
+          "items": [
+            "石像鬼磐核",
+            "振奮盔甲",
+            "好戰者鎧甲"
+          ],
+          "tempHolder": ""
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期核心",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "優先抓低費本家核心"
+          ],
+          "units": [
+            {
+              "heroId": "taric",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "ziggs",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "annie",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "ashe",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "lulu",
+              "slot": 3,
+              "isTemp": false
+            }
+          ],
+          "tip": "前期直接用本家低費英雄過渡，不需大換陣；存 50 金後按節奏慢 D 追三星。",
+          "swapIn": [],
+          "swapOut": []
+        },
+        {
+          "label": "7 等中期補強",
+          "level": 7,
+          "timing": "3-5 ~ 4-2 階段",
+          "traits": [
+            "補齊中階主力與關鍵羈絆"
+          ],
+          "units": [
+            {
+              "heroId": "taric",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "ziggs",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "annie",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "ashe",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "lulu",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "syndra",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "yorick",
+              "slot": 5,
+              "isTemp": false
+            }
+          ],
+          "tip": "主 C / 主坦追出關鍵星等後拉 7 補上核心羈絆，穩血準備上 8 補最後一塊拼圖。",
+          "swapOut": [],
+          "swapIn": [
+            "syndra",
+            "yorick"
+          ]
+        },
+        {
+          "label": "8 等最終成型",
+          "level": 8,
+          "timing": "4-2 ~ 4-5 抽乾成型",
+          "traits": [
+            "4 重裝戰士",
+            "4 沙灘流行",
+            "2 奧術大師",
+            "2 迅捷打擊者",
+            "2 超流行",
+            "2 編舞家"
+          ],
+          "units": [
+            {
+              "heroId": "taric",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "ziggs",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "annie",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "ashe",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "lulu",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "syndra",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "yorick",
+              "slot": 5,
+              "isTemp": false
+            },
+            {
+              "heroId": "zac",
+              "slot": 6,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "zac"
+          ],
+          "tip": "最終成型陣！重點追三星：塔里克、希格斯、安妮、艾希、露璐，補齊高費掛件完成最終羈絆。"
+        }
+      ],
+      "tempUnitsSummary": [],
+      "strategy": "【必追三星】塔里克、希格斯、安妮、艾希、露璐 ｜ 【核心連貫】前期核心多數保留至成型，無需大換陣 ｜ 【統計樣本】OP.GG 真實對局 119,389 場",
+      "targetLevel": 8,
+      "champions": [
+        "taric",
+        "ziggs",
+        "annie",
+        "ashe",
+        "lulu",
+        "syndra",
+        "yorick",
+        "zac"
+      ],
+      "positions": [
+        {
+          "heroId": "taric",
+          "slot": 21
+        },
+        {
+          "heroId": "ziggs",
+          "slot": 0
+        },
+        {
+          "heroId": "annie",
+          "slot": 1
+        },
+        {
+          "heroId": "ashe",
+          "slot": 2
+        },
+        {
+          "heroId": "lulu",
+          "slot": 3
+        },
+        {
+          "heroId": "syndra",
+          "slot": 4
+        },
+        {
+          "heroId": "yorick",
+          "slot": 5
+        },
+        {
+          "heroId": "zac",
+          "slot": 6
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_38ad6b24c6c85f85959210b3b6a0ab73",
+      "isLiveApi": true,
+      "name": "🔥 叛徒 姬亞娜",
+      "tier": "S",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #2.94｜前四率 81.4%｜吃雞率 24.2%｜出場率 1.63%｜樣本 104,074 場",
+      "playstyle": "6 等慢 D 三星",
+      "teamCode": "0240f4034213fc3fe4113f3449000000TFTSet19",
+      "coreTraits": "4 叛逆者 ｜ 3 True Damage ｜ 2 重裝戰士 ｜ 2 保鑣 ｜ 1 心鋼之聲",
+      "carry": {
+        "id": "qiyana",
+        "name": "姬亞娜 (2費3星)",
+        "desc": "夜色緣界 / 正義手套 / 正義手套"
+      },
+      "tank": {
+        "id": "ekko",
+        "name": "艾克 (3費3星)",
+        "desc": "皇冠守衛 / 均等法衣 / 日炎斗篷"
+      },
+      "itemHolders": [
+        {
+          "heroId": "qiyana",
+          "name": "姬亞娜",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "夜色緣界",
+            "正義手套",
+            "正義手套"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "evelynn",
+          "name": "伊芙琳",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "⚔️ 副C",
+          "priority": 2,
+          "items": [
+            "納什之牙",
+            "死亡之帽",
+            "打手連枷"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "ekko",
+          "name": "艾克",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 3,
+          "items": [
+            "皇冠守衛",
+            "均等法衣",
+            "日炎斗篷"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "gragas",
+          "name": "古拉格斯",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "🛡️ 副坦",
+          "priority": 4,
+          "items": [
+            "皇冠守衛",
+            "石像鬼磐核",
+            "振奮盔甲"
+          ],
+          "tempHolder": ""
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "3 True Damage",
+            "2 重裝戰士",
+            "2 叛逆者"
+          ],
+          "units": [
+            {
+              "heroId": "kennen",
+              "slot": 14,
+              "isTemp": false
+            },
+            {
+              "heroId": "gragas",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "qiyana",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "ekko",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "evelynn",
+              "slot": 7,
+              "isTemp": false
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期即開始收集本家低費核心，存經濟準備中後期發力。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "3 叛逆者",
+            "3 True Damage",
+            "2 保鑣",
+            "2 重裝戰士",
+            "1 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "kennen",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "gragas",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "qiyana",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "ekko",
+              "slot": 5,
+              "isTemp": false
+            },
+            {
+              "heroId": "evelynn",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "ksante",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "graves",
+              "slot": 7,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "ksante",
+            "graves"
+          ],
+          "tip": "補進 卡桑帝、葛雷夫 過渡穩血。"
+        },
+        {
+          "label": "8 等最終成型",
+          "level": 8,
+          "timing": "4-2 ~ 4-5 抽乾成型",
+          "traits": [
+            "4 叛逆者",
+            "3 True Damage",
+            "2 重裝戰士",
+            "2 保鑣",
+            "1 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "kennen",
+              "slot": 20,
+              "isTemp": false
+            },
+            {
+              "heroId": "gragas",
+              "slot": 6,
+              "isTemp": false
+            },
+            {
+              "heroId": "qiyana",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "ekko",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "evelynn",
+              "slot": 14,
+              "isTemp": false
+            },
+            {
+              "heroId": "ksante",
+              "slot": 13,
+              "isTemp": false
+            },
+            {
+              "heroId": "aurora",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "graves",
+              "slot": 7,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "aurora"
+          ],
+          "tip": "最終成型陣！重點追三星：古拉格斯、姬亞娜、艾克、伊芙琳，補齊高費掛件完成最終羈絆。"
+        }
+      ],
+      "tempUnitsSummary": [],
+      "strategy": "【必追三星】古拉格斯、姬亞娜、艾克、伊芙琳 ｜ 【核心連貫】前期核心多數保留至成型，無需大換陣 ｜ 【統計樣本】OP.GG 真實對局 104,074 場",
+      "targetLevel": 8,
+      "champions": [
+        "kennen",
+        "gragas",
+        "qiyana",
+        "ekko",
+        "evelynn",
+        "ksante",
+        "aurora",
+        "graves"
+      ],
+      "positions": [
+        {
+          "heroId": "kennen",
+          "slot": 20
+        },
+        {
+          "heroId": "gragas",
+          "slot": 6
+        },
+        {
+          "heroId": "qiyana",
+          "slot": 0
+        },
+        {
+          "heroId": "ekko",
+          "slot": 1
+        },
+        {
+          "heroId": "evelynn",
+          "slot": 14
+        },
+        {
+          "heroId": "ksante",
+          "slot": 13
+        },
+        {
+          "heroId": "aurora",
+          "slot": 21
+        },
+        {
+          "heroId": "graves",
+          "slot": 7
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_8a9116931aca83faec8ada666d19f584",
+      "isLiveApi": true,
+      "name": "🔥 超流行 希格斯",
+      "tier": "S",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #2.88｜前四率 80.3%｜吃雞率 30.3%｜出場率 2.40%｜樣本 153,701 場",
+      "playstyle": "6 等慢 D 三星",
+      "teamCode": "0241044441642743442d401431000000TFTSet19",
+      "coreTraits": "5 超流行 ｜ 1 鄉村樂 ｜ 1 獨立音樂人 ｜ 1 探戈 ｜ 2 編舞家 ｜ 2 主唱 ｜ 2 奧術大師",
+      "carry": {
+        "id": "ziggs",
+        "name": "希格斯 (1費3星)",
+        "desc": "鬼索的狂暴之刃 / 寶石手套 / 打手連枷"
+      },
+      "tank": {
+        "id": "kobuko",
+        "name": "柯布柯 (1費3星)",
+        "desc": "石像鬼磐核 / 石像鬼磐核 / 振奮盔甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "ziggs",
+          "name": "希格斯",
+          "cost": 1,
+          "tier": 3,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "鬼索的狂暴之刃",
+            "寶石手套",
+            "打手連枷"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "kobuko",
+          "name": "柯布柯",
+          "cost": 1,
+          "tier": 3,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 2,
+          "items": [
+            "石像鬼磐核",
+            "石像鬼磐核",
+            "振奮盔甲"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "seraphine",
+          "name": "瑟菈紛",
+          "cost": 2,
+          "tier": 3,
+          "roleLabel": "✨ 輔助/副核",
+          "priority": 3,
+          "items": [
+            "黑魔禁書",
+            "精進之矛",
+            "虛空之杖"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "teemo",
+          "name": "提摩",
+          "cost": 5,
+          "tier": 2,
+          "roleLabel": "⚔️ 副C",
+          "priority": 4,
+          "items": [
+            "寶石手套",
+            "精進之矛",
+            "打手連枷"
+          ],
+          "tempHolder": "前期可暫給【希格斯】過渡，拆裝/換星再轉"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "4 超流行"
+          ],
+          "units": [
+            {
+              "heroId": "kobuko",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "ziggs",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "lulu",
+              "slot": 23,
+              "isTemp": false
+            },
+            {
+              "heroId": "tristana",
+              "slot": 24,
+              "isTemp": false
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期即開始收集本家低費核心，存經濟準備中後期發力。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "1 鄉村樂",
+            "4 超流行",
+            "2 主唱",
+            "2 奧術大師",
+            "2 編舞家"
+          ],
+          "units": [
+            {
+              "heroId": "kobuko",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "ziggs",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "lulu",
+              "slot": 23,
+              "isTemp": false
+            },
+            {
+              "heroId": "tristana",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "swain",
+              "slot": 9,
+              "isTemp": false
+            },
+            {
+              "heroId": "garen",
+              "slot": 10,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "swain",
+            "garen"
+          ],
+          "tip": "補進 斯溫、蓋倫 過渡穩血。"
+        },
+        {
+          "label": "8 等最終成型",
+          "level": 8,
+          "timing": "4-2 ~ 4-5 抽乾成型",
+          "traits": [
+            "5 超流行",
+            "1 鄉村樂",
+            "1 獨立音樂人",
+            "1 探戈",
+            "2 編舞家",
+            "2 主唱",
+            "2 奧術大師"
+          ],
+          "units": [
+            {
+              "heroId": "kobuko",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "ziggs",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "lulu",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "seraphine",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "tristana",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "swain",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "garen",
+              "slot": 5,
+              "isTemp": false
+            },
+            {
+              "heroId": "teemo",
+              "slot": 6,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "seraphine",
+            "teemo"
+          ],
+          "tip": "最終成型陣！重點追三星：柯布柯、希格斯、露璐、瑟菈紛、崔絲塔娜、斯溫，補齊高費掛件完成最終羈絆。"
+        }
+      ],
+      "tempUnitsSummary": [],
+      "strategy": "【必追三星】柯布柯、希格斯、露璐、瑟菈紛、崔絲塔娜、斯溫 ｜ 【核心連貫】前期核心多數保留至成型，無需大換陣 ｜ 【統計樣本】OP.GG 真實對局 153,701 場",
+      "targetLevel": 8,
+      "champions": [
+        "kobuko",
+        "ziggs",
+        "lulu",
+        "seraphine",
+        "tristana",
+        "swain",
+        "garen",
+        "teemo"
+      ],
+      "positions": [
+        {
+          "heroId": "kobuko",
+          "slot": 21
+        },
+        {
+          "heroId": "ziggs",
+          "slot": 0
+        },
+        {
+          "heroId": "lulu",
+          "slot": 1
+        },
+        {
+          "heroId": "seraphine",
+          "slot": 2
+        },
+        {
+          "heroId": "tristana",
+          "slot": 3
+        },
+        {
+          "heroId": "swain",
+          "slot": 4
+        },
+        {
+          "heroId": "garen",
+          "slot": 5
+        },
+        {
+          "heroId": "teemo",
+          "slot": 6
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_c19046e9ca659396a88442a9933fe773",
+      "isLiveApi": true,
+      "name": "🔥 炫技射手 達瑞文",
+      "tier": "S",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #2.65｜前四率 84.8%｜吃雞率 32.4%｜出場率 1.28%｜樣本 81,814 場",
+      "playstyle": "7 等慢 D 三星",
+      "teamCode": "024474053f63fa40a42d437435000000TFTSet19",
+      "coreTraits": "4 魔術射手 ｜ 1 迪斯可 ｜ 3 Illbeats ｜ 3 搖滾 ｜ 2 重裝戰士 ｜ 2 主唱",
+      "carry": {
+        "id": "draven",
+        "name": "達瑞文 (3費3星)",
+        "desc": "無盡之刃 / 精進之矛 / 打手連枷"
+      },
+      "tank": {
+        "id": "braum",
+        "name": "布郎姆 (3費3星)",
+        "desc": "皇冠守衛 / 石像鬼磐核 / 好戰者鎧甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "draven",
+          "name": "達瑞文",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "無盡之刃",
+            "精進之矛",
+            "打手連枷"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "kaisa",
+          "name": "凱莎",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "⚔️ 副C",
+          "priority": 2,
+          "items": [
+            "鬼索的狂暴之刃",
+            "海妖之怒",
+            "最後耳語"
+          ],
+          "tempHolder": "前期由【吶兒 (1費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "braum",
+          "name": "布郎姆",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 3,
+          "items": [
+            "皇冠守衛",
+            "石像鬼磐核",
+            "好戰者鎧甲"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "swain",
+          "name": "斯溫",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "🛡️ 副坦",
+          "priority": 4,
+          "items": [
+            "皇冠守衛",
+            "石像鬼磐核",
+            "振奮盔甲"
+          ],
+          "tempHolder": "前期可暫給【歐拉夫】過渡，拆裝/換星再轉"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "3 Illbeats",
+            "2 魔術射手",
+            "2 重裝戰士"
+          ],
+          "units": [
+            {
+              "heroId": "gnar",
+              "slot": 22,
+              "isTemp": true,
+              "replacedBy": "凱莎"
+            },
+            {
+              "heroId": "olaf",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "illaoi",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "braum",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "draven",
+              "slot": 21,
+              "isTemp": false
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期穩血過渡陣；其中【吶兒】為過渡卡（可放心打工穿裝，之後會換掉）。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "3 Illbeats",
+            "3 魔術射手",
+            "3 搖滾",
+            "2 重裝戰士",
+            "2 主唱"
+          ],
+          "units": [
+            {
+              "heroId": "olaf",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "illaoi",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "braum",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "draven",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "kaisa",
+              "slot": 26,
+              "isTemp": false
+            },
+            {
+              "heroId": "swain",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "vayne",
+              "slot": 24,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "gnar"
+          ],
+          "swapIn": [
+            "kaisa",
+            "swain",
+            "vayne"
+          ],
+          "tip": "換下 吶兒，補進 凱莎、斯溫、汎 過渡穩血。"
+        },
+        {
+          "label": "8 等最終成型",
+          "level": 8,
+          "timing": "4-2 ~ 4-5 抽乾成型",
+          "traits": [
+            "4 魔術射手",
+            "1 迪斯可",
+            "3 Illbeats",
+            "3 搖滾",
+            "2 重裝戰士",
+            "2 主唱"
+          ],
+          "units": [
+            {
+              "heroId": "olaf",
+              "slot": 5,
+              "isTemp": false
+            },
+            {
+              "heroId": "illaoi",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "braum",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "draven",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "kaisa",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "swain",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "vayne",
+              "slot": 26,
+              "isTemp": false
+            },
+            {
+              "heroId": "twistedfate",
+              "slot": 22,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "twistedfate"
+          ],
+          "tip": "最終成型陣！重點追三星：布郎姆、達瑞文、凱莎、斯溫，補齊高費掛件完成最終羈絆。"
+        }
+      ],
+      "tempUnitsSummary": [
+        {
+          "heroId": "gnar",
+          "name": "吶兒",
+          "cost": 1,
+          "stage": "5等",
+          "replacedBy": "凱莎",
+          "reason": "打工穿【凱莎】裝備，後期賣出轉裝"
+        }
+      ],
+      "strategy": "【必追三星】布郎姆、達瑞文、凱莎、斯溫 ｜ 【過渡會換掉】吶兒(→凱莎) ｜ 【統計樣本】OP.GG 真實對局 81,814 場",
+      "targetLevel": 8,
+      "champions": [
+        "olaf",
+        "illaoi",
+        "braum",
+        "draven",
+        "kaisa",
+        "swain",
+        "vayne",
+        "twistedfate"
+      ],
+      "positions": [
+        {
+          "heroId": "olaf",
+          "slot": 5
+        },
+        {
+          "heroId": "illaoi",
+          "slot": 2
+        },
+        {
+          "heroId": "braum",
+          "slot": 3
+        },
+        {
+          "heroId": "draven",
+          "slot": 27
+        },
+        {
+          "heroId": "kaisa",
+          "slot": 21
+        },
+        {
+          "heroId": "swain",
+          "slot": 4
+        },
+        {
+          "heroId": "vayne",
+          "slot": 26
+        },
+        {
+          "heroId": "twistedfate",
+          "slot": 22
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_f5760254a6ef7cf04b463acdc092715c",
+      "isLiveApi": true,
+      "name": "🔥 殺戮者 維爾戈",
+      "tier": "S",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #2.85｜前四率 83.1%｜吃雞率 24.7%｜出場率 0.76%｜樣本 48,384 場",
+      "playstyle": "7 等慢 D 三星",
+      "teamCode": "0240e3f83ef3f743940143d43e000000TFTSet19",
+      "coreTraits": "6 殺戮者 ｜ 1 Emo ｜ 1 鄉村樂 ｜ 2 編舞家 ｜ 2 心鋼之聲",
+      "carry": {
+        "id": "viego",
+        "name": "維爾戈 (3費3星)",
+        "desc": "夜色緣界 / 正義手套 / 無盡之刃"
+      },
+      "tank": {
+        "id": "amumu",
+        "name": "阿姆姆 (3費3星)",
+        "desc": "皇冠守衛 / 石像鬼磐核 / 振奮盔甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "viego",
+          "name": "維爾戈",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "夜色緣界",
+            "正義手套",
+            "無盡之刃"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "briar",
+          "name": "布萊爾",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "⚔️ 副C",
+          "priority": 2,
+          "items": [
+            "嗜血者",
+            "史特拉克手套",
+            "泰坦的決意"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "amumu",
+          "name": "阿姆姆",
+          "cost": 3,
+          "tier": 3,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 3,
+          "items": [
+            "皇冠守衛",
+            "石像鬼磐核",
+            "振奮盔甲"
+          ],
+          "tempHolder": ""
+        },
+        {
+          "heroId": "yasuo",
+          "name": "犽宿",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "⚔️ 副C",
+          "priority": 4,
+          "items": [
+            "嗜血者",
+            "史特拉克手套",
+            "泰坦的決意"
+          ],
+          "tempHolder": "前期可暫給【慨影】過渡，拆裝/換星再轉"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "1 Emo",
+            "4 殺戮者",
+            "1 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "kayn",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "camille",
+              "slot": 22,
+              "isTemp": false
+            },
+            {
+              "heroId": "amumu",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "briar",
+              "slot": 26,
+              "isTemp": false
+            },
+            {
+              "heroId": "viego",
+              "slot": 27,
+              "isTemp": false
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期即開始收集本家低費核心，存經濟準備中後期發力。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "6 殺戮者",
+            "1 Emo",
+            "2 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "kayn",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "camille",
+              "slot": 22,
+              "isTemp": false
+            },
+            {
+              "heroId": "amumu",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "briar",
+              "slot": 26,
+              "isTemp": false
+            },
+            {
+              "heroId": "viego",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "yasuo",
+              "slot": 23,
+              "isTemp": false
+            },
+            {
+              "heroId": "yone",
+              "slot": 24,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "yasuo",
+            "yone"
+          ],
+          "tip": "補進 犽宿、永恩 過渡穩血。"
+        },
+        {
+          "label": "8 等最終成型",
+          "level": 8,
+          "timing": "4-2 ~ 4-5 抽乾成型",
+          "traits": [
+            "6 殺戮者",
+            "1 Emo",
+            "1 鄉村樂",
+            "2 編舞家",
+            "2 心鋼之聲"
+          ],
+          "units": [
+            {
+              "heroId": "kayn",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "camille",
+              "slot": 22,
+              "isTemp": false
+            },
+            {
+              "heroId": "amumu",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "briar",
+              "slot": 26,
+              "isTemp": false
+            },
+            {
+              "heroId": "viego",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "garen",
+              "slot": 13,
+              "isTemp": false
+            },
+            {
+              "heroId": "yasuo",
+              "slot": 23,
+              "isTemp": false
+            },
+            {
+              "heroId": "yone",
+              "slot": 24,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "garen"
+          ],
+          "tip": "最終成型陣！重點追三星：阿姆姆、布萊爾、維爾戈，補齊高費掛件完成最終羈絆。"
+        }
+      ],
+      "tempUnitsSummary": [],
+      "strategy": "【必追三星】阿姆姆、布萊爾、維爾戈 ｜ 【核心連貫】前期核心多數保留至成型，無需大換陣 ｜ 【統計樣本】OP.GG 真實對局 48,384 場",
+      "targetLevel": 8,
+      "champions": [
+        "kayn",
+        "camille",
+        "amumu",
+        "briar",
+        "viego",
+        "garen",
+        "yasuo",
+        "yone"
+      ],
+      "positions": [
+        {
+          "heroId": "kayn",
+          "slot": 21
+        },
+        {
+          "heroId": "camille",
+          "slot": 22
+        },
+        {
+          "heroId": "amumu",
+          "slot": 3
+        },
+        {
+          "heroId": "briar",
+          "slot": 26
+        },
+        {
+          "heroId": "viego",
+          "slot": 27
+        },
+        {
+          "heroId": "garen",
+          "slot": 13
+        },
+        {
+          "heroId": "yasuo",
+          "slot": 23
+        },
+        {
+          "heroId": "yone",
+          "slot": 24
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_71d731e8487a45a19b87d785caf6a66a",
+      "isLiveApi": true,
+      "name": "🔥 Ionic Spark 吉茵珂絲",
+      "tier": "S",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #4.02｜前四率 59.7%｜吃雞率 12.7%｜出場率 1.17%｜樣本 75,041 場",
+      "playstyle": "Fast 8 營運",
+      "teamCode": "023f04153f640040941942944142a000TFTSet19",
+      "coreTraits": "3 爵士樂 ｜ 3 離子火花 ｜ 2 奧術大師 ｜ 2 重裝戰士 ｜ 2 Illbeats ｜ 2 主唱 ｜ 2 金曲製造機 ｜ 2 安可 ｜ 1 R&B",
+      "carry": {
+        "id": "jinx",
+        "name": "吉茵珂絲 (4費)",
+        "desc": "鬼索的狂暴之刃 / 無盡之刃 / 最後耳語"
+      },
+      "tank": {
+        "id": "shyvana",
+        "name": "希瓦娜 (4費)",
+        "desc": "石像鬼磐核 / 振奮盔甲 / 好戰者鎧甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "jinx",
+          "name": "吉茵珂絲",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "鬼索的狂暴之刃",
+            "無盡之刃",
+            "最後耳語"
+          ],
+          "tempHolder": "前期由【尤娜拉 (1費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "shyvana",
+          "name": "希瓦娜",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 2,
+          "items": [
+            "石像鬼磐核",
+            "振奮盔甲",
+            "好戰者鎧甲"
+          ],
+          "tempHolder": "前期由【伊莉絲 (1費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "yuumi",
+          "name": "悠咪",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "✨ 輔助/副核",
+          "priority": 3,
+          "items": [
+            "藍Buff",
+            "寶石手套",
+            "打手連枷"
+          ],
+          "tempHolder": "前期由【拉克絲 (2費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "smeech",
+          "name": "史密奇",
+          "cost": 7,
+          "tier": 2,
+          "roleLabel": "⚔️ 副C",
+          "priority": 4,
+          "items": [
+            "嗜血者",
+            "史特拉克手套",
+            "泰坦的決意"
+          ],
+          "tempHolder": "前期由【布萊爾 (3費過渡)】先穿，後期賣掉轉裝"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "5 離子火花"
+          ],
+          "units": [
+            {
+              "heroId": "elise",
+              "slot": 2,
+              "isTemp": true,
+              "replacedBy": "希瓦娜"
+            },
+            {
+              "heroId": "yunara",
+              "slot": 21,
+              "isTemp": true,
+              "replacedBy": "吉茵珂絲"
+            },
+            {
+              "heroId": "annie",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "lux",
+              "slot": 22,
+              "isTemp": true,
+              "replacedBy": "悠咪"
+            },
+            {
+              "heroId": "briar",
+              "slot": 1,
+              "isTemp": true,
+              "replacedBy": "史密奇"
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期穩血過渡陣；其中【伊莉絲、尤娜拉、拉克絲、布萊爾】為過渡卡（可放心打工穿裝，之後會換掉）。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "3 離子火花",
+            "2 重裝戰士",
+            "2 爵士樂",
+            "2 金曲製造機",
+            "2 安可",
+            "2 Illbeats",
+            "2 主唱"
+          ],
+          "units": [
+            {
+              "heroId": "annie",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "lucian",
+              "slot": 23,
+              "isTemp": false
+            },
+            {
+              "heroId": "braum",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "galio",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "jinx",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "shyvana",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "yuumi",
+              "slot": 21,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "elise",
+            "yunara",
+            "lux",
+            "briar"
+          ],
+          "swapIn": [
+            "lucian",
+            "braum",
+            "galio",
+            "jinx",
+            "shyvana",
+            "yuumi"
+          ],
+          "tip": "換下 伊莉絲、尤娜拉、拉克絲、布萊爾，補進 路西恩、布郎姆、加里歐、吉茵珂絲、希瓦娜、悠咪 過渡穩血。"
+        },
+        {
+          "label": "9 等最終成型",
+          "level": 9,
+          "timing": "5-1 以後衝 9 成型",
+          "traits": [
+            "3 爵士樂",
+            "3 離子火花",
+            "2 奧術大師",
+            "2 重裝戰士",
+            "2 Illbeats",
+            "2 主唱",
+            "2 金曲製造機",
+            "2 安可",
+            "1 R&B"
+          ],
+          "units": [
+            {
+              "heroId": "annie",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "lucian",
+              "slot": 23,
+              "isTemp": false
+            },
+            {
+              "heroId": "braum",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "galio",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "jinx",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "mel",
+              "slot": 25,
+              "isTemp": false
+            },
+            {
+              "heroId": "shyvana",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "yuumi",
+              "slot": 21,
+              "isTemp": false
+            },
+            {
+              "heroId": "smeech",
+              "slot": 26,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [],
+          "swapIn": [
+            "mel",
+            "smeech"
+          ],
+          "tip": "最終成型陣！換下所有過渡卡並把神裝轉給高費核心，按站位表對位敵方主C。"
+        }
+      ],
+      "tempUnitsSummary": [
+        {
+          "heroId": "elise",
+          "name": "伊莉絲",
+          "cost": 1,
+          "stage": "5等",
+          "replacedBy": "希瓦娜",
+          "reason": "打工穿【希瓦娜】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "yunara",
+          "name": "尤娜拉",
+          "cost": 1,
+          "stage": "5等",
+          "replacedBy": "吉茵珂絲",
+          "reason": "打工穿【吉茵珂絲】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "lux",
+          "name": "拉克絲",
+          "cost": 2,
+          "stage": "5等",
+          "replacedBy": "悠咪",
+          "reason": "打工穿【悠咪】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "briar",
+          "name": "布萊爾",
+          "cost": 3,
+          "stage": "5等",
+          "replacedBy": "史密奇",
+          "reason": "打工穿【史密奇】裝備，後期賣出轉裝"
+        }
+      ],
+      "strategy": "【過渡會換掉】伊莉絲(→希瓦娜)、尤娜拉(→吉茵珂絲)、拉克絲(→悠咪)、布萊爾(→史密奇) ｜ 【統計樣本】OP.GG 真實對局 75,041 場",
+      "targetLevel": 9,
+      "champions": [
+        "annie",
+        "lucian",
+        "braum",
+        "galio",
+        "jinx",
+        "mel",
+        "shyvana",
+        "yuumi",
+        "smeech"
+      ],
+      "positions": [
+        {
+          "heroId": "annie",
+          "slot": 2
+        },
+        {
+          "heroId": "lucian",
+          "slot": 23
+        },
+        {
+          "heroId": "braum",
+          "slot": 3
+        },
+        {
+          "heroId": "galio",
+          "slot": 1
+        },
+        {
+          "heroId": "jinx",
+          "slot": 27
+        },
+        {
+          "heroId": "mel",
+          "slot": 25
+        },
+        {
+          "heroId": "shyvana",
+          "slot": 4
+        },
+        {
+          "heroId": "yuumi",
+          "slot": 21
+        },
+        {
+          "heroId": "smeech",
+          "slot": 26
+        }
+      ]
+    },
+    {
+      "id": "opgg_live_92817713ccc1b6fc01982343c55b7304",
+      "isLiveApi": true,
+      "name": "🔥 古風 剎雅",
+      "tier": "S",
+      "source": "OP.GG 即時 (19.2)",
+      "stats": "平均 #3.08｜前四率 74.8%｜吃雞率 31.7%｜出場率 0.83%｜樣本 53,385 場",
+      "playstyle": "Fast 8 營運",
+      "teamCode": "024113ee41243b43c3fb40644f41a000TFTSet19",
+      "coreTraits": "4 古風 ｜ 3 經紀人 ｜ 1 唱片大亨 ｜ 1 風祝福 ｜ 1 MissFortune ｜ 2 心鋼之聲 ｜ 2 奇才 ｜ 2 保鑣 ｜ 2 金曲製造機",
+      "carry": {
+        "id": "xayah",
+        "name": "剎雅 (4費)",
+        "desc": "無盡之刃 / 最後耳語 / 精進之矛"
+      },
+      "tank": {
+        "id": "wukong",
+        "name": "悟空 (4費)",
+        "desc": "石像鬼磐核 / 振奮盔甲 / 好戰者鎧甲"
+      },
+      "itemHolders": [
+        {
+          "heroId": "xayah",
+          "name": "剎雅",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "👑 主C",
+          "priority": 1,
+          "items": [
+            "無盡之刃",
+            "最後耳語",
+            "精進之矛"
+          ],
+          "tempHolder": "前期由【凱能 (1費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "wukong",
+          "name": "悟空",
+          "cost": 4,
+          "tier": 2,
+          "roleLabel": "🛡️ 主坦",
+          "priority": 2,
+          "items": [
+            "石像鬼磐核",
+            "振奮盔甲",
+            "好戰者鎧甲"
+          ],
+          "tempHolder": "前期由【莉莉亞 (1費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "janna",
+          "name": "珍娜",
+          "cost": 5,
+          "tier": 2,
+          "roleLabel": "✨ 輔助/副核",
+          "priority": 3,
+          "items": [
+            "黑魔禁書",
+            "精進之矛",
+            "虛空之杖"
+          ],
+          "tempHolder": "前期由【賈克斯 (2費過渡)】先穿，後期賣掉轉裝"
+        },
+        {
+          "heroId": "leesin",
+          "name": "李星",
+          "cost": 5,
+          "tier": 2,
+          "roleLabel": "🛡️ 副坦",
+          "priority": 4,
+          "items": [
+            "夜色緣界",
+            "饕餮之卷",
+            "史特拉克手套"
+          ],
+          "tempHolder": "前期由【納瑟斯 (2費過渡)】先穿，後期賣掉轉裝"
+        }
+      ],
+      "stages": [
+        {
+          "label": "5 等前期過渡",
+          "level": 5,
+          "timing": "2-5 ~ 3-2 階段",
+          "traits": [
+            "4 保鑣"
+          ],
+          "units": [
+            {
+              "heroId": "kennen",
+              "slot": 3,
+              "isTemp": true,
+              "replacedBy": "剎雅"
+            },
+            {
+              "heroId": "lillia",
+              "slot": 2,
+              "isTemp": true,
+              "replacedBy": "悟空"
+            },
+            {
+              "heroId": "jax",
+              "slot": 7,
+              "isTemp": true,
+              "replacedBy": "珍娜"
+            },
+            {
+              "heroId": "nasus",
+              "slot": 1,
+              "isTemp": true,
+              "replacedBy": "李星"
+            }
+          ],
+          "swapIn": [],
+          "swapOut": [],
+          "tip": "前期穩血過渡陣；其中【凱能、莉莉亞、賈克斯、納瑟斯】為過渡卡（可放心打工穿裝，之後會換掉）。"
+        },
+        {
+          "label": "7 等中期穩血",
+          "level": 7,
+          "timing": "3-5 ~ 4-1 階段",
+          "traits": [
+            "5 心鋼之聲",
+            "2 主唱",
+            "2 安可",
+            "2 爵士樂"
+          ],
+          "units": [
+            {
+              "heroId": "kayn",
+              "slot": 19,
+              "isTemp": true,
+              "replacedBy": "好運姐"
+            },
+            {
+              "heroId": "sett",
+              "slot": 20,
+              "isTemp": true,
+              "replacedBy": "蒙多醫生"
+            },
+            {
+              "heroId": "ezreal",
+              "slot": 27,
+              "isTemp": true,
+              "replacedBy": "好運姐"
+            },
+            {
+              "heroId": "lucian",
+              "slot": 26,
+              "isTemp": true,
+              "replacedBy": "好運姐"
+            },
+            {
+              "heroId": "galio",
+              "slot": 4,
+              "isTemp": true,
+              "replacedBy": "蒙多醫生"
+            },
+            {
+              "heroId": "ksante",
+              "slot": 18,
+              "isTemp": false
+            },
+            {
+              "heroId": "alune",
+              "slot": 25,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "kennen",
+            "lillia",
+            "jax",
+            "nasus"
+          ],
+          "swapIn": [
+            "kayn",
+            "sett",
+            "ezreal",
+            "lucian",
+            "galio",
+            "ksante",
+            "alune"
+          ],
+          "tip": "換下 凱能、莉莉亞、賈克斯、納瑟斯，補進 慨影、賽特、伊澤瑞爾、路西恩、加里歐、卡桑帝、亞盧妮 過渡穩血。"
+        },
+        {
+          "label": "9 等最終成型",
+          "level": 9,
+          "timing": "5-1 以後衝 9 成型",
+          "traits": [
+            "4 古風",
+            "3 經紀人",
+            "1 唱片大亨",
+            "1 風祝福",
+            "1 MissFortune",
+            "2 心鋼之聲",
+            "2 奇才",
+            "2 保鑣",
+            "2 金曲製造機"
+          ],
+          "units": [
+            {
+              "heroId": "ksante",
+              "slot": 0,
+              "isTemp": false
+            },
+            {
+              "heroId": "alune",
+              "slot": 25,
+              "isTemp": false
+            },
+            {
+              "heroId": "leona",
+              "slot": 1,
+              "isTemp": false
+            },
+            {
+              "heroId": "wukong",
+              "slot": 4,
+              "isTemp": false
+            },
+            {
+              "heroId": "xayah",
+              "slot": 27,
+              "isTemp": false
+            },
+            {
+              "heroId": "drmundo",
+              "slot": 2,
+              "isTemp": false
+            },
+            {
+              "heroId": "janna",
+              "slot": 26,
+              "isTemp": false
+            },
+            {
+              "heroId": "leesin",
+              "slot": 3,
+              "isTemp": false
+            },
+            {
+              "heroId": "missfortune",
+              "slot": 21,
+              "isTemp": false
+            }
+          ],
+          "swapOut": [
+            "kayn",
+            "sett",
+            "ezreal",
+            "lucian",
+            "galio"
+          ],
+          "swapIn": [
+            "leona",
+            "wukong",
+            "xayah",
+            "drmundo",
+            "janna",
+            "leesin",
+            "missfortune"
+          ],
+          "tip": "最終成型陣！換下所有過渡卡並把神裝轉給高費核心，按站位表對位敵方主C。"
+        }
+      ],
+      "tempUnitsSummary": [
+        {
+          "heroId": "kennen",
+          "name": "凱能",
+          "cost": 1,
+          "stage": "5等",
+          "replacedBy": "剎雅",
+          "reason": "打工穿【剎雅】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "lillia",
+          "name": "莉莉亞",
+          "cost": 1,
+          "stage": "5等",
+          "replacedBy": "悟空",
+          "reason": "打工穿【悟空】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "jax",
+          "name": "賈克斯",
+          "cost": 2,
+          "stage": "5等",
+          "replacedBy": "珍娜",
+          "reason": "打工穿【珍娜】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "nasus",
+          "name": "納瑟斯",
+          "cost": 2,
+          "stage": "5等",
+          "replacedBy": "李星",
+          "reason": "打工穿【李星】裝備，後期賣出轉裝"
+        },
+        {
+          "heroId": "kayn",
+          "name": "慨影",
+          "cost": 1,
+          "stage": "7等",
+          "replacedBy": "好運姐",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        },
+        {
+          "heroId": "sett",
+          "name": "賽特",
+          "cost": 1,
+          "stage": "7等",
+          "replacedBy": "蒙多醫生",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        },
+        {
+          "heroId": "ezreal",
+          "name": "伊澤瑞爾",
+          "cost": 2,
+          "stage": "7等",
+          "replacedBy": "好運姐",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        },
+        {
+          "heroId": "lucian",
+          "name": "路西恩",
+          "cost": 2,
+          "stage": "7等",
+          "replacedBy": "好運姐",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        },
+        {
+          "heroId": "galio",
+          "name": "加里歐",
+          "cost": 3,
+          "stage": "7等",
+          "replacedBy": "蒙多醫生",
+          "reason": "前期湊羈絆穩血，中後期換成高費核心"
+        }
+      ],
+      "strategy": "【過渡會換掉】凱能(→剎雅)、莉莉亞(→悟空)、賈克斯(→珍娜)、納瑟斯(→李星)、慨影(→好運姐)、賽特(→蒙多醫生)、伊澤瑞爾(→好運姐)、路西恩(→好運姐)、加里歐(→蒙多醫生) ｜ 【統計樣本】OP.GG 真實對局 53,385 場",
+      "targetLevel": 9,
+      "champions": [
+        "ksante",
+        "alune",
+        "leona",
+        "wukong",
+        "xayah",
+        "drmundo",
+        "janna",
+        "leesin",
+        "missfortune"
+      ],
+      "positions": [
+        {
+          "heroId": "ksante",
+          "slot": 0
+        },
+        {
+          "heroId": "alune",
+          "slot": 25
+        },
+        {
+          "heroId": "leona",
+          "slot": 1
+        },
+        {
+          "heroId": "wukong",
+          "slot": 4
+        },
+        {
+          "heroId": "xayah",
+          "slot": 27
+        },
+        {
+          "heroId": "drmundo",
+          "slot": 2
+        },
+        {
+          "heroId": "janna",
+          "slot": 26
+        },
+        {
+          "heroId": "leesin",
+          "slot": 3
+        },
+        {
+          "heroId": "missfortune",
+          "slot": 21
+        }
+      ]
+    }
+  ]
+}

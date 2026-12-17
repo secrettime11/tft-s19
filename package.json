@@ -1,0 +1,12 @@
+{
+  "name": "tft-s19-simulator",
+  "version": "19.2.0",
+  "private": true,
+  "description": "TFT S19.2 稜鏡巡演 & S18.6 蒼林祕境 陣容模擬器（含 OP.GG 即時統計、4-9等切換、3徽章速配與遊戲置頂懸浮條）",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
