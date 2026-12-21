@@ -2147,8 +2147,8 @@
           <span style="font-size:0.7rem;color:var(--text-muted);" id="itemCountBadge">0 / 12</span>
         </div>
         <div class="item-tools-row">
-          <button class="tool-btn" id="btnRemover" title="點擊後再點英雄，卸下其身上全部裝備">🧲 拆卸器 (<span id="removerCount">1</span>)</button>
-          <button class="tool-btn" id="btnReforger" title="點擊後再點備戰區裝備，隨機重鑄為同階裝備">🎲 重鑄器 (<span id="reforgerCount">1</span>)</button>
+          <button class="tool-btn" id="btnRemover" title="點擊後再點棋盤或備戰席英雄，卸下其身上全部裝備">🧲 拆卸器 (<span id="removerCount">2</span>)</button>
+          <button class="tool-btn" id="btnReforger" title="點擊後再點【已裝裝備的英雄】或【備戰區裝備】，將其裝備全數隨機重鑄為同階新裝備並退回備戰區">🎲 重鑄器 (<span id="reforgerCount">1</span>)</button>
         </div>
         <div class="item-bench-grid" id="itemBenchGrid"></div>
         <div class="item-hint-bar" id="itemHintBar">
@@ -4431,8 +4431,14 @@
       return n;
     }
 
+    function countBenchCopies(heroId, star = 1) {
+      let n = 0;
+      state.player.bench.forEach(u => { if (u && u.heroId === heroId && u.star === star) n++; });
+      return n;
+    }
+
     function buyShopSlot(slotIdx) {
-      if (!state || ui.inCombat || ui.scoutTargetId || state.gameOver) return;
+      if (!state || ui.scoutTargetId || state.gameOver) return;
       const slot = state.player.shop[slotIdx];
       if (!slot || slot.bought) return;
       const h = HERO_MAP[slot.heroId];
@@ -4443,9 +4449,12 @@
       }
 
       const emptyBenchIdx = state.player.bench.findIndex(x => !x);
-      const canInstantUpgrade = countPlayerCopies(slot.heroId, 1) >= 2;
+      // 戰鬥中只可與備戰席單位即時合星（場上單位等戰鬥結束自動合星，與真實 TFT 一致！）
+      const canInstantUpgrade = ui.inCombat
+        ? countBenchCopies(slot.heroId, 1) >= 2
+        : countPlayerCopies(slot.heroId, 1) >= 2;
       if (emptyBenchIdx === -1 && !canInstantUpgrade) {
-        showToast('備戰席已滿！請先上陣或賣出英雄。', 'warn');
+        showToast('備戰席已滿！請先賣出備戰席英雄。', 'warn');
         return;
       }
 
@@ -4456,19 +4465,20 @@
       if (emptyBenchIdx !== -1) {
         state.player.bench[emptyBenchIdx] = newUnit;
       } else {
-        // 備戰席已滿但買這張直接合 2★
-        combineWithIncomingUnit(newUnit);
+        combineWithIncomingUnit(newUnit, ui.inCombat);
       }
 
-      checkStarUp(state.player);
+      checkStarUp(state.player, false, ui.inCombat);
       evaluateUnlocks();
       saveGame();
       renderAll();
     }
 
-    function combineWithIncomingUnit(incoming) {
+    function combineWithIncomingUnit(incoming, benchOnly = false) {
       const refs = [];
-      state.player.board.forEach((u, i) => { if (u && u.heroId === incoming.heroId && u.star === 1) refs.push({ loc: 'board', idx: i, u }); });
+      if (!benchOnly) {
+        state.player.board.forEach((u, i) => { if (u && u.heroId === incoming.heroId && u.star === 1) refs.push({ loc: 'board', idx: i, u }); });
+      }
       state.player.bench.forEach((u, i) => { if (u && u.heroId === incoming.heroId && u.star === 1) refs.push({ loc: 'bench', idx: i, u }); });
       if (refs.length < 2) return;
       const keep = refs[0];
@@ -4499,16 +4509,18 @@
       targetUnit.items = kept;
     }
 
-    function checkStarUp(owner, isSilent = false) {
+    function checkStarUp(owner, isSilent = false, benchOnly = false) {
       let upgraded = true;
       while (upgraded) {
         upgraded = false;
         const groups = {};
-        owner.board.forEach((u, idx) => {
-          if (!u || u.star >= 3) return;
-          const k = `${u.heroId}_${u.star}`;
-          (groups[k] = groups[k] || []).push({ loc: 'board', idx, u });
-        });
+        if (!benchOnly) {
+          owner.board.forEach((u, idx) => {
+            if (!u || u.star >= 3) return;
+            const k = `${u.heroId}_${u.star}`;
+            (groups[k] = groups[k] || []).push({ loc: 'board', idx, u });
+          });
+        }
         owner.bench.forEach((u, idx) => {
           if (!u || u.star >= 3) return;
           const k = `${u.heroId}_${u.star}`;
@@ -4547,7 +4559,11 @@
     }
 
     function moveOrSwapUnit(fromRef, toRef) {
-      if (!state || ui.inCombat || ui.scoutTargetId || state.gameOver) return;
+      if (!state || ui.scoutTargetId || state.gameOver) return;
+      if (ui.inCombat && (fromRef.loc === 'board' || toRef.loc === 'board')) {
+        showToast('戰鬥中僅可調整備戰席與商店，棋盤英雄待戰鬥結束即可移動！', 'warn');
+        return;
+      }
       if (fromRef.loc === toRef.loc && fromRef.idx === toRef.idx) return;
       const uFrom = getUnitAt(fromRef);
       const uTo = getUnitAt(toRef);
@@ -4573,7 +4589,11 @@
     }
 
     function sellUnit(ref) {
-      if (!state || ui.inCombat || ui.scoutTargetId || state.gameOver) return;
+      if (!state || ui.scoutTargetId || state.gameOver) return;
+      if (ui.inCombat && ref.loc === 'board') {
+        showToast('戰鬥中不可賣出正在作戰的棋盤英雄，可賣出備戰席英雄！', 'warn');
+        return;
+      }
       const u = getUnitAt(ref);
       if (!u) return;
       const h = HERO_MAP[u.heroId];
@@ -4607,7 +4627,7 @@
     }
 
     function buyXp() {
-      if (!state || ui.inCombat || state.gameOver) return;
+      if (!state || state.gameOver) return;
       const maxLv = getPlayerMaxLevel();
       if (state.player.level >= maxLv) {
         showToast(`已達最高等級 Lv.${maxLv}！`, 'warn');
@@ -4706,6 +4726,10 @@
         return;
       }
       if (state.player.removers <= 0) return;
+      if (ui.inCombat && unitRef.loc === 'board') {
+        showToast('戰鬥中不可拆卸場上正在作戰英雄的裝備，待戰鬥結束即可使用！', 'warn');
+        return;
+      }
       state.player.removers -= 1;
       const removed = [...unit.items];
       unit.items = [];
@@ -4716,18 +4740,47 @@
       renderAll();
     }
 
-    function applyReforgerToItem(itemIdx) {
-      const oldItem = state.player.items[itemIdx];
-      if (!oldItem || state.player.reforgers <= 0) return;
+    function getReforgedReplacement(oldItem) {
       let pool = COMPLETED_ITEMS;
       if (BASE_COMPONENTS.includes(oldItem)) pool = BASE_COMPONENTS;
       else if (EMBLEM_LIST.includes(oldItem)) pool = EMBLEM_LIST;
+      else if (['棋手皇冠', '聯盟棋手披風', '棋手之盾'].includes(oldItem)) pool = ['棋手皇冠', '聯盟棋手披風', '棋手之盾'];
       const choices = pool.filter(x => x !== oldItem);
-      const nextItem = randomPick(choices);
+      return choices.length ? randomPick(choices) : oldItem;
+    }
+
+    function applyReforgerToItem(itemIdx) {
+      const oldItem = state.player.items[itemIdx];
+      if (!oldItem || state.player.reforgers <= 0) return;
+      const nextItem = getReforgedReplacement(oldItem);
       state.player.items[itemIdx] = nextItem;
       state.player.reforgers -= 1;
       ui.toolMode = null;
       showToast(`🎲 重鑄成功：【${oldItem}】➔【${nextItem}】！`, 'gold');
+      saveGame();
+      renderAll();
+    }
+
+    function applyReforgerToUnit(unitRef) {
+      const unit = getUnitAt(unitRef);
+      if (!unit || !unit.items || !unit.items.length) {
+        showToast('此英雄身上沒有裝備可重鑄！', 'warn');
+        return;
+      }
+      if (state.player.reforgers <= 0) return;
+      if (ui.inCombat && unitRef.loc === 'board') {
+        showToast('戰鬥中不可重鑄場上正在作戰英雄的裝備，待戰鬥結束即可使用！', 'warn');
+        return;
+      }
+      state.player.reforgers -= 1;
+      const oldItems = [...unit.items];
+      unit.items = [];
+      const newItems = oldItems.map(it => getReforgedReplacement(it));
+      newItems.forEach(it => grantItem(it));
+      ui.toolMode = null;
+      showToast(`🎲 已卸下並重鑄 ${HERO_MAP[unit.heroId].name} 身上 ${oldItems.length} 件裝備 ➔ ${newItems.join('、')}！`, 'gold');
+      addLog(`🎲 重鑄 ${HERO_MAP[unit.heroId].name} 裝備：${oldItems.join('/')} ➔ ${newItems.join('/')}`, 'star');
+      evaluateUnlocks();
       saveGame();
       renderAll();
     }
@@ -6263,6 +6316,8 @@
       const btnStart = document.getElementById('btnStartCombat');
       btnStart.textContent = '⚔️ 開始戰鬥 (Space)';
       btnStart.classList.remove('fighting');
+      // 戰鬥結束後立即合併戰鬥期間買進備戰席與場上湊齊的三張同英雄！
+      checkStarUp(state.player, false, false);
       resolveCombatOutcome(result);
     }
 
@@ -7352,7 +7407,7 @@
       if (ui.toolMode === 'remover') {
         hintBar.textContent = '🧲 拆卸模式：請點擊棋盤或備戰席上任意已穿裝備的英雄。';
       } else if (ui.toolMode === 'reforger') {
-        hintBar.textContent = '🎲 重鑄模式：請點擊上方備戰區中任一件裝備進行重鑄。';
+        hintBar.textContent = '🎲 重鑄模式：可點擊【棋盤／備戰席上有裝備的英雄】（全數卸下並重鑄）或點擊備戰區單件裝備！';
       } else if (selItem) {
         hintBar.textContent = `✅ 已選取【${selItem}】：點擊綠色框散裝直接合成，或點擊英雄穿戴（再點一次取消）。`;
       } else {
@@ -7363,13 +7418,16 @@
     function renderUnitCardHtml(unit, loc, idx, isReadOnly = false) {
       const h = HERO_MAP[unit.heroId];
       const isSel = !isReadOnly && ui.selectedUnitRef && ui.selectedUnitRef.loc === loc && ui.selectedUnitRef.idx === idx;
-      const isEquipTarget = !isReadOnly && (ui.selectedItemIdx !== null || ui.toolMode === 'remover');
+      const isEquipTarget = !isReadOnly && (
+        ui.selectedItemIdx !== null ||
+        ((ui.toolMode === 'remover' || ui.toolMode === 'reforger') && unit.items && unit.items.length > 0)
+      );
       const itemsHtml = unit.items && unit.items.length
         ? `<div class="unit-items-bar">${unit.items.map(it => `<img class="unit-item-icon" src="${getItemIconUrl(it)}" alt="${it}" data-tooltip-item="${it}" />`).join('')}</div>`
         : '';
       return `
         <div class="unit-card cost-${h.cost} ${isSel ? 'selected' : ''} ${isEquipTarget ? 'equip-target' : ''}"
-             draggable="${!isReadOnly && !ui.inCombat}"
+             draggable="${!isReadOnly && (!ui.inCombat || loc === 'bench')}"
              data-unit-loc="${loc}" data-unit-idx="${idx}" data-tooltip-hero="${unit.heroId}">
           <span class="unit-stars s${unit.star}">${starText(unit.star)}</span>
           <span class="unit-cost-dot">${h.cost}</span>
@@ -7465,8 +7523,8 @@
       document.getElementById('shopXpText').textContent = p.level >= maxLv ? 'MAX' : `${p.xp} / ${needXp} XP`;
       document.getElementById('shopXpFill').style.width = p.level >= maxLv ? '100%' : `${Math.min(100, (p.xp / needXp) * 100)}%`;
 
-      document.getElementById('btnBuyXp').disabled = ui.inCombat || p.level >= maxLv || p.gold < 4 || state.gameOver;
-      document.getElementById('btnReroll').disabled = ui.inCombat || (p.freeRerolls <= 0 && p.gold < 2) || state.gameOver;
+      document.getElementById('btnBuyXp').disabled = p.level >= maxLv || p.gold < 4 || state.gameOver;
+      document.getElementById('btnReroll').disabled = (p.freeRerolls <= 0 && p.gold < 2) || state.gameOver;
       document.getElementById('rerollCostLabel').textContent = p.freeRerolls > 0 ? `免費(${p.freeRerolls})` : '2g';
 
       const lockBtn = document.getElementById('btnLockShop');
@@ -7823,6 +7881,13 @@
       document.getElementById('btnReforger').onclick = () => {
         ui.toolMode = ui.toolMode === 'reforger' ? null : 'reforger';
         ui.selectedItemIdx = null;
+        if (ui.toolMode === 'reforger' && document.body.classList.contains('is-mobile')) {
+          const hasHeroWithItems = [...state.player.board, ...state.player.bench].some(u => u && u.items && u.items.length > 0);
+          if (hasHeroWithItems && state.player.items.length === 0) {
+            closeMobileDrawers();
+          }
+          showToast('🎲 重鑄模式：點英雄可一次卸下並重鑄身上全部裝備，或點備戰區裝備');
+        }
         renderAll();
       };
 
@@ -7855,15 +7920,20 @@
         renderAll();
       };
 
-      // 棋盤 & 備戰席點擊操作（移動 / 換位 / 穿裝備 / 拆卸）
+      // 棋盤 & 備戰席點擊操作（移動 / 換位 / 穿裝備 / 拆卸；戰鬥中允許操作備戰席！）
       const handleCellClick = (e) => {
         const cell = e.target.closest('[data-cell-loc]');
-        if (!cell || ui.scoutTargetId || ui.inCombat) return;
+        if (!cell || ui.scoutTargetId) return;
         const ref = { loc: cell.dataset.cellLoc, idx: Number(cell.dataset.cellIdx) };
+        if (ui.inCombat && ref.loc === 'board') return;
         const unit = getUnitAt(ref);
 
         if (ui.toolMode === 'remover') {
           if (unit) applyRemoverToUnit(ref);
+          return;
+        }
+        if (ui.toolMode === 'reforger') {
+          if (unit) applyReforgerToUnit(ref);
           return;
         }
         if (ui.selectedItemIdx !== null) {
@@ -7887,10 +7957,11 @@
       document.getElementById('playerHexBoard').onclick = handleCellClick;
       document.getElementById('benchGrid').onclick = handleCellClick;
 
-      // 右鍵快速賣出英雄
+      // 右鍵快速賣出英雄（戰鬥中僅允許賣備戰席）
       const handleRightClickSell = (e) => {
         const uEl = e.target.closest('[data-unit-loc]');
-        if (!uEl || ui.scoutTargetId || ui.inCombat) return;
+        if (!uEl || ui.scoutTargetId) return;
+        if (ui.inCombat && uEl.dataset.unitLoc === 'board') return;
         e.preventDefault();
         sellUnit({ loc: uEl.dataset.unitLoc, idx: Number(uEl.dataset.unitIdx) });
       };
@@ -7908,7 +7979,7 @@
 
       document.addEventListener('dragstart', (e) => {
         const uEl = e.target.closest('[data-unit-loc]');
-        if (uEl && !ui.scoutTargetId && !ui.inCombat) {
+        if (uEl && !ui.scoutTargetId && (!ui.inCombat || uEl.dataset.unitLoc === 'bench')) {
           ui.draggingUnitRef = { loc: uEl.dataset.unitLoc, idx: Number(uEl.dataset.unitIdx) };
           ui.draggingItemIdx = null;
           const u = getUnitAt(ui.draggingUnitRef);
@@ -8014,10 +8085,11 @@
       };
 
       document.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1 || ui.inCombat || ui.scoutTargetId || state?.gameOver) return;
+        if (!e.touches || e.touches.length !== 1 || ui.scoutTargetId || state?.gameOver) return;
         const t = e.touches[0];
         const uEl = e.target.closest('[data-unit-loc]');
         if (uEl) {
+          if (ui.inCombat && uEl.dataset.unitLoc === 'board') return;
           const ref = { loc: uEl.dataset.unitLoc, idx: Number(uEl.dataset.unitIdx) };
           const u = getUnitAt(ref);
           if (!u) return;
@@ -8301,6 +8373,7 @@
       equipItemToUnit,
       applyRemoverToUnit,
       applyReforgerToItem,
+      applyReforgerToUnit,
       startCurrentRound,
       selectAugment,
       selectCarousel,
