@@ -27,56 +27,80 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { font-size: 16px; }
-    html.fs-sm { font-size: 14px; }
-    html.fs-md { font-size: 16px; }
-    html.fs-lg { font-size: 17px; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    html { font-size: 15px; }
+    html.fs-sm { font-size: 13.5px; }
+    html.fs-md { font-size: 15px; }
+    html.fs-lg { font-size: 16px; }
 
     body {
       font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
       background: var(--bg-dark);
       color: var(--text);
-      min-height: 100vh;
+      user-select: none;
+    }
+
+    /* ================= 全視窗自適應外框 ================= */
+    #viewportFrame {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-dark);
+    }
+
+    #appShell {
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
-      user-select: none;
+      overflow: hidden;
+      transform-origin: 0 0;
+      --cell-size: 64px;
+      --cell-row-gap: 22px;
+      --bench-size: 56px;
     }
 
     /* ================= 頂部導覽列 ================= */
     .top-header {
       background: var(--panel-bg);
       border-bottom: 1px solid var(--border);
-      padding: 6px 14px;
+      padding: 4px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      position: sticky;
-      top: 0;
+      gap: 8px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
       z-index: 60;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .brand-title {
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       font-weight: 800;
       color: #f8fafc;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
 
     .brand-sub {
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 600;
       color: var(--text-muted);
       background: rgba(56, 189, 248, 0.14);
@@ -88,19 +112,20 @@
     .version-switcher {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: #0a0d19;
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 2px;
+      flex-shrink: 0;
     }
 
     .ver-pill {
       text-decoration: none;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       transition: all 0.15s;
       white-space: nowrap;
@@ -116,8 +141,9 @@
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
 
     .hdr-btn {
@@ -125,8 +151,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 0.74rem;
+      padding: 3px 8px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -168,19 +194,21 @@
     .match-hud {
       background: #0d1120;
       border-bottom: 1px solid var(--border);
-      padding: 6px 14px;
+      padding: 4px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
 
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 7px;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .stage-pill {
@@ -189,10 +217,11 @@
       gap: 6px;
       background: var(--panel-elev);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
+      border-radius: 7px;
+      padding: 3px 9px;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
+      white-space: nowrap;
     }
 
     .round-badge {
@@ -271,29 +300,58 @@
       flex-wrap: wrap;
     }
     .aug-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 7px 2px 4px;
       border-radius: 5px;
       background: rgba(139, 92, 246, 0.18);
       border: 1px solid rgba(139, 92, 246, 0.45);
       color: #ddd6fe;
       cursor: help;
     }
+    .aug-pill img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: cover;
+    }
+    .aug-modal-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
+      background: #0f172a;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .aug-tier-tag {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      margin-top: 2px;
+    }
+    .aug-tier-tag.silver { background: rgba(148,163,184,0.22); color: #cbd5e1; }
+    .aug-tier-tag.gold { background: rgba(251,191,36,0.2); color: #fbbf24; }
+    .aug-tier-tag.prism { background: rgba(236,72,153,0.22); color: #f472b6; }
 
     .start-combat-btn {
       background: linear-gradient(135deg, #2563eb, #0284c7);
       color: #fff;
       border: 1px solid #38bdf8;
-      border-radius: 8px;
-      padding: 7px 16px;
-      font-size: 0.88rem;
+      border-radius: 7px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 3px 12px rgba(2, 132, 199, 0.35);
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
       transition: all 0.15s;
       white-space: nowrap;
     }
@@ -304,53 +362,124 @@
     }
     .start-combat-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-    /* ================= 主三欄工作區 ================= */
+    /* ================= 主三欄工作區（全視窗填滿無外層捲軸） ================= */
     .workspace {
       flex: 1;
+      min-height: 0;
       display: grid;
-      grid-template-columns: 240px minmax(640px, 1fr) 295px;
-      gap: 10px;
-      padding: 10px 12px 14px;
-      max-width: 1740px;
+      grid-template-columns: clamp(210px, 16.5vw, 252px) minmax(560px, 1fr) clamp(252px, 19.5vw, 305px);
+      gap: 8px;
+      padding: 7px 10px 8px;
       width: 100%;
-      margin: 0 auto;
-      align-items: start;
+      overflow: hidden;
+      align-items: stretch;
     }
 
     .panel {
       background: var(--panel-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 9px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      min-height: 0;
     }
+    .panel-grow { flex: 1; min-height: 0; overflow: hidden; }
+    .panel-items { flex-shrink: 0; }
+    .arena-panel { flex: 1; min-height: 0; overflow: hidden; justify-content: space-between; }
+    .shop-panel { flex-shrink: 0; padding: 7px 8px; position: relative; }
+    .shop-sell-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(185, 28, 28, 0.88);
+      border: 2.5px dashed #fbbf24;
+      border-radius: 9px;
+      color: #fef3c7;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+      backdrop-filter: blur(2px);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .shop-panel.sell-active {
+      border-color: rgba(239, 68, 68, 0.75);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+    }
+    .shop-panel.sell-hover .shop-sell-overlay {
+      display: flex;
+      background: rgba(220, 38, 38, 0.94);
+      border-style: solid;
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: inset 0 0 24px rgba(251, 191, 36, 0.45);
+    }
+
+    .trait-mech-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.68rem;
+      flex-shrink: 0;
+    }
+    .trait-mech-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .trait-mech-btn {
+      background: var(--panel-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .trait-mech-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .lobby-panel { flex-shrink: 0; }
 
     .panel-hdr {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 800;
-      padding-bottom: 6px;
+      padding-bottom: 5px;
       border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .left-col, .center-col, .right-col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
     }
 
     /* ================= 左欄：羈絆 + 裝備備戰區 ================= */
     .traits-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 360px;
+      gap: 5px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -495,13 +624,15 @@
     .item-bench-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      min-height: 82px;
+      gap: 5px;
+      min-height: 52px;
+      max-height: 152px;
+      overflow-y: auto;
     }
 
     .item-slot {
       aspect-ratio: 1 / 1;
-      border-radius: 7px;
+      border-radius: 6px;
       background: var(--panel-elev);
       border: 1.5px solid var(--border);
       display: flex;
@@ -510,8 +641,9 @@
       justify-content: center;
       position: relative;
       cursor: grab;
+      touch-action: none;
       transition: all 0.12s;
-      padding: 3px;
+      padding: 2px;
     }
     .item-slot:hover { border-color: var(--accent); transform: translateY(-1px); }
     .item-slot.selected {
@@ -526,9 +658,9 @@
     .item-slot.completed { border-color: #f59e0b; }
     .item-slot.emblem { border-color: #c084fc; }
     .item-slot img {
-      width: 34px;
-      height: 34px;
-      border-radius: 5px;
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
       object-fit: cover;
       pointer-events: none;
     }
@@ -651,34 +783,38 @@
     .result-banner.loss { background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #f87171; }
     .result-banner.info { background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #38bdf8; }
 
-    /* 4x7 備戰棋盤 */
+    /* 4x7 備戰棋盤（依可視高度與寬度自動縮放） */
     .board-stage {
       position: relative;
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 6px 4px 24px;
+      justify-content: center;
+      padding: 4px 2px 18px;
+      overflow: hidden;
     }
 
     .hex-board {
       display: flex;
       flex-direction: column;
-      gap: 28px;
-      width: 100%;
-      max-width: 680px;
+      gap: var(--cell-row-gap);
+      width: fit-content;
     }
 
     .hex-row {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(7, var(--cell-size));
+      gap: 6px;
     }
-    .hex-row.offset { padding-left: 28px; padding-right: 0; }
-    .hex-row:not(.offset) { padding-right: 28px; }
+    .hex-row.offset { padding-left: calc(var(--cell-size) * 0.42); padding-right: 0; }
+    .hex-row:not(.offset) { padding-right: calc(var(--cell-size) * 0.42); }
 
     .hex-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 10px;
+      width: var(--cell-size);
+      height: var(--cell-size);
+      border-radius: 9px;
       background: rgba(30, 41, 59, 0.55);
       border: 1.5px dashed #334155;
       position: relative;
@@ -701,6 +837,7 @@
       position: relative;
       overflow: visible;
       cursor: grab;
+      touch-action: none;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -817,8 +954,9 @@
       display: none;
       width: 100%;
       max-width: 680px;
+      height: 100%;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .battle-arena-wrap.active { display: flex; }
 
@@ -826,20 +964,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 7px;
       background: rgba(15, 23, 42, 0.9);
       color: #f8fafc;
       border: 1px solid #334155;
+      flex-shrink: 0;
     }
     .battle-timer { color: #fbbf24; font-variant-numeric: tabular-nums; }
 
     .battle-field {
       position: relative;
       width: 100%;
-      height: 410px;
+      flex: 1;
+      min-height: 220px;
       border-radius: 10px;
       background:
         linear-gradient(180deg, rgba(239,68,68,0.08) 0%, rgba(239,68,68,0.02) 49%, rgba(148,163,184,0.25) 50%, rgba(56,189,248,0.03) 51%, rgba(56,189,248,0.08) 100%),
@@ -976,14 +1116,15 @@
     .bench-wrap {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .bench-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -996,9 +1137,9 @@
       background: rgba(239, 68, 68, 0.18);
       border: 2px dashed #ef4444;
       color: #fca5a5;
-      border-radius: 8px;
-      padding: 6px;
-      font-size: 0.8rem;
+      border-radius: 7px;
+      padding: 4px;
+      font-size: 0.76rem;
       font-weight: 800;
     }
     .sell-dropzone.active { display: flex; }
@@ -1006,14 +1147,16 @@
 
     .bench-grid {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 6px;
-      padding-bottom: 18px;
+      grid-template-columns: repeat(9, var(--bench-size));
+      justify-content: center;
+      gap: 5px;
+      padding-bottom: 14px;
     }
 
     .bench-slot {
-      aspect-ratio: 1 / 1;
-      border-radius: 8px;
+      width: var(--bench-size);
+      height: var(--bench-size);
+      border-radius: 7px;
       background: rgba(30, 41, 59, 0.5);
       border: 1.5px dashed #334155;
       position: relative;
@@ -1033,33 +1176,33 @@
     /* ================= 底部商店區 ================= */
     .shop-dock {
       display: grid;
-      grid-template-columns: 168px 1fr;
-      gap: 10px;
+      grid-template-columns: 158px 1fr;
+      gap: 8px;
       align-items: stretch;
     }
 
     .shop-controls {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       justify-content: space-between;
     }
 
     .xp-box {
       background: var(--panel-elev);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      padding: 4px 7px;
     }
     .xp-top {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .xp-bar-track {
-      height: 7px;
+      height: 6px;
       background: #0f172a;
       border-radius: 99px;
       overflow: hidden;
@@ -1072,9 +1215,9 @@
 
     .shop-act-btn {
       width: 100%;
-      border-radius: 7px;
-      padding: 7px 9px;
-      font-size: 0.78rem;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -1175,7 +1318,7 @@
     }
 
     .shop-card {
-      border-radius: 8px;
+      border-radius: 7px;
       border: 2px solid var(--tier-1);
       background: #151b2e;
       overflow: hidden;
@@ -1184,7 +1327,7 @@
       cursor: pointer;
       position: relative;
       transition: transform 0.12s, box-shadow 0.12s;
-      min-height: 122px;
+      min-height: 98px;
     }
     .shop-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.35); }
     .shop-card.bought {
@@ -1205,7 +1348,7 @@
 
     .shop-card-art {
       position: relative;
-      height: 76px;
+      height: 66px;
       overflow: hidden;
       background: #0f172a;
     }
@@ -1276,16 +1419,16 @@
     .lobby-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 3px;
     }
 
     .lobby-row {
       display: grid;
-      grid-template-columns: 24px 1fr auto;
+      grid-template-columns: 22px 1fr auto;
       align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 7px;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 6px;
       background: var(--panel-elev);
       border: 1px solid var(--border);
       cursor: pointer;
@@ -1367,11 +1510,12 @@
     .right-tab-btn.active { background: #0284c7; color: #fff; }
 
     .right-tab-body {
-      max-height: 320px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       padding-right: 2px;
     }
 
@@ -1689,6 +1833,9 @@
     body.theme-light .round-badge.aug { color: #6d28d9; background: #f3e8ff; }
     body.theme-light .round-badge.carousel { color: #b45309; background: #fef3c7; }
     body.theme-light .aug-pill { background: #f3e8ff; color: #6d28d9; border-color: #c4b5fd; }
+    body.theme-light .aug-tier-tag.silver { background: #e2e8f0; color: #475569; }
+    body.theme-light .aug-tier-tag.gold { background: #fef3c7; color: #b45309; }
+    body.theme-light .aug-tier-tag.prism { background: #fce7f3; color: #be185d; }
     body.theme-light .hex-cell { background: #f8fafc; border-color: #cbd5e1; }
     body.theme-light .hex-cell.frontline { background: #eff6ff; }
     body.theme-light .hex-cell.has-unit { background: transparent; border-color: transparent; }
@@ -1728,24 +1875,198 @@
     body.theme-light .odd-c4 { color: #7e22ce; }
     body.theme-light .odd-c5 { color: #b45309; }
 
-    /* ================= 響應式適配 ================= */
-    @media (max-width: 1220px) {
-      .workspace { grid-template-columns: 220px 1fr; }
-      .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+    /* 細緻捲軸（僅用於內部清單溢出時，絕無外層視窗捲軸） */
+    .traits-list::-webkit-scrollbar,
+    .item-bench-grid::-webkit-scrollbar,
+    .right-tab-body::-webkit-scrollbar { width: 5px; }
+    .traits-list::-webkit-scrollbar-thumb,
+    .item-bench-grid::-webkit-scrollbar-thumb,
+    .right-tab-body::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }
+
+    /* ================= 手機版觸控拖曳幽靈 & 響應式行動介面 ================= */
+    .mobile-quick-bar { display: none; }
+    .mob-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      z-index: 120;
+      display: none;
     }
-    @media (max-width: 860px) {
-      .workspace { grid-template-columns: 1fr; }
-      .right-col { grid-template-columns: 1fr; }
-      .shop-dock { grid-template-columns: 1fr; }
-      .shop-cards-grid { grid-template-columns: repeat(3, 1fr); }
-      .choice-grid-3, .choice-grid-4, .encounter-grid, .unlock-list-grid { grid-template-columns: 1fr; }
-      .hex-row.offset { padding-left: 14px; }
-      .hex-row:not(.offset) { padding-right: 14px; }
+    .mob-drawer-backdrop.open { display: block; }
+
+    .touch-ghost {
+      position: fixed;
+      z-index: 500;
+      pointer-events: none;
+      display: none;
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      border: 2.5px solid #fbbf24;
+      background: #0f172a;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      transform: translate(-50%, -65%) scale(1.08);
     }
+    .touch-ghost.active { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+    .touch-ghost img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .touch-ghost span {
+      position: relative;
+      z-index: 2;
+      font-size: 0.66rem;
+      font-weight: 900;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.85);
+      width: 100%;
+      text-align: center;
+      padding: 1px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 手機版專屬佈局（寬度 < 860px：單頁無捲軸，主棋盤＋備戰＋商店放大好按，側欄變身快捷抽屜） */
+    body.is-mobile .top-header {
+      padding: 4px 8px;
+      display: none;
+      flex-wrap: wrap;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 140;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    body.is-mobile .top-header.mob-menu-open { display: flex; }
+    body.is-mobile .header-left,
+    body.is-mobile .header-controls { flex-wrap: wrap; gap: 5px; }
+    body.is-mobile .brand-sub { display: none; }
+
+    body.is-mobile .mobile-quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 50;
+    }
+    body.is-mobile .mob-pill {
+      flex: 1;
+      background: var(--panel-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    body.is-mobile .mob-pill.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+    body.is-mobile .match-hud {
+      padding: 4px 6px;
+      gap: 5px;
+      overflow-x: auto;
+    }
+    body.is-mobile .stage-dots,
+    body.is-mobile #hudEncChip,
+    body.is-mobile .aug-strip { display: none; }
+    body.is-mobile .stage-pill { font-size: 0.76rem; padding: 3px 6px; }
+    body.is-mobile .vital-chip { font-size: 0.74rem; padding: 3px 6px; }
+    body.is-mobile .start-combat-btn { padding: 5px 10px; font-size: 0.76rem; }
+
+    body.is-mobile .workspace {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 5px 5px;
+      gap: 5px;
+    }
+    body.is-mobile .center-col {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      gap: 5px;
+    }
+    body.is-mobile .arena-panel { padding: 5px; gap: 4px; }
+    body.is-mobile .arena-topbar { gap: 4px; }
+    body.is-mobile .next-opp-pill { font-size: 0.68rem; padding: 2px 7px; }
+    body.is-mobile #btnShowShortcuts { display: none; }
+    body.is-mobile .mini-btn { font-size: 0.66rem; padding: 3px 6px; }
+    body.is-mobile .board-stage { padding: 2px 0 14px; }
+    body.is-mobile .hex-row { gap: 3px; }
+    body.is-mobile .unit-name { font-size: 0.6rem; padding: 1px 1px 2px; }
+    body.is-mobile .unit-stars { font-size: 0.56rem; top: -6px; padding: 0 3px; }
+    body.is-mobile .unit-cost-dot { width: 13px; height: 13px; font-size: 0.54rem; }
+    body.is-mobile .unit-item-icon { width: 14px; height: 14px; }
+    body.is-mobile .bench-header { font-size: 0.64rem; }
+    body.is-mobile .bench-grid { gap: 3px; padding-bottom: 10px; }
+
+    /* 手機版商店：兩行緊湊排布（上方控制+金幣，下方 5 張好點的英雄卡） */
+    body.is-mobile .shop-panel { padding: 5px; }
+    body.is-mobile .shop-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    body.is-mobile .shop-controls {
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+    }
+    body.is-mobile .xp-box { flex: 1.2; padding: 3px 5px; }
+    body.is-mobile .xp-top { font-size: 0.66rem; margin-bottom: 2px; }
+    body.is-mobile .shop-act-btn { flex: 1; padding: 5px 5px; font-size: 0.68rem; justify-content: center; gap: 3px; }
+    body.is-mobile .shop-act-btn.lock-btn { flex: 0.6; font-size: 0.64rem; padding: 5px 3px; }
+    body.is-mobile .odds-strip { padding: 3px 6px; font-size: 0.64rem; gap: 4px; }
+    body.is-mobile .shop-gold-pill { padding: 2px 7px; }
+    body.is-mobile .shop-gold-num { font-size: 0.88rem; }
+    body.is-mobile .shop-streak-pill { font-size: 0.62rem; padding: 2px 5px; }
+    body.is-mobile .shop-cards-grid { gap: 4px; }
+    body.is-mobile .shop-card { min-height: 76px; border-width: 1.5px; }
+    body.is-mobile .shop-card-art { height: 48px; }
+    body.is-mobile .shop-trait-pill { font-size: 0.5rem; padding: 0 2px; }
+    body.is-mobile .shop-card-foot { padding: 2px 3px; font-size: 0.62rem; }
+    body.is-mobile .shop-card-cost { font-size: 0.6rem; }
+
+    /* 手機版左右側欄預設隱藏，點頂部抽屜鈕時浮出 */
+    body.is-mobile .left-col,
+    body.is-mobile .right-col {
+      display: none;
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      top: 44px;
+      max-height: calc(100dvh - 60px);
+      height: auto;
+      z-index: 135;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      overflow-y: auto;
+    }
+    body.is-mobile .left-col.mob-open,
+    body.is-mobile .right-col.mob-open { display: flex; }
+    body.is-mobile .left-col.mob-only-traits .panel-items { display: none; }
+    body.is-mobile .left-col.mob-only-items .panel-grow { display: none; }
+    body.is-mobile .right-col.mob-only-lobby .panel-grow { display: none; }
+    body.is-mobile .right-col.mob-only-stats .lobby-panel { display: none; }
+    body.is-mobile .choice-grid-3,
+    body.is-mobile .choice-grid-4,
+    body.is-mobile .encounter-grid,
+    body.is-mobile .unlock-list-grid { grid-template-columns: 1fr; }
 
   </style>
 </head>
 <body class="theme-light">
+  <div id="viewportFrame">
+  <div id="appShell">
   <!-- 頂部導覽列 -->
   <header class="top-header">
     <div class="header-left">
@@ -1762,6 +2083,7 @@
 
     <div class="header-controls">
       <button class="hdr-btn" id="btnNewMatch" title="開啟新對局或選擇開局奇遇">🆕 新開一局</button>
+      <button class="hdr-btn" id="btnDiffToggle" title="點擊即時切換對手強度（白金 / 鑽石大師 / 王者菁英）">🔥 鑽石場</button>
       <div class="speed-group" role="group" aria-label="戰鬥速度模式">
         <button class="speed-btn" data-speed="1x" title="1x 即時動畫觀戰">1x 觀戰</button>
         <button class="speed-btn active" data-speed="2x" title="2x 快速動畫觀戰">2x 加速</button>
@@ -1774,6 +2096,15 @@
       <button class="hdr-btn boss-btn" id="btnBossKey" title="一鍵偽裝為專案進度報表（快捷鍵 ESC）">📄 老闆鍵 (ESC)</button>
     </div>
   </header>
+
+  <!-- 手機版專用快捷切換列（桌面版隱藏，手機版一鍵開關羈絆／裝備／大廳／戰報／選單） -->
+  <div class="mobile-quick-bar" id="mobileQuickBar">
+    <button class="mob-pill" data-mob-drawer="traits">⚡ 羈絆 <span id="mobTraitCnt">0</span></button>
+    <button class="mob-pill" data-mob-drawer="items">⚒️ 裝備 <span id="mobItemCnt">0</span></button>
+    <button class="mob-pill" data-mob-drawer="lobby">🏆 8人大廳</button>
+    <button class="mob-pill" data-mob-drawer="stats">📊 傷害/教練</button>
+    <button class="mob-pill" id="btnMobMenu">⚙️ 選單</button>
+  </div>
 
   <!-- 頂部對局 HUD -->
   <section class="match-hud">
@@ -1800,16 +2131,17 @@
   <main class="workspace">
     <!-- 左欄：羈絆 + 裝備備戰區 -->
     <aside class="left-col">
-      <div class="panel">
+      <div class="panel panel-grow">
         <div class="panel-hdr">
           <span id="traitsPanelTitle">⚡ 場上羈絆</span>
-          <span style="font-size:0.7rem;color:var(--text-muted);" id="traitsActiveCount">0 啟動</span>
+          <span style="font-size:0.7rem;color:var(--text-muted);" id="traitsActiveCount">0 個已激活</span>
         </div>
         <div id="sonaBandContainer" style="display:none;"></div>
+        <div id="traitMechanicsBar" style="display:none;"></div>
         <div class="traits-list" id="traitsList"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel panel-items">
         <div class="panel-hdr">
           <span>⚒️ 裝備備戰區</span>
           <span style="font-size:0.7rem;color:var(--text-muted);" id="itemCountBadge">0 / 12</span>
@@ -1832,7 +2164,7 @@
         <button class="scout-return-btn" id="btnReturnMyBoard">↩ 返回我的棋盤</button>
       </div>
 
-      <div class="panel">
+      <div class="panel arena-panel">
         <div class="arena-topbar">
           <div class="next-opp-pill" id="nextOppPill">🛡️ 下回合對手：1-2 小兵波次</div>
           <div class="arena-actions">
@@ -1866,19 +2198,22 @@
           </div>
         </div>
 
-        <!-- 9 格備戰席 + 賣出拖曳區 -->
+        <!-- 9 格備戰席 -->
         <div class="bench-wrap">
-          <div class="sell-dropzone" id="sellDropzone">💰 拖曳至此賣出英雄（懸停單位按 E 鍵也可快速賣出）</div>
           <div class="bench-header">
-            <span>🪑 備戰席 (9 格) · 點擊或拖曳上陣／換位，懸停按 <kbd>E</kbd> 賣出</span>
-            <span id="benchCountText">0 / 9</span>
+            <span>🪑 備戰席 (9 格) · 拖曳至下方商店賣出（手機可長按拖動或點選）</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="mini-btn mob-sell-btn" id="btnSellSelected" style="display:none;background:#dc2626;color:#fff;border-color:#f87171;">💰 賣出已選</button>
+              <span id="benchCountText">0 / 9</span>
+            </div>
           </div>
           <div class="bench-grid" id="benchGrid"></div>
         </div>
       </div>
 
-      <!-- 底部商店區 -->
-      <div class="panel">
+      <!-- 底部商店區（拖曳英雄至此即直接賣出！） -->
+      <div class="panel shop-panel" id="shopPanel">
+        <div class="shop-sell-overlay" id="shopSellOverlay">💰 放開滑鼠立即賣出英雄</div>
         <div class="shop-dock">
           <div class="shop-controls">
             <div class="xp-box">
@@ -1921,7 +2256,7 @@
 
     <!-- 右欄：8人大廳榜單 + 傷害/戰報/教練 -->
     <aside class="right-col">
-      <div class="panel">
+      <div class="panel lobby-panel">
         <div class="panel-hdr">
           <span>🏆 8 人大廳戰況</span>
           <span style="font-size:0.68rem;color:var(--text-muted);">點擊對手可偵查</span>
@@ -1929,7 +2264,7 @@
         <div class="lobby-list" id="lobbyList"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel panel-grow">
         <div class="right-tabs">
           <button class="right-tab-btn active" data-rtab="damage">⚔️ 傷害統計</button>
           <button class="right-tab-btn" data-rtab="coach">💡 實戰教練</button>
@@ -1939,6 +2274,8 @@
       </div>
     </aside>
   </main>
+  </div>
+  </div>
 
   <!-- 彈窗 1：新局設定 / 開局奇遇 -->
   <div class="modal-backdrop" id="newMatchModal">
@@ -1975,6 +2312,22 @@
         <div class="enc-opt" data-enc="prism_lobby">
           <div class="enc-opt-title">🌈 稜鏡終局之戰</div>
           <div class="enc-opt-desc">2-1 第一個海克斯必定為稜鏡階級，體會高上限對局。</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.82rem;font-weight:800;">選擇對手 AI 強度：</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="diffGrid">
+        <div class="enc-opt" data-diff="normal">
+          <div class="enc-opt-title">🟢 白金練習</div>
+          <div class="enc-opt-desc">標準節奏，適合輕鬆練陣容與羈絆。</div>
+        </div>
+        <div class="enc-opt selected" data-diff="hard">
+          <div class="enc-opt-title">🔥 鑽石／大師（推薦）</div>
+          <div class="enc-opt-desc">真實排位強度：3-2/4-2大D、雙3神裝核心、同步選海克斯。</div>
+        </div>
+        <div class="enc-opt" data-diff="challenger">
+          <div class="enc-opt-title">💀 王者菁英</div>
+          <div class="enc-opt-desc">高壓快節奏、賭狗極快三星、滿裝九五，專練極限鎖血。</div>
         </div>
       </div>
 
@@ -2040,6 +2393,10 @@
       </div>
     </div>
   </div>
+
+  <!-- 手機版抽屜背景遮罩 & 觸控拖曳跟隨幽靈卡 -->
+  <div class="mob-drawer-backdrop" id="mobDrawerBackdrop"></div>
+  <div class="touch-ghost" id="touchGhost"></div>
 
   <!-- 浮動 Tooltip & Toast -->
   <div class="floating-tooltip" id="floatingTooltip"></div>
@@ -3535,47 +3892,182 @@
     const COMPLETED_ITEMS = Object.keys(ITEM_RECIPE_DB).filter(k => !k.includes('徽章') && !k.includes('戰術家'));
 
     const POOL_SIZES = { 1: 30, 2: 25, 3: 18, 4: 10, 5: 9, 7: 9 };
-    const XP_TO_NEXT = { 2: 2, 3: 6, 4: 10, 5: 20, 6: 36, 7: 48, 8: 76, 9: 84, 10: 100 };
+    // S19.2 官方升級經驗值表（19.1 將 7->8 調回 60；8->9 與 9->10 皆為 68）
+    const XP_TO_NEXT = { 2: 2, 3: 6, 4: 10, 5: 20, 6: 36, 7: 60, 8: 68, 9: 68, 10: 68 };
+    // S19.2 官方各等級商店出現機率（1費 / 2費 / 3費 / 4費 / 5費）
     const SHOP_ODDS = {
       2:  [100, 0,  0,  0,  0],
       3:  [75, 25,  0,  0,  0],
       4:  [55, 30, 15,  0,  0],
       5:  [45, 33, 20,  2,  0],
       6:  [30, 40, 25,  5,  0],
-      7:  [19, 30, 40, 10,  1],
-      8:  [17, 24, 32, 24,  3],
-      9:  [15, 18, 25, 30, 12],
+      7:  [16, 30, 43, 10,  1],
+      8:  [15, 20, 32, 30,  3],
+      9:  [10, 17, 25, 33, 15],
       10: [5,  10, 20, 40, 25],
-      11: [1,   4, 15, 40, 40]
+      11: [1,   2, 12, 50, 35]
     };
 
     const AUGMENT_POOL = [
-      // Silver
-      { id: 's_gold', tier: 'silver', name: '💰 巡演補助款', desc: '立即獲得 10 金幣與 1 件隨機散裝。', apply: (s) => { s.player.gold += 10; grantItem(randomPick(BASE_COMPONENTS)); } },
-      { id: 's_reroll', tier: 'silver', name: '🎲 後台通行證', desc: '獲得 6 次免費商店刷新。', apply: (s) => { s.player.freeRerolls += 6; } },
-      { id: 's_hp', tier: 'silver', name: '❤️ 團隊應援 I', desc: '全隊單位於戰鬥中獲得 +140 最大生命值。', combat: { hp: 140 } },
-      { id: 's_as', tier: 'silver', name: '⚡ 節奏加速 I', desc: '全隊單位獲得 +12% 攻擊速度。', combat: { asPct: 0.12 } },
-      { id: 's_xp', tier: 'silver', name: '📚 速成訓練', desc: '立即獲得 10 點經驗值與 2 金幣。', apply: (s) => { addPlayerXp(10); s.player.gold += 2; } },
-      { id: 's_heal', tier: 'silver', name: '💚 小小英雄療癒', desc: '立即回復 15 點玩家生命值並獲得 4 金幣。', apply: (s) => { s.player.hp = Math.min(100, s.player.hp + 15); s.player.gold += 4; } },
-      { id: 's_armor', tier: 'silver', name: '🛡️ 舞台護欄 I', desc: '全隊獲得 +20 物防與 +20 魔防。', combat: { armor: 20, mr: 20 } },
-      { id: 's_comp', tier: 'silver', name: '⚒️ 散裝禮盒', desc: '立即獲得 2 件隨機基礎散裝與 1 個拆卸器。', apply: (s) => { grantItem(randomPick(BASE_COMPONENTS)); grantItem(randomPick(BASE_COMPONENTS)); s.player.removers += 1; } },
-      // Gold
-      { id: 'g_interest', tier: 'gold', name: '🏦 滾雪球理財', desc: '利息上限由 5 金幣提升至 7 金幣，並立即獲得 8 金幣。', apply: (s) => { s.player.maxInterest = 7; s.player.gold += 8; } },
-      { id: 'g_united', tier: 'gold', name: '⚔️ 並肩作戰 II', desc: '場上每啟動 1 個羈絆，全隊獲得 +3% 物攻與魔攻（預設實算加成）。', combat: { perTraitPct: 0.035 } },
-      { id: 'g_lotus', tier: 'gold', name: '💥 珠光蓮花', desc: '全隊技能皆可暴擊，並獲得 +25% 暴擊率。', combat: { critChance: 0.25, spellCrit: true } },
-      { id: 'g_emblem', tier: 'gold', name: '🏅 紋章之書', desc: '立即獲得 2 個隨機 S19.2 羈絆徽章與 1 個重鑄器。', apply: (s) => { grantItem(randomPick(EMBLEM_LIST)); grantItem(randomPick(EMBLEM_LIST)); s.player.reforgers += 1; } },
-      { id: 'g_vamp', tier: 'gold', name: '🩸 血色旋律', desc: '全隊獲得 +15% 全能吸血與 +12% 雙攻。', combat: { omnivamp: 0.15, adPct: 0.12, apPct: 0.12 } },
-      { id: 'g_anvil', tier: 'gold', name: '⚒️ 精密鍛造', desc: '立即獲得 1 件隨機成裝、1 件散裝與 1 個拆卸器。', apply: (s) => { grantItem(randomPick(COMPLETED_ITEMS)); grantItem(randomPick(BASE_COMPONENTS)); s.player.removers += 1; } },
-      { id: 'g_reroll', tier: 'gold', name: '🎫 黃金刷新券', desc: '獲得 12 次免費刷新與 4 金幣。', apply: (s) => { s.player.freeRerolls += 12; s.player.gold += 4; } },
-      { id: 'g_shield', tier: 'gold', name: '🛡️ 開戰堅盾', desc: '開戰時全隊獲得等同 20% 最大生命的護盾。', combat: { startShieldPct: 0.20 } },
-      // Prismatic
-      { id: 'p_crown', tier: 'prism', name: '👑 新人入隊', desc: '棋盤隊伍人口上限永久 +1，並立即獲得 8 金幣！', apply: (s) => { s.player.bonusPop += 1; s.player.gold += 8; } },
-      { id: 'p_levelup', tier: 'prism', name: '🚀 升級咯！', desc: '立即獲得 24 點經驗值與 12 金幣，極速衝上 8/9 等！', apply: (s) => { addPlayerXp(24); s.player.gold += 12; } },
-      { id: 'p_items', tier: 'prism', name: '💎 稜鏡軍火庫', desc: '立即獲得 2 件成裝、1 個拆卸器與 1 個重鑄器。', apply: (s) => { grantItem(randomPick(COMPLETED_ITEMS)); grantItem(randomPick(COMPLETED_ITEMS)); s.player.removers += 1; s.player.reforgers += 1; } },
-      { id: 'p_hedge', tier: 'prism', name: '💰 對沖基金++', desc: '利息上限提升至 10 金幣，立即獲得 22 金幣！', apply: (s) => { s.player.maxInterest = 10; s.player.gold += 22; } },
-      { id: 'p_godmode', tier: 'prism', name: '🔥 稜鏡戰神', desc: '全隊獲得 +28% 攻速、+22% 雙攻與 +250 生命值！', combat: { asPct: 0.28, adPct: 0.22, apPct: 0.22, hp: 250 } },
-      { id: 'p_emblems', tier: 'prism', name: '🌈 樂團大聯盟', desc: '立即獲得 3 個隨機羈絆徽章與 6 金幣！', apply: (s) => { grantItem(randomPick(EMBLEM_LIST)); grantItem(randomPick(EMBLEM_LIST)); grantItem(randomPick(EMBLEM_LIST)); s.player.gold += 6; } },
-      { id: 'p_roll', tier: 'prism', name: '🎰 稜鏡刷牌狂潮', desc: '獲得 22 次免費商店刷新與 6 金幣！', apply: (s) => { s.player.freeRerolls += 22; s.player.gold += 6; } }
+      // ==================== 白銀階級 (Silver · 18) ====================
+      { id: 'DA_SmallGrabBag', tier: 'silver', icon: 'DA_SmallGrabBag.png', name: '小型禮包', desc: '獲得 2 個隨機道具組件。',
+        apply: () => { grantItem(randomPick(BASE_COMPONENTS)); grantItem(randomPick(BASE_COMPONENTS)); } },
+      { id: 'DA_SilverSpoon', tier: 'silver', icon: 'DA_SilverSpoon.png', name: '銀湯匙', desc: '立即獲得 10 點經驗值。',
+        apply: () => { addPlayerXp(10); } },
+      { id: 'DA_RollingForDays', tier: 'silver', icon: 'DA_RollingForDays.png', name: '抽好抽滿', desc: '獲得 10 次免費商店重抽機會。',
+        apply: (s) => { s.player.freeRerolls += 10; } },
+      { id: 'DA_BranchingOutPlus', tier: 'silver', icon: 'DA_BranchingOutPlus.png', name: '斜槓英雄+', desc: '獲得 1 枚隨機徽章及 1 台重鑄器。',
+        apply: (s) => { grantItem(randomPick(EMBLEM_LIST)); s.player.reforgers += 1; } },
+      { id: 'DA_KickStart', tier: 'silver', icon: 'DA_KickStart.png', name: '加速開始', desc: '隨機獲得 1 名 2 星 2 費英雄和 1 金錢。',
+        apply: (s) => { s.player.gold += 1; const c2 = HERO_DATA.filter(h => h.cost === 2 && !h.unlock); grantHeroToPlayer(randomPick(c2).id, 2); } },
+      { id: 'DA_IronAssets', tier: 'silver', icon: 'DA_IronAssets.png', name: '鋼鐵素材', desc: '獲得 1 個組件（散裝）及 3 金錢。',
+        apply: (s) => { grantItem(randomPick(BASE_COMPONENTS)); s.player.gold += 3; } },
+      { id: 'DA_BandOfThieves', tier: 'silver', icon: 'DA_BandOfThieves.png', name: '神偷軍團', desc: '獲得 1 副竊賊手套。',
+        apply: () => { grantItem('竊賊手套'); } },
+      { id: 'DA_PatienceIsAVirtue', tier: 'silver', icon: 'DA_PatienceIsAVirtue.png', name: '耐心是美德', desc: '立刻獲得 5 次免費重抽，且每回合額外多 1 次免費重抽。',
+        apply: (s) => { s.player.freeRerolls += 5; }, perRound: (s) => { s.player.freeRerolls += 1; } },
+      { id: 'DA_Steamroll', tier: 'silver', icon: 'DA_Steamroll.png', name: '掌握節拍', desc: '贏得玩家戰鬥後，獲得 1 次免費商店重抽。',
+        onPvpWin: (s) => { s.player.freeRerolls += 1; } },
+      { id: 'DA_CalculatedLoss', tier: 'silver', icon: 'DA_CalculatedLoss.png', name: '這次戰敗也在計算之中', desc: '在玩家戰鬥落敗後，獲得 2 金錢與 1 次免費商店刷新。',
+        onPvpLoss: (s) => { s.player.gold += 2; s.player.freeRerolls += 1; } },
+      { id: 'DA_CelestialBlessingI', tier: 'silver', icon: 'DA_CelestialBlessingI.png', name: '天賜聖典', desc: '我方隊伍獲得 12% 全能吸血，並獲得額外護盾保護。',
+        combat: { omnivamp: 0.12, startShieldFlat: 120 } },
+      { id: 'DA_PartialAscension', tier: 'silver', icon: 'DA_PartialAscension.png', name: '不完全飛昇', desc: '戰鬥開始 12 秒後，我方隊伍增加 20% 傷害增幅。',
+        combat: { ascend12: 0.20 } },
+      { id: 'DA_TonsOfStatsI', tier: 'silver', icon: 'DA_TonsOfStatsI.png', name: '能力值大補包', desc: '我方隊伍獲得 44 生命、4% 雙攻、4 雙防、4% 攻速及 4 起始魔力。',
+        combat: { hp: 44, adPct: 0.04, apPct: 0.04, armor: 4, mr: 4, asPct: 0.04, mana: 4 } },
+      { id: 'DA_VerticalityI', tier: 'silver', icon: 'DA_VerticalityI.png', name: '特性參天', desc: '每啟動 1 項羈絆，我方隊伍獲得雙攻與雙防微幅強化。',
+        combat: { perTraitPct: 0.02, armor: 8, mr: 8 } },
+      { id: 'DA_GlassCannon_Silver', tier: 'silver', icon: 'DA_GlassCannon_Silver.png', name: '玻璃大砲', desc: '戰鬥開始時，後排友軍以 80% 生命開場，但獲得 16% 傷害增幅。',
+        combat: { glassCannon: 0.16 } },
+      { id: 'DA_BoxingLessons', tier: 'silver', icon: 'DA_BoxingLessons.png', name: '拳擊訓練', desc: '戰鬥開始時，前排每有 1 名友軍，我方隊伍增加 30 生命。',
+        combat: { hpPerFront: 30 } },
+      { id: 'DA_ComebackStory', tier: 'silver', icon: 'DA_ComebackStory.png', name: '逆轉佳話', desc: '玩家每失去 1 點生命，我方隊伍獲得 4 生命及 0.4% 攻速。',
+        combat: { comeback: true } },
+      { id: 'DA_MakeshiftArmorI', tier: 'silver', icon: 'DA_MakeshiftArmorI.png', name: '臨時戰甲', desc: '未裝備道具的英雄增加 30 雙防。',
+        combat: { makeshiftArmor: 30 } },
+
+      // ==================== 黃金階級 (Gold · 32) ====================
+      { id: 'DA_BigGrabBag', tier: 'gold', icon: 'DA_BigGrabBag.png', name: '大禮包', desc: '獲得 3 個隨機組件、2 金錢及 1 台重鑄器。',
+        apply: (s) => { grantItem(randomPick(BASE_COMPONENTS)); grantItem(randomPick(BASE_COMPONENTS)); grantItem(randomPick(BASE_COMPONENTS)); s.player.gold += 2; s.player.reforgers += 1; } },
+      { id: 'DA_TradeSectorPlus', tier: 'gold', icon: 'DA_TradeSectorPlus.png', name: '交易之星+', desc: '立即獲得 8 金錢，且每回合獲得 1 次免費商店刷新。',
+        apply: (s) => { s.player.gold += 8; }, perRound: (s) => { s.player.freeRerolls += 1; } },
+      { id: 'DA_KnowledgeDownload', tier: 'gold', icon: 'DA_KnowledgeDownload.png', name: '下載知識', desc: '立即獲得 20 點經驗值。',
+        apply: () => { addPlayerXp(20); } },
+      { id: 'DA_PatientStudy', tier: 'gold', icon: 'DA_PatientStudy.png', name: '耐心學習', desc: '玩家戰鬥勝利時獲得 2 經驗值，落敗時獲得 3 經驗值。',
+        onPvpWin: () => { addPlayerXp(2); }, onPvpLoss: () => { addPlayerXp(3); } },
+      { id: 'DA_ClearMind', tier: 'gold', icon: 'DA_ClearMind.png', name: '思緒清晰', desc: '玩家戰鬥結束時，若備戰區沒有任何英雄，獲得 3 點經驗值。',
+        onPvpEnd: (s) => { if (!s.player.bench.some(Boolean)) addPlayerXp(3); } },
+      { id: 'DA_InvestmentStrategyI', tier: 'gold', icon: 'DA_InvestmentStrategyI.png', name: '投資策略', desc: '每賺取 1 點利息，我方英雄永久獲得 8 最大生命。立即獲得 3 金錢。',
+        apply: (s) => { s.player.gold += 3; }, onInterest: (s, intGold) => { s.player.investBonusHp = (s.player.investBonusHp || 0) + intGold * 8; } },
+      { id: 'DA_CalledShot', tier: 'gold', icon: 'DA_CalledShot.png', name: '打擊宣言', desc: '將連勝數設為 +4 並獲得 4 金錢。',
+        apply: (s) => { s.player.streak = Math.max(4, s.player.streak); s.player.gold += 4; } },
+      { id: 'DA_AdvancedLoan', tier: 'gold', icon: 'DA_AdvancedLoan.png', name: '進階貸款', desc: '立即獲得 24 金錢。我方下一個海克斯增強裝置降低一級。',
+        apply: (s) => { s.player.gold += 24; s.player.nextAugTierShift = (s.player.nextAugTierShift || 0) - 1; } },
+      { id: 'DA_Ascension', tier: 'gold', icon: 'DA_Ascension.png', name: '飛昇', desc: '戰鬥開始 12 秒後，我方隊伍增加 35% 傷害增幅。',
+        combat: { ascend12: 0.35 } },
+      { id: 'DA_CelestialBlessingII', tier: 'gold', icon: 'DA_CelestialBlessingII.png', name: '天賜聖典II', desc: '我方隊伍獲得 18% 全能吸血，並獲得 240 額外開戰護盾。',
+        combat: { omnivamp: 0.18, startShieldFlat: 240 } },
+      { id: 'DA_JeweledLotus_I', tier: 'gold', icon: 'DA_JeweledLotus_I.png', name: '珠光蓮花', desc: '我方隊伍增加 15% 暴擊率，且所有技能傷害皆可暴擊。',
+        combat: { critChance: 0.15, spellCrit: true } },
+      { id: 'DA_TonsOfStatsII', tier: 'gold', icon: 'DA_TonsOfStatsII.png', name: '能力值大補包II', desc: '我方隊伍獲得 88 生命、8% 雙攻、8 雙防、8% 攻速及 8 起始魔力。',
+        combat: { hp: 88, adPct: 0.08, apPct: 0.08, armor: 8, mr: 8, asPct: 0.08, mana: 8 } },
+      { id: 'DA_VerticalityII', tier: 'gold', icon: 'DA_VerticalityII.png', name: '特性參天 II', desc: '每啟動 1 項羈絆，我方隊伍獲得額外雙攻與雙防強化。',
+        combat: { perTraitPct: 0.035, armor: 16, mr: 16 } },
+      { id: 'DA_BattleOfTheBands', tier: 'gold', icon: 'DA_BattleOfTheBands.png', name: '樂團爭霸', desc: '如果你有 2 個或更多啟動中的樂團（起源），我方隊伍獲得 18% 物攻和魔攻。',
+        combat: { battleOfBands: true } },
+      { id: 'DA_ThatsThatEspresso', tier: 'gold', icon: 'DA_ThatsThatEspresso.png', name: '濃縮咖啡', desc: '獲得 1 把反曲弓。我方隊伍增加 10% 攻速，進入戰鬥 12 秒後提升至 30%。',
+        apply: () => { grantItem('反曲弓'); }, combat: { asPct: 0.10, espresso12: true } },
+      { id: 'DA_CryMeARiver', tier: 'gold', icon: 'DA_CryMeARiver.png', name: '淚如泉湧', desc: '獲得 1 滴女神之淚。我方隊伍獲得額外魔力回復加速。',
+        apply: () => { grantItem('女神之淚'); }, combat: { mana: 15, bonusManaOnHit: 3 } },
+      { id: 'DA_BodyguardTraining', tier: 'gold', icon: 'DA_BodyguardTraining.png', name: '保鑣訓練', desc: '友軍獲得 15 雙防，每有 1 個玩家等級再增加 2 雙防。',
+        combat: { bodyguardTrain: true } },
+      { id: 'DA_GiantAndMighty', tier: 'gold', icon: 'DA_GiantAndMighty.png', name: '巨大強悍', desc: '我方隊伍體型變大，增加 225 生命與 10% 最大生命。',
+        combat: { hp: 225, maxHpPct: 0.10 } },
+      { id: 'DA_HoldTheLine', tier: 'gold', icon: 'DA_HoldTheLine.png', name: '堅守前線', desc: '戰鬥開始時，前排每有 1 名友軍，後兩排友軍獲得 11% 物攻與魔攻。',
+        combat: { holdTheLine: 0.11 } },
+      { id: 'DA_PlotArmor', tier: 'gold', icon: 'DA_PlotArmor.png', name: '主角威能', desc: '我方隊伍增加 10 雙防，血量低於 50% 時提升至 40 雙防。',
+        combat: { armor: 22, mr: 22 } },
+      { id: 'DA_19_RareCollection', tier: 'gold', icon: 'DA_19_RareCollection.png', name: '稀有收藏', desc: '每部署 1 名不同的 S19.2 可解鎖英雄，我方隊伍獲得 40 生命及 3% 攻速。',
+        combat: { rareCollection: true } },
+      { id: 'DA_Heavenscale19_TheImmortalJourney', tier: 'gold', icon: 'DA_Heavenscale19_TheImmortalJourney.png', name: '無盡旅程', desc: '獲得 1 個剎雅、1 把精進之矛及 10 金錢。',
+        apply: (s) => { grantHeroToPlayer('xayah', 1); grantItem('精進之矛'); s.player.gold += 10; } },
+      // S19.2 專屬 10 大羈絆之環 (Gold)
+      { id: 'DA_19_ArcanistCirclet', tier: 'gold', icon: 'DA_19_ArcanistCirclet.png', name: '奧術大師之環', desc: '獲得 1 枚奧術大師徽章、1 滴女神之淚、1 個斯溫及 1 個卡爾瑟斯。',
+        apply: () => { grantItem('奧術大師徽章'); grantItem('女神之淚'); grantHeroToPlayer('swain', 1); grantHeroToPlayer('karthus', 1); } },
+      { id: 'DA_19_HeartsteelCirclet', tier: 'gold', icon: 'DA_19_HeartsteelCirclet.png', name: '心鋼之聲之環', desc: '獲得 1 枚心鋼之聲徽章、1 副格鬥手套、1 個卡桑帝及 1 個伊澤瑞爾。',
+        apply: () => { grantItem('心鋼之聲徽章'); grantItem('格鬥手套'); grantHeroToPlayer('ksante', 1); grantHeroToPlayer('ezreal', 1); } },
+      { id: 'DA_19_KDACirclet', tier: 'gold', icon: 'DA_19_KDACirclet.png', name: 'K/DA之環', desc: '獲得 1 枚 K/DA 徽章、1 把巨型魔棒及 1 個凱莎。',
+        apply: () => { grantItem('K/DA徽章'); grantItem('巨型魔棒'); grantHeroToPlayer('kaisa', 1); } },
+      { id: 'DA_19_PentakillCirclet', tier: 'gold', icon: 'DA_19_PentakillCirclet.png', name: '殺五社之環', desc: '獲得 1 枚殺五社徽章、1 件負極斗篷及 1 個卡爾瑟斯。',
+        apply: () => { grantItem('殺五社徽章'); grantItem('負極斗篷'); grantHeroToPlayer('karthus', 1); } },
+      { id: 'DA_19_VirtuososCirclet', tier: 'gold', icon: 'DA_19_VirtuososCirclet.png', name: '古典樂之環', desc: '獲得 1 枚古典樂徽章、1 滴女神之淚及 1 個 2 星睿娜妲。',
+        apply: () => { grantItem('古典樂徽章'); grantItem('女神之淚'); grantHeroToPlayer('renataglasc', 2); } },
+      { id: 'DA_19_OceanSongCirclet', tier: 'gold', icon: 'DA_19_OceanSongCirclet.png', name: '海灘流行樂之環', desc: '獲得 1 枚沙灘流行徽章、1 副格鬥手套及 1 個雷尼克頓。',
+        apply: () => { grantItem('沙灘流行徽章'); grantItem('格鬥手套'); grantHeroToPlayer('renekton', 1); } },
+      { id: 'DA_19_MosherCirclet', tier: 'gold', icon: 'DA_19_MosherCirclet.png', name: '殺戮者之環', desc: '獲得 1 枚殺戮者徽章、1 件鎖子甲及 1 個布蕾爾。',
+        apply: () => { grantItem('殺戮者徽章'); grantItem('鎖子甲'); grantHeroToPlayer('briar', 1); } },
+      { id: 'DA_19_RenegadeCirclet', tier: 'gold', icon: 'DA_19_RenegadeCirclet.png', name: '叛徒之環', desc: '獲得 1 枚叛逆者徽章、1 副格鬥手套及 1 個 2 星姬亞娜。',
+        apply: () => { grantItem('叛逆者徽章'); grantItem('格鬥手套'); grantHeroToPlayer('qiyana', 2); } },
+      { id: 'DA_19_SwiftstrikerCirclet', tier: 'gold', icon: 'DA_19_SwiftstrikerCirclet.png', name: '迅捷先鋒之環', desc: '獲得 1 枚迅捷打擊者徽章、1 把反曲弓、1 個巴德及 1 個 2 星尤娜拉。',
+        apply: () => { grantItem('迅捷打擊者徽章'); grantItem('反曲弓'); grantHeroToPlayer('bard', 1); grantHeroToPlayer('yunara', 2); } },
+      { id: 'DA_19_DemonVisionCirclet', tier: 'gold', icon: 'DA_19_DemonVisionCirclet.png', name: '搖滾樂之環', desc: '獲得 1 枚搖滾徽章、1 把巨型魔棒及 1 個斯溫。',
+        apply: () => { grantItem('搖滾徽章'); grantItem('巨型魔棒'); grantHeroToPlayer('swain', 1); } },
+
+      // ==================== 稜鏡階級 (Prismatic · 26) ====================
+      { id: 'DA_HedgeFund', tier: 'prism', icon: 'DA_HedgeFund.png', name: '避險基金', desc: '獲得 22 金錢，且利息上限提升至 10 金錢。',
+        apply: (s) => { s.player.gold += 22; s.player.maxInterest = 10; } },
+      { id: 'DA_LevelUp', tier: 'prism', icon: 'DA_LevelUp.png', name: '升級！', desc: '購買經驗值時額外獲得 2 點經驗值（每次買 6 XP）。立即獲得 8 經驗值。',
+        apply: (s) => { s.player.buyXpBonus = (s.player.buyXpBonus || 0) + 2; addPlayerXp(8); } },
+      { id: 'DA_MoneyMonsoon', tier: 'prism', icon: 'DA_MoneyMonsoon.png', name: '天外橫財', desc: '現在與每個回合開始時獲得 7 金錢，持續到遊戲結束。',
+        apply: (s) => { s.player.gold += 7; }, perRound: (s) => { s.player.gold += 7; } },
+      { id: 'DA_CommerceCore', tier: 'prism', icon: 'DA_CommerceCore.png', name: '貿易核心', desc: '立即獲得 16 次免費商店重抽，且每回合再獲得 3 次免費重抽。',
+        apply: (s) => { s.player.freeRerolls += 16; }, perRound: (s) => { s.player.freeRerolls += 3; } },
+      { id: 'DA_Royalties', tier: 'prism', icon: 'DA_Royalties.png', name: '版稅', desc: '獲得 1 頂棋手皇冠（+1 隊伍人口）和 2 金錢，且每回合獲得 2 金錢。',
+        apply: (s) => { grantItem('棋手皇冠'); s.player.gold += 2; }, perRound: (s) => { s.player.gold += 2; } },
+      { id: 'DA_BuildABud', tier: 'prism', icon: 'DA_BuildABud.png', name: '開局新手包', desc: '隨機獲得 1 名 3 星 1 費英雄，並獲得 9 金錢。',
+        apply: (s) => { s.player.gold += 9; const c1 = HERO_DATA.filter(h => h.cost === 1 && !h.unlock); grantHeroToPlayer(randomPick(c1).id, 3); } },
+      { id: 'DA_TheTraitTreePlus', tier: 'prism', icon: 'DA_TheTraitTreePlus.png', name: '特性神木+', desc: '獲得 3 枚隨機徽章、1 台重鑄器，以及 4 金錢。',
+        apply: (s) => { grantItem(randomPick(EMBLEM_LIST)); grantItem(randomPick(EMBLEM_LIST)); grantItem(randomPick(EMBLEM_LIST)); s.player.reforgers += 1; s.player.gold += 4; } },
+      { id: 'DA_UrfsGrabBag', tier: 'prism', icon: 'DA_UrfsGrabBag.png', name: '阿福大禮包', desc: '獲得 1 把鍋鏟、3 個隨機組件，以及 5 金錢。',
+        apply: (s) => { grantItem('鍋鏟'); grantItem(randomPick(BASE_COMPONENTS)); grantItem(randomPick(BASE_COMPONENTS)); grantItem(randomPick(BASE_COMPONENTS)); s.player.gold += 5; } },
+      { id: 'DA_OneBuffTwoBuff', tier: 'prism', icon: 'DA_OneBuffTwoBuff.png', name: '一個Buff，兩個Buff', desc: '立即獲得 1 個紅Buff、1 個藍Buff 及 6 金錢。',
+        apply: (s) => { grantItem('紅Buff'); grantItem('藍Buff'); s.player.gold += 6; } },
+      { id: 'DA_GainGold', tier: 'prism', icon: 'DA_GainGold.png', name: '下載知識II', desc: '立即獲得 30 點經驗值。',
+        apply: () => { addPlayerXp(30); } },
+      { id: 'DA_Min_Max', tier: 'prism', icon: 'DA_Min_Max.png', name: '最大最小化', desc: '獲得 2 台裝備拆卸器、4 個隨機組件及 4 金錢。',
+        apply: (s) => { s.player.removers += 2; for (let i = 0; i < 4; i++) grantItem(randomPick(BASE_COMPONENTS)); s.player.gold += 4; } },
+      { id: 'DA_SwordOverflow', tier: 'prism', icon: 'DA_SwordOverflow.png', name: '刀劍湧流', desc: '獲得 4 把暴風之劍，且全隊獲得額外 12% 攻速。',
+        apply: () => { for (let i = 0; i < 4; i++) grantItem('暴風之劍'); }, combat: { asPct: 0.12 } },
+      { id: 'DA_BeltOverflow', tier: 'prism', icon: 'DA_BeltOverflow.png', name: '腰帶多多', desc: '獲得 4 條巨人腰帶，且全隊獲得額外 +180 生命值。',
+        apply: () => { for (let i = 0; i < 4; i++) grantItem('巨人腰帶'); }, combat: { hp: 180 } },
+      { id: 'DA_WandOverflow', tier: 'prism', icon: 'DA_WandOverflow.png', name: '魔杖湧流', desc: '獲得 4 支巨型魔棒，且全隊獲得額外 14% 攻速。',
+        apply: () => { for (let i = 0; i < 4; i++) grantItem('巨型魔棒'); }, combat: { asPct: 0.14 } },
+      { id: 'DA_CelestialBlessingIII', tier: 'prism', icon: 'DA_CelestialBlessingIII.png', name: '天賜聖典III', desc: '我方隊伍獲得 25% 全能吸血與 450 開戰護盾。',
+        combat: { omnivamp: 0.25, startShieldFlat: 450 } },
+      { id: 'DA_JeweledLotus_II', tier: 'prism', icon: 'DA_JeweledLotus_II.png', name: '珠光蓮花II', desc: '我方隊伍增加 25% 暴擊率、10% 暴擊傷害，且技能皆可暴擊。',
+        combat: { critChance: 0.25, critMult: 0.10, spellCrit: true } },
+      { id: 'DA_VerticalityIII', tier: 'prism', icon: 'DA_VerticalityIII.png', name: '特性參天 III', desc: '每啟動 1 項羈絆，我方隊伍大幅提升雙攻與雙防。',
+        combat: { perTraitPct: 0.055, armor: 24, mr: 24 } },
+      // S19.2 專屬 9 大羈絆之冠 (Prismatic)
+      { id: 'DA_19_ArcanistCrown', tier: 'prism', icon: 'DA_19_ArcanistCrown.png', name: '奧術大師之冠', desc: '獲得 1 枚奧術大師徽章、1 副寶石手套、1 個斯溫及 1 個希格斯。',
+        apply: () => { grantItem('奧術大師徽章'); grantItem('寶石手套'); grantHeroToPlayer('swain', 1); grantHeroToPlayer('ziggs', 1); } },
+      { id: 'DA_19_HeartsteelCrown', tier: 'prism', icon: 'DA_19_HeartsteelCrown.png', name: '心鋼之聲之冠', desc: '獲得 1 枚心鋼之聲徽章、1 個堅定之心、1 個卡桑帝及 1 個慨影。',
+        apply: () => { grantItem('心鋼之聲徽章'); grantItem('堅定之心'); grantHeroToPlayer('ksante', 1); grantHeroToPlayer('kayn', 1); } },
+      { id: 'DA_19_KDACrown', tier: 'prism', icon: 'DA_19_KDACrown.png', name: 'K/DA之冠', desc: '獲得 1 枚 K/DA 徽章、1 把巨型魔棒、1 個妮可及 1 個古拉格斯。',
+        apply: () => { grantItem('K/DA徽章'); grantItem('巨型魔棒'); grantHeroToPlayer('neeko', 1); grantHeroToPlayer('gragas', 1); } },
+      { id: 'DA_19_PentakillCrown', tier: 'prism', icon: 'DA_19_PentakillCrown.png', name: '殺五社之冠', desc: '獲得 1 枚殺五社徽章、1 把反曲弓及 1 個吶兒。',
+        apply: () => { grantItem('殺五社徽章'); grantItem('反曲弓'); grantHeroToPlayer('gnar', 1); } },
+      { id: 'DA_19_VirtuososCrown', tier: 'prism', icon: 'DA_19_VirtuososCrown.png', name: '古典樂之冠', desc: '獲得 1 枚古典樂徽章、1 個石像鬼磐核及 1 個納瑟斯。',
+        apply: () => { grantItem('古典樂徽章'); grantItem('石像鬼磐核'); grantHeroToPlayer('nasus', 1); } },
+      { id: 'DA_19_OceanSongCrown', tier: 'prism', icon: 'DA_19_OceanSongCrown.png', name: '海灘流行樂之冠', desc: '獲得 1 枚沙灘流行徽章、1 滴女神之淚及 1 個星朵拉。',
+        apply: () => { grantItem('沙灘流行徽章'); grantItem('女神之淚'); grantHeroToPlayer('syndra', 1); } },
+      { id: 'DA_19_MosherCrown', tier: 'prism', icon: 'DA_19_MosherCrown.png', name: '殺戮者之冠', desc: '獲得 1 枚殺戮者徽章、1 個泰坦的決意及 1 個卡蜜兒。',
+        apply: () => { grantItem('殺戮者徽章'); grantItem('泰坦的決意'); grantHeroToPlayer('camille', 1); } },
+      { id: 'DA_19_RenegadeCrown', tier: 'prism', icon: 'DA_19_RenegadeCrown.png', name: '叛徒之冠', desc: '獲得 1 枚叛逆者徽章、1 副正義手套及 2 個姬亞娜。',
+        apply: () => { grantItem('叛逆者徽章'); grantItem('正義手套'); grantHeroToPlayer('qiyana', 1); grantHeroToPlayer('qiyana', 1); } },
+      { id: 'DA_19_SwiftstrikerCrown', tier: 'prism', icon: 'DA_19_SwiftstrikerCrown.png', name: '迅捷先鋒之冠', desc: '獲得 1 枚迅捷打擊者徽章、1 頂死亡之帽、1 個巴德及 1 個賈克斯。',
+        apply: () => { grantItem('迅捷打擊者徽章'); grantItem('死亡之帽'); grantHeroToPlayer('bard', 1); grantHeroToPlayer('jax', 1); } }
     ];
 
     const AI_PROFILES = [
@@ -3608,7 +4100,14 @@
       pendingAugmentChoices: null,
       pendingCarouselChoices: null,
       selectedEncounter: 'random',
+      selectedDifficulty: 'hard',
       bossMode: false
+    };
+
+    const DIFF_CONFIG = {
+      normal:     { label: '🟢 白金場', goldBonus: 0, rollBonus: 0, itemMult: 0.75, augPower: 0.5, starAggro: 0.55 },
+      hard:       { label: '🔥 鑽石場', goldBonus: 3, rollBonus: 4, itemMult: 1.0,  augPower: 1.0, starAggro: 0.78 },
+      challenger: { label: '💀 王者場', goldBonus: 6, rollBonus: 7, itemMult: 1.35, augPower: 1.35, starAggro: 0.90 }
     };
 
     // ================= 工具函式 =================
@@ -3629,6 +4128,24 @@
       const norm = ITEM_ALIAS_MAP[name] || name;
       const f = ITEM_ICON_MAP[norm] || ITEM_ICON_MAP[name];
       return f ? `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/tft-item/${f}` : '';
+    }
+    function getAugmentIconUrl(iconFile) {
+      return iconFile ? `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/tft-augment/${iconFile}` : '';
+    }
+    function grantHeroToPlayer(heroId, star = 1) {
+      if (!state || !HERO_MAP[heroId]) return;
+      const copies = getStarCopies(star);
+      state.pool[heroId] = Math.max(0, (state.pool[heroId] || 0) - copies);
+      const emptyBench = state.player.bench.findIndex(x => !x);
+      if (emptyBench !== -1) {
+        state.player.bench[emptyBench] = { uid: uid(), heroId, star, items: [] };
+        checkStarUp(state.player);
+      } else {
+        const refund = getSellValue(heroId, star);
+        state.player.gold += refund;
+        returnToPool(heroId, copies);
+        showToast(`備戰席已滿，海克斯贈送的 ${HERO_MAP[heroId].name} 折現 +${refund}g`);
+      }
     }
     function isBaseComponent(itemName) {
       return ALL_COMPONENTS.includes(itemName);
@@ -4101,7 +4618,7 @@
         return;
       }
       state.player.gold -= 4;
-      addPlayerXp(4);
+      addPlayerXp(4 + (state.player.buyXpBonus || 0));
       evaluateUnlocks();
       saveGame();
       renderAll();
@@ -4228,7 +4745,11 @@
       addLog(`🔓 ${manual ? '手動解鎖' : '達成任務解鎖'}【${h.name} (${h.cost}費)】`, 'unlock');
     }
 
-    function evaluateUnlocks() {
+    function isTraitActive(trInfo, traitName) {
+      return !!(trInfo && trInfo.list && trInfo.list.some(t => t.name === traitName && t.active));
+    }
+
+    function evaluateUnlocks(phase = 'prep') {
       if (!state || state.unlockAll) return;
       const p = state.player;
       const board = p.board.filter(Boolean);
@@ -4263,6 +4784,7 @@
         return total;
       };
 
+      // 即時盤面／裝備／累計條件
       if (board.some(u => u.heroId === 'ziggs' && u.star >= 2 && u.items.length >= 1)) unlockHero('kobuko');
       if (countItemsOnTraits(['沙灘流行']) >= 2) unlockHero('ashe');
       if (qs.hyperpopCasts >= 10) unlockHero('lulu');
@@ -4271,7 +4793,7 @@
       if (qs.hyperpopKills >= 5) unlockHero('tristana');
       if (countUniqueByTraits(['K/DA', '叛逆者']) >= 3) unlockHero('evelynn');
       if (board.some(u => u.heroId === 'annie' && u.star >= 2 && u.items.length >= 1)) unlockHero('tibbers');
-      if (p.level >= 7 && board.some(u => HERO_MAP[u.heroId].role === 'dps' && u.items.includes('鎖子甲'))) unlockHero('alistar');
+      if (p.level >= 7 && board.some(u => (HERO_MAP[u.heroId].role === 'dps' || HERO_MAP[u.heroId].role === 'support') && u.items.includes('鎖子甲'))) unlockHero('alistar');
       if (p.level >= 7 && countUniqueByTraits(['心鋼之聲', '奇才']) >= 4) unlockHero('alune');
       if (p.level >= 7 && countItemsOnTraits(['離子火花', '金曲製造機']) >= 3) unlockHero('jinx');
       if (p.level >= 7 && countUniqueByTraits(['殺五社', '迅捷打擊者']) >= 4) unlockHero('kayle');
@@ -4287,28 +4809,59 @@
       if (qs.interestWithXayah >= 25) unlockHero('janna');
       if (qs.playerDmgWithXayah >= 40) unlockHero('leesin');
       if (sumUniqueStarsByTraits(['殺五社']) >= 9) unlockHero('mordekaiser');
-      if (p.level >= 7 && p.gold >= 85) unlockHero('pyke');
       if (qs.hyperpopRounds >= 5) unlockHero('teemo');
-      if (p.level >= 8) {
-        const frontCount = p.board.slice(0, 14).filter(Boolean).length;
-        if (frontCount === 1 && board.length >= 4) unlockHero('vladimir');
-      }
-      // 7 費傳奇
       if (qs.malzDmg >= 60000) unlockHero('baronnashor');
       if (p.level >= 8 && (p.streak >= 4 || p.streak <= -3)) unlockHero('rakan');
       if (p.level >= 9 && tr.nonUniqueActive >= 9) unlockHero('smeech');
       if (p.level >= 10 && qs.coopRounds >= 3) unlockHero('sona');
-      // 塔莉雅：場上含 1~5 費各至少 1 位沙灘/混合英雄
-      const costSet = new Set(board.map(u => HERO_MAP[u.heroId].cost));
-      if ((tr.counts['沙灘流行'] || 0) >= 3 && [1,2,3,4,5].every(c => costSet.has(c))) unlockHero('taliyah');
+
+      // 需在「開戰時／戰鬥結束時」檢核的條件
+      if (phase === 'combat_start') {
+        if (p.level >= 8) {
+          const frontCount = p.board.slice(0, 14).filter(Boolean).length;
+          if (frontCount === 1 && board.length >= 4) unlockHero('vladimir');
+        }
+        const costSet = new Set(board.map(u => HERO_MAP[u.heroId].cost));
+        if (isTraitActive(tr, '沙灘流行') && [1, 2, 3, 4, 5].every(c => costSet.has(c))) unlockHero('taliyah');
+      }
+      if (phase === 'combat_end') {
+        if (p.level >= 7 && p.gold >= 85) unlockHero('pyke');
+      }
     }
 
-    // ================= 7 名 AI 對手建立與每回合智慧營運 =================
+    // ================= 7 名 AI 對手建立與每回合排位級智慧營運 =================
+    const AI_CARRY_BIS_FALLBACK = ['精進之矛', '寶石手套', '無盡之刃', '巨人殺手', '納什之牙', '鬼索的狂暴之刃', '死亡之帽', '正義手套', '嗜血者', '泰坦的決意'];
+    const AI_TANK_BIS_FALLBACK = ['石像鬼磐核', '好戰者鎧甲', '振奮盔甲', '刺藤胸甲', '龍之爪', '堅定之心', '日炎斗篷', '保衛者之誓'];
+
+    function extractCompBisItems(comp) {
+      const carryItems = [];
+      const tankItems = [];
+      if (comp.itemHolders) {
+        comp.itemHolders.forEach(ih => {
+          const isTank = HERO_MAP[ih.heroId]?.role === 'tank';
+          const list = ih.items || [];
+          list.forEach(raw => {
+            const norm = ITEM_ALIAS_MAP[raw] || raw;
+            if (ITEM_RECIPE_DB[norm]) {
+              if (isTank) tankItems.push(norm);
+              else carryItems.push(norm);
+            }
+          });
+        });
+      }
+      return {
+        carry: carryItems.length ? carryItems : AI_CARRY_BIS_FALLBACK,
+        tank: tankItems.length ? tankItems : AI_TANK_BIS_FALLBACK
+      };
+    }
+
     function buildAiOpponents() {
       const comps = [...META_COMPS_DB];
+      const diff = DIFF_CONFIG[state.difficulty || 'hard'] || DIFF_CONFIG.hard;
       return AI_PROFILES.map((prof, idx) => {
         const comp = comps[idx % comps.length];
         const compHeroIds = extractCompHeroIds(comp);
+        const bis = extractCompBisItems(comp);
         const ai = {
           id: prof.id,
           name: prof.name,
@@ -4316,8 +4869,10 @@
           compName: comp.name.replace(/^[^\w\u4e00-\u9fa5]+\s*/, ''),
           playstyle: comp.playstyle || 'Fast 8 營運',
           targetIds: compHeroIds,
+          bisCarry: bis.carry,
+          bisTank: bis.tank,
           hp: 100,
-          gold: 6,
+          gold: 8 + diff.goldBonus,
           level: 3,
           xp: 0,
           streak: 0,
@@ -4326,12 +4881,22 @@
           board: Array(28).fill(null),
           bench: Array(9).fill(null),
           sonaBand: 'K/DA',
+          augments: [],
+          craftedCount: 0,
           itemsPool: [randomPick(BASE_COMPONENTS), randomPick(BASE_COMPONENTS)]
         };
-        // AI 初始給 2 張 1 費起手卡
-        for (let i = 0; i < 2; i++) {
-          const hid = drawFromPoolByCost(1, [], false);
-          if (hid) ai.board[i === 0 ? 3 : 24] = { uid: uid(), heroId: hid, star: 1, items: [] };
+        // AI 起手 2~3 張卡（鑽石/王者場起手更紮實）
+        const startUnits = state.difficulty === 'normal' ? 2 : 3;
+        for (let i = 0; i < startUnits; i++) {
+          const pref1 = compHeroIds.filter(id => HERO_MAP[id]?.cost === 1 && (state.pool[id] || 0) > 0);
+          let hid = null;
+          if (pref1.length && Math.random() < diff.starAggro) {
+            hid = randomPick(pref1);
+            state.pool[hid] -= 1;
+          } else {
+            hid = drawFromPoolByCost(1, [], false);
+          }
+          if (hid) ai.board[[3, 24, 2][i]] = { uid: uid(), heroId: hid, star: 1, items: [] };
         }
         return ai;
       });
@@ -4350,22 +4915,37 @@
       return ids;
     }
 
+    function grantAiCombatAugment(ai, stage) {
+      const combatAugs = AUGMENT_POOL.filter(a => a.combat && !ai.augments.includes(a.id));
+      const desiredTier = stage === 2 ? 'silver' : stage === 3 ? 'gold' : 'prism';
+      const tierPool = combatAugs.filter(a => a.tier === desiredTier);
+      const picked = randomPick(tierPool.length ? tierPool : combatAugs);
+      if (picked) ai.augments.push(picked.id);
+    }
+
     function advanceAiRound(ai, stage, round) {
       if (!ai.alive) return;
-      // 收入
-      const base = stage === 1 ? (round + 1) : 5;
+      const diff = DIFF_CONFIG[state.difficulty || 'hard'] || DIFF_CONFIG.hard;
+
+      // 2-1 / 3-2 / 4-2 同步選擇戰鬥海克斯（不再讓玩家白佔 3 個海克斯優勢！）
+      if ((stage === 2 && round === 1) || (stage === 3 && round === 2) || (stage === 4 && round === 2)) {
+        grantAiCombatAugment(ai, stage);
+      }
+
+      // 回合收入（高難度模擬高手會保連勝、會算利息與經濟海克斯）
+      const base = stage === 1 ? (round + 2) : 5;
       const interest = Math.min(5, Math.floor(ai.gold / 10));
       const absS = Math.abs(ai.streak);
       const streakGold = absS >= 6 ? 3 : absS >= 4 ? 2 : absS >= 2 ? 1 : 0;
-      ai.gold += base + interest + streakGold;
+      ai.gold += base + interest + streakGold + diff.goldBonus;
       ai.xp += 2;
 
-      // 依節奏曲線自動升等
-      const isReroll = ai.playstyle.includes('賭') || ai.playstyle.includes('慢D');
+      // 真實排位升等節奏曲線（2-1升4、2-5升5、3-2升6、4-1升7、4-2大D上8、5-1上9）
+      const isReroll = ai.playstyle.includes('賭') || ai.playstyle.includes('慢D') || ai.playstyle.includes('重抽');
       let desiredLv = 3;
-      if (stage === 1) desiredLv = 3;
+      if (stage === 1) desiredLv = round >= 4 ? 4 : 3;
       else if (stage === 2) desiredLv = round >= 5 ? 5 : 4;
-      else if (stage === 3) desiredLv = isReroll ? 6 : (round >= 2 ? 6 : 5);
+      else if (stage === 3) desiredLv = isReroll ? (round >= 2 ? 6 : 5) : (round >= 5 ? 7 : (round >= 2 ? 6 : 5));
       else if (stage === 4) desiredLv = isReroll ? (round >= 5 ? 7 : 6) : (round >= 2 ? 8 : 7);
       else if (stage === 5) desiredLv = round >= 2 ? 9 : 8;
       else desiredLv = 9;
@@ -4375,7 +4955,7 @@
         if (ai.xp >= need) {
           ai.xp -= need;
           ai.level += 1;
-        } else if (ai.gold >= 14 || (stage >= 4 && ai.hp < 45 && ai.gold >= 4)) {
+        } else if (ai.gold >= 8) {
           ai.gold -= 4;
           ai.xp += 4;
           if (ai.xp >= need) { ai.xp -= need; ai.level += 1; }
@@ -4384,40 +4964,66 @@
         }
       }
 
-      // 每階段野怪補裝備
-      if (round === 7 || (stage === 1 && round <= 4)) {
-        ai.itemsPool.push(randomPick(BASE_COMPONENTS));
-      }
+      // 真實裝備進度（含野怪、選秀與道具海克斯：4-2 時至少 4~5 件神裝，5-1 時 6~7 件神裝！）
+      const targetCompletedItems = Math.round(
+        (stage === 1 ? 0.5 : stage === 2 ? (round >= 4 ? 2 : 1) : stage === 3 ? (round >= 4 ? 4 : 3) : stage === 4 ? (round >= 4 ? 6 : 5) : 7.5) * diff.itemMult
+      );
+      if (ai.craftedCount === undefined) ai.craftedCount = 0;
 
-      // 商店刷牌抽陣容卡（共用真實卡池！）
-      const floorGold = (ai.hp < 35 || stage >= 5) ? 6 : (isReroll && ai.level >= 6 ? 26 : 30);
-      let rollAttempts = stage === 1 ? 2 : 5;
-      while (rollAttempts > 0 && ai.gold >= floorGold + 4) {
+      // 關鍵發力回合大 D（3-2、4-2、5-1 或殘血 <40 時大搜！）
+      const isSpikeRound = (stage === 3 && round === 2) || (stage === 4 && round === 2) || (stage === 5 && round === 1) || ai.hp < 40;
+      const floorGold = isSpikeRound ? 6 : (isReroll && ai.level >= 6 ? 20 : 28);
+      let rollAttempts = (stage === 1 ? 3 : isSpikeRound ? 12 : 6) + diff.rollBonus;
+
+      // 統計目前 AI 已持有英雄張數，方便優先抓對子合 2★ / 3★
+      const getOwnedMap = () => {
+        const m = {};
+        [...ai.board, ...ai.bench].forEach(u => {
+          if (u) m[u.heroId] = (m[u.heroId] || 0) + getStarCopies(u.star);
+        });
+        return m;
+      };
+
+      while (rollAttempts > 0 && ai.gold >= floorGold + 2) {
         rollAttempts--;
         ai.gold -= 2;
-        for (let s = 0; s < 3; s++) {
+        const ownedMap = getOwnedMap();
+        // 完整 5 格商店（跟玩家完全一致！）
+        for (let s = 0; s < 5; s++) {
           const cost = rollCostForLevel(ai.level);
-          // 優先嘗試抽目標陣容中符合費率的卡
           const targetMatch = ai.targetIds.filter(id => {
             const h = HERO_MAP[id];
-            return h && h.cost === cost && (state.pool[id] || 0) > 0;
+            return h && h.cost === cost && (state.pool[id] || 0) > 0 && (ownedMap[id] || 0) < 9;
           });
+          // 優先抓已經持有對子（可升 2★ 或 3★）的卡！
+          const pairMatch = Object.keys(ownedMap).filter(id => {
+            const h = HERO_MAP[id];
+            return h && h.cost === cost && (state.pool[id] || 0) > 0 && ownedMap[id] < 9 && (ai.targetIds.includes(id) || ownedMap[id] >= 2);
+          });
+
           let chosen = null;
-          if (targetMatch.length && Math.random() < 0.55) {
+          if (pairMatch.length && Math.random() < diff.starAggro) {
+            chosen = randomPick(pairMatch);
+            state.pool[chosen] -= 1;
+          } else if (targetMatch.length && Math.random() < diff.starAggro) {
             chosen = randomPick(targetMatch);
             state.pool[chosen] -= 1;
           } else {
             chosen = drawFromPoolByCost(cost, ai.targetIds, true);
           }
           if (!chosen) continue;
+
           const h = HERO_MAP[chosen];
-          const shouldBuy = ai.targetIds.includes(chosen) || ai.board.filter(Boolean).length < ai.level;
-          if (shouldBuy && ai.gold >= h.cost) {
+          const ownedCnt = ownedMap[chosen] || 0;
+          const isCore = ai.targetIds.includes(chosen);
+          const wantBuy = (isCore && ownedCnt < 9) || (ownedCnt >= 1 && ownedCnt < 3 && stage <= 3) || (ai.board.filter(Boolean).length < ai.level);
+          if (wantBuy && ai.gold >= h.cost) {
             const emptyBench = ai.bench.findIndex(x => !x);
             if (emptyBench !== -1) {
               ai.gold -= h.cost;
               ai.bench[emptyBench] = { uid: uid(), heroId: chosen, star: 1, items: [] };
               checkStarUp(ai, true);
+              ownedMap[chosen] = (ownedMap[chosen] || 0) + 1;
             } else {
               returnToPool(chosen, 1);
             }
@@ -4427,13 +5033,31 @@
         }
       }
 
-      // 挑最強單位上陣並自動擺位
+      // 王者/鑽石場中後期保底把核心低費對子合成 2★（模擬真實牌浪轉換效率）
+      if (state.difficulty !== 'normal' && stage >= 3) {
+        const allNow = [...ai.board.filter(Boolean), ...ai.bench.filter(Boolean)];
+        const upgradable = allNow.find(u => u.star === 1 && ai.targetIds.includes(u.heroId) && HERO_MAP[u.heroId].cost <= (stage >= 4 ? 4 : 3) && (state.pool[u.heroId] || 0) >= 2 && ai.gold >= HERO_MAP[u.heroId].cost * 2);
+        if (upgradable && Math.random() < (state.difficulty === 'challenger' ? 0.55 : 0.30)) {
+          const c = HERO_MAP[upgradable.heroId].cost;
+          ai.gold -= c * 2;
+          state.pool[upgradable.heroId] = Math.max(0, state.pool[upgradable.heroId] - 2);
+          upgradable.star = 2;
+        }
+      }
+
+      // 依星等 + 費率 + 目標陣容 + 羈絆協同挑選最強陣容上陣
       const allUnits = [...ai.board.filter(Boolean), ...ai.bench.filter(Boolean)];
+      const coreTraitFreq = {};
+      ai.targetIds.forEach(id => {
+        (HERO_MAP[id]?.traits || []).forEach(t => { coreTraitFreq[t] = (coreTraitFreq[t] || 0) + 1; });
+      });
+
       allUnits.sort((a, b) => {
-        const ta = ai.targetIds.includes(a.heroId) ? 1 : 0;
-        const tb = ai.targetIds.includes(b.heroId) ? 1 : 0;
-        const sa = a.star * 10 + HERO_MAP[a.heroId].cost * 3 + ta * 8;
-        const sb = b.star * 10 + HERO_MAP[b.heroId].cost * 3 + tb * 8;
+        const ha = HERO_MAP[a.heroId], hb = HERO_MAP[b.heroId];
+        const synA = ha.traits.reduce((s, t) => s + (coreTraitFreq[t] || 0), 0);
+        const synB = hb.traits.reduce((s, t) => s + (coreTraitFreq[t] || 0), 0);
+        const sa = a.star * 16 + ha.cost * 4 + (ai.targetIds.includes(a.heroId) ? 14 : 0) + synA * 2 + a.items.length * 6;
+        const sb = b.star * 16 + hb.cost * 4 + (ai.targetIds.includes(b.heroId) ? 14 : 0) + synB * 2 + b.items.length * 6;
         return sb - sa;
       });
 
@@ -4442,29 +5066,55 @@
       let usedPop = 0;
       const deployed = [];
       const benched = [];
+      const seenHeroIds = new Set();
       for (const u of allUnits) {
         const pc = getUnitPopCost(u.heroId);
-        if (usedPop + pc <= ai.level) {
+        // 避免把同名重複卡擺上場浪費羈絆
+        if (!seenHeroIds.has(u.heroId) && usedPop + pc <= ai.level) {
           deployed.push(u);
+          seenHeroIds.add(u.heroId);
           usedPop += pc;
         } else if (benched.length < 9) {
           benched.push(u);
         } else {
-          // 賣掉多餘低價值卡
           ai.gold += getSellValue(u.heroId, u.star);
           returnToPool(u.heroId, getStarCopies(u.star));
         }
       }
+      // 若還有剩餘人口空位，允許補入備戰最強卡
+      while (usedPop < ai.level && benched.length) {
+        const nextU = benched.find(u => usedPop + getUnitPopCost(u.heroId) <= ai.level);
+        if (!nextU) break;
+        deployed.push(nextU);
+        benched.splice(benched.indexOf(nextU), 1);
+        usedPop += getUnitPopCost(nextU.heroId);
+      }
+
       placeUnitsSmartly(ai.board, deployed);
       benched.forEach((u, i) => { ai.bench[i] = u; });
 
-      // 自動合成並裝備給 AI 主C / 主坦
-      while (ai.itemsPool.length >= 2) {
-        const c1 = ai.itemsPool.shift();
-        const c2 = ai.itemsPool.shift();
-        const crafted = findCraftResult(c1, c2) || randomPick(COMPLETED_ITEMS);
-        const carrier = deployed.find(u => u.items.length < 3 && (HERO_MAP[u.heroId].role === 'dps' || HERO_MAP[u.heroId].role === 'tank')) || deployed[0];
-        if (carrier && carrier.items.length < 3) carrier.items.push(crafted);
+      // 依主 C（優先滿 3 神裝）與主坦（優先滿 3 坦裝）分配真實 BIS 成裝！
+      const bisCarryList = ai.bisCarry || AI_CARRY_BIS_FALLBACK;
+      const bisTankList = ai.bisTank || AI_TANK_BIS_FALLBACK;
+      const sortedCarries = deployed
+        .filter(u => ['dps', 'assassin', 'fighter'].includes(HERO_MAP[u.heroId].role))
+        .sort((a, b) => (b.star * 10 + HERO_MAP[b.heroId].cost * 3) - (a.star * 10 + HERO_MAP[a.heroId].cost * 3));
+      const sortedTanks = deployed
+        .filter(u => HERO_MAP[u.heroId].role === 'tank')
+        .sort((a, b) => (b.star * 10 + HERO_MAP[b.heroId].cost * 3) - (a.star * 10 + HERO_MAP[a.heroId].cost * 3));
+
+      while (ai.craftedCount < targetCompletedItems) {
+        const giveToCarry = ai.craftedCount % 2 === 0;
+        const targetUnit = (giveToCarry ? sortedCarries.find(u => u.items.length < 3) : sortedTanks.find(u => u.items.length < 3))
+          || sortedCarries.find(u => u.items.length < 3)
+          || sortedTanks.find(u => u.items.length < 3)
+          || deployed.find(u => u.items.length < 3);
+        if (!targetUnit) break;
+        const isTank = HERO_MAP[targetUnit.heroId].role === 'tank';
+        const pool = isTank ? bisTankList : bisCarryList;
+        const item = pool[targetUnit.items.length % pool.length] || randomPick(COMPLETED_ITEMS);
+        targetUnit.items.push(item);
+        ai.craftedCount += 1;
       }
     }
 
@@ -4542,8 +5192,36 @@
       };
     }
 
-    // ================= 實時自動戰鬥引擎（支援瞬算 + 1x/2x 回放） =================
-    function buildCombatUnit(u, slotIdx, team, traitsInfo, combatAugs) {
+    function getTraitTierIndex(trInfo, traitName) {
+      if (!trInfo || !trInfo.list) return -1;
+      const t = trInfo.list.find(x => x.name === traitName);
+      return t ? t.activeIdx : -1;
+    }
+
+    function ensureTraitState() {
+      if (!state) return {};
+      if (!state.traitState) {
+        state.traitState = {
+          tdSide: 'A',
+          tdBling: 0,
+          tdTierPaid: 0,
+          illbeatsMode: 'ad',
+          bit8Dmg: 0,
+          bit8TierPaid: 0,
+          hyperpopHype: 0,
+          hyperpopTierPaid: 0,
+          sparkGifts: 0,
+          sparkTierPaid: 0,
+          coopInspired: 0,
+          coopRewardCount: 0,
+          indieRounds: 0
+        };
+      }
+      return state.traitState;
+    }
+
+    // ================= 實時自動戰鬥引擎（完整 15 起源 + 14 職業 + 核心獨特特質） =================
+    function buildCombatUnit(u, slotIdx, team, traitsInfo, combatAugs, boardArr, playerLevel = 6, traitState = null) {
       const rowInBoard = Math.floor(slotIdx / 7);
       const col = slotIdx % 7;
       // 玩家在下方 rows 4..7；敵人在上方 rows 0..3（上下翻轉以符合面對面站位！）
@@ -4557,8 +5235,8 @@
           r, c, maxHp: cs.hp, hp: cs.hp, shield: 0,
           ad: cs.ad, ap: 100, as: cs.as, armor: 30, mr: 30,
           range: cs.range, mana: 0, maxMana: 100, critChance: 0.1, critMult: 1.4,
-          omnivamp: 0, dmgAmp: 0, dmgRed: 0, role: 'fighter',
-          items: [], alive: true, atkCd: 0.25, dmgDealt: 0, edgeProcced: false,
+          omnivamp: 0, dmgAmp: 0, dmgRed: 0, skillDmgRed: 0, role: 'fighter',
+          items: [], traits: [], alive: true, atkCd: 0.25, dmgDealt: 0, edgeProcced: false,
           hasGuinsoo: false, hasShojin: false, hasGunblade: false, hasSunfire: false, hasGiantSlayer: false, spellCrit: false
         };
       }
@@ -4566,6 +5244,13 @@
       const h = HERO_MAP[u.heroId];
       const cost = h.cost;
       const role = h.role || 'fighter';
+      const uTraits = [...h.traits];
+      (u.items || []).forEach(it => {
+        const et = EMBLEM_TO_TRAIT[it];
+        if (et && !uTraits.includes(et)) uTraits.push(et);
+      });
+      const hasTr = (t) => uTraits.includes(t);
+
       const starHpMult = u.star === 3 ? 3.24 : u.star === 2 ? 1.8 : 1.0;
       const starDmgMult = u.star === 3 ? 2.25 : u.star === 2 ? 1.5 : 1.0;
 
@@ -4591,63 +5276,254 @@
       let omnivamp = 0;
       let dmgAmp = 0;
       let dmgRed = 0;
+      let skillDmgRed = 0;
       let shield = 0;
       let spellCrit = false;
 
-      // S19.2 羈絆實戰加成
-      const trCounts = traitsInfo.counts || {};
+      // 特殊戰鬥旗標（供 tick 循環觸發真實羈絆機制）
+      let manaPerSec = 0;
+      let encoreMult = 0;
+      let trickshotPct = 0;
+      let swiftStackAs = 0;
+      let pentakillExec = false;
+      let trueDmgPct = 0;
+      let juggLowHpDr = 0;
+      let vocalistGrow = false;
+      let hyperpopAura = false;
+      let classicalCharm = false;
+      let beachHealPct = 0;
+      let beachManaTick = 0;
+      let sparkHealTick = false;
+      let rnbLinkHeal = false;
+      let coopTier = -1;
+      let rellRemount = hasTr('節奏大師');
+      let baronSteal = hasTr('一怪樂團');
+      let discoPulse = hasTr('迪斯可');
+
+      const ti = (t) => getTraitTierIndex(traitsInfo, t);
       const activeTraitsCount = traitsInfo.list.filter(t => t.active).length;
-      if (trCounts['保鑣'] >= 2) {
-        const sMult = trCounts['保鑣'] >= 6 ? 0.45 : trCounts['保鑣'] >= 4 ? 0.28 : 0.16;
-        if (h.traits.includes('保鑣')) shield += Math.round(maxHp * sMult);
-        else shield += Math.round(maxHp * sMult * 0.4);
+      const nonUniqueActive = traitsInfo.nonUniqueActive || 0;
+
+      // ==================== 15 大起源（樂團）機制 ====================
+      // 1. 沙灘流行 [3, 5, 7]
+      const beachIdx = ti('沙灘流行');
+      if (beachIdx >= 0) {
+        beachHealPct = [0.06, 0.10, 0.15][beachIdx];
+        if (beachIdx >= 2) beachManaTick = 12;
+        if (hasTr('沙灘流行')) {
+          as *= [1.18, 1.32, 1.50][beachIdx];
+          manaPerSec += [3, 5, 8][beachIdx];
+        }
       }
-      if (trCounts['重裝戰士'] >= 2) {
-        const dr = trCounts['重裝戰士'] >= 6 ? 0.32 : trCounts['重裝戰士'] >= 4 ? 0.22 : 0.12;
-        dmgRed += h.traits.includes('重裝戰士') ? dr : 0.05;
+      // 2. 古典樂 [2, 4, 6]
+      const classIdx = ti('古典樂');
+      if (classIdx >= 0 && hasTr('古典樂')) {
+        dmgAmp += [0.14, 0.28, 0.48][classIdx];
+        dmgRed += [0.08, 0.14, 0.22][classIdx];
+        classicalCharm = true;
       }
-      if (trCounts['主唱'] >= 2) {
-        maxHp += trCounts['主唱'] >= 6 ? 550 : trCounts['主唱'] >= 4 ? 320 : 160;
+      // 3. EDM [2] (賈克斯 & 菲艾狂躁升級)
+      if (ti('EDM') >= 0 && hasTr('EDM')) {
+        as *= 1.30;
+        maxMana = Math.max(30, maxMana - 20);
+        dmgAmp += 0.35;
       }
-      if (trCounts['殺五社'] >= 3 && h.traits.includes('殺五社')) {
-        dmgRed += 0.15;
-        dmgAmp += trCounts['殺五社'] >= 7 ? 0.40 : trCounts['殺五社'] >= 5 ? 0.25 : 0.15;
+      // 4. 古風 [2, 3, 4] (隨玩家等級成長)
+      const ancientIdx = ti('古風');
+      if (ancientIdx >= 0 && hasTr('古風')) {
+        const atkScale = [0.03, 0.05, 0.08][ancientIdx] * playerLevel;
+        const defScale = [4, 6, 9][ancientIdx] * playerLevel;
+        ad = Math.round(ad * (1 + atkScale));
+        ap += Math.round(atkScale * 100);
+        armor += defScale; mr += defScale;
       }
-      if (trCounts['K/DA'] >= 3 && h.traits.includes('K/DA')) {
-        const kBoost = trCounts['K/DA'] >= 10 ? 0.36 : trCounts['K/DA'] >= 7 ? 0.24 : 0.14;
+      // 5. 心鋼之聲 [1, 3, 5, 7] (全隊加成 + 最強心鋼本命雙倍)
+      const hsIdx = ti('心鋼之聲');
+      if (hsIdx >= 0) {
+        const hsUnits = (boardArr || []).filter(x => x && HERO_MAP[x.heroId]?.traits.includes('心鋼之聲'));
+        const biasUnit = hsUnits.sort((a, b) => (b.star * 10 + HERO_MAP[b.heroId].cost) - (a.star * 10 + HERO_MAP[a.heroId].cost))[0];
+        const isBias = hsIdx >= 1 && biasUnit && biasUnit.uid === u.uid;
+        const mult = isBias ? 2.0 : 1.0;
+        const basePct = [0.05, 0.10, 0.18, 0.35][hsIdx] * mult;
+        maxHp = Math.round(maxHp * (1 + basePct));
+        ad = Math.round(ad * (1 + basePct));
+        ap += Math.round(basePct * 100);
+      }
+      // 6. 超流行 [2, 3, 4, 5]
+      const hpIdx = ti('超流行');
+      if (hpIdx >= 0 && hasTr('超流行')) {
+        maxHp += [120, 240, 380, 550][hpIdx];
+        as *= [1.18, 1.30, 1.45, 1.65][hpIdx];
+        hyperpopAura = true;
+      }
+      // 7. Illbeats [2, 3, 4] (混音器分貝自選)
+      const illIdx = ti('Illbeats');
+      if (illIdx >= 0) {
+        const mode = (traitState && traitState.illbeatsMode) || 'ad';
+        const factor = hasTr('Illbeats') ? 1.0 : 0.5;
+        const lvVal = [1, 1.6, 2.4][illIdx] * factor;
+        if (mode === 'hp') maxHp += Math.round(220 * lvVal);
+        else if (mode === 'as') as *= (1 + 0.18 * lvVal);
+        else if (mode === 'def') { armor += Math.round(22 * lvVal); mr += Math.round(22 * lvVal); }
+        else { ad = Math.round(ad * (1 + 0.16 * lvVal)); ap += Math.round(16 * lvVal); }
+      }
+      // 8. 離子火花 [3, 5, 7, 10]
+      const spIdx = ti('離子火花');
+      if (spIdx >= 0 && hasTr('離子火花')) {
+        maxHp += [150, 320, 550, 900][spIdx];
+        sparkHealTick = true;
+      }
+      // 9. 爵士樂 [2, 3, 4] (19.2: 4 爵士對爵士英雄額外 +50%)
+      const jzIdx = ti('爵士樂');
+      if (jzIdx >= 0) {
+        const jzSelfMult = (jzIdx >= 2 && hasTr('爵士樂')) ? 1.5 : 1.0;
+        const hpPer = [0.03, 0.045, 0.06][jzIdx] * jzSelfMult;
+        const dmgPer = [0.02, 0.035, 0.05][jzIdx] * jzSelfMult;
+        maxHp = Math.round(maxHp * (1 + nonUniqueActive * hpPer));
+        dmgAmp += nonUniqueActive * dmgPer;
+      }
+      // 10. K/DA [3, 5, 7, 10, 13, 15] (星等累計制)
+      const kdaIdx = ti('K/DA');
+      if (kdaIdx >= 0 && hasTr('K/DA')) {
+        const kBoost = [0.12, 0.20, 0.30, 0.45, 0.65, 0.95][kdaIdx];
         maxHp = Math.round(maxHp * (1 + kBoost));
         ad = Math.round(ad * (1 + kBoost));
         ap += Math.round(kBoost * 100);
+        if (kdaIdx >= 4) as *= 1.25;
       }
-      if (trCounts['奧術大師'] >= 2) {
-        ap += h.traits.includes('奧術大師') ? (trCounts['奧術大師'] >= 4 ? 55 : 28) : 12;
+      // 11. 殺五社 [3, 5, 7] (雙攻 + 減傷 + 10% 血線處決)
+      const pkIdx = ti('殺五社');
+      if (pkIdx >= 0 && hasTr('殺五社')) {
+        const pkAtk = [0.18, 0.32, 0.55][pkIdx];
+        ad = Math.round(ad * (1 + pkAtk));
+        ap += Math.round(pkAtk * 100);
+        dmgRed += [0.12, 0.18, 0.25][pkIdx];
+        pentakillExec = true;
       }
-      if (trCounts['迅捷打擊者'] >= 2) {
-        as *= h.traits.includes('迅捷打擊者') ? (trCounts['迅捷打擊者'] >= 4 ? 1.38 : 1.22) : 1.08;
+      // 12. R&B [1, 2] (技能減傷 + 雙人靈魂連結回血)
+      const rnbIdx = ti('R&B');
+      if (rnbIdx >= 0) {
+        skillDmgRed += [0.12, 0.22][rnbIdx];
+        if (rnbIdx >= 1 && hasTr('R&B')) rnbLinkHeal = true;
       }
-      if (trCounts['殺戮者'] >= 2 && h.traits.includes('殺戮者')) {
-        ad = Math.round(ad * (trCounts['殺戮者'] >= 4 ? 1.38 : 1.22));
+      // 13. True Damage [3, 5] (額外真實傷害)
+      const tdIdx = ti('True Damage');
+      if (tdIdx >= 0 && hasTr('True Damage')) {
+        trueDmgPct += [0.15, 0.30][tdIdx];
       }
-      if (trCounts['叛逆者'] >= 2 && h.traits.includes('叛逆者')) {
-        omnivamp += 0.12;
-        dmgAmp += trCounts['叛逆者'] >= 4 ? 0.24 : 0.12;
+
+      // ==================== 14 大職業機制 ====================
+      // 1. 奧術大師 [2, 4, 6]
+      const arcIdx = ti('奧術大師');
+      if (arcIdx >= 0) {
+        ap += [15, 30, 50][arcIdx] + (hasTr('奧術大師') ? [25, 55, 95][arcIdx] : 0);
       }
-      if (trCounts['編舞家'] >= 2 && h.traits.includes('編舞家')) {
-        shield += Math.round(maxHp * 0.20);
-        dmgAmp += 0.15;
+      // 2. 保鑣 [2, 4, 6]
+      const bgIdx = ti('保鑣');
+      if (bgIdx >= 0) {
+        if (hasTr('保鑣')) {
+          armor += [35, 70, 120][bgIdx];
+          mr += [35, 70, 120][bgIdx];
+          shield += Math.round(maxHp * [0.16, 0.26, 0.40][bgIdx]);
+        } else {
+          armor += [15, 28, 45][bgIdx];
+          mr += [15, 28, 45][bgIdx];
+        }
       }
-      if (trCounts['爵士樂'] >= 2) {
-        maxHp = Math.round(maxHp * (1 + activeTraitsCount * 0.03));
-        dmgAmp += activeTraitsCount * 0.025;
+      // 3. 編舞家 [2, 3, 4, 5] (前排護盾 / 後排增傷；編舞家雙倍)
+      const chIdx = ti('編舞家');
+      if (chIdx >= 0) {
+        const mult = hasTr('編舞家') ? 2.0 : 1.0;
+        if (rowInBoard < 2) shield += Math.round(maxHp * [0.10, 0.15, 0.22, 0.30][chIdx] * mult);
+        else dmgAmp += [0.08, 0.13, 0.19, 0.26][chIdx] * mult;
       }
-      if (trCounts['古典樂'] >= 2 && h.traits.includes('古典樂')) {
-        ap += 25;
-        dmgRed += 0.08;
+      // 4. 合作無間 [3, 5]
+      const coIdx = ti('合作無間');
+      if (coIdx >= 0 && hasTr('合作無間')) {
+        coopTier = coIdx;
       }
-      if (trCounts['沙灘流行'] >= 3 && h.traits.includes('沙灘流行')) {
-        as *= 1.18;
-        ap += 18;
+      // 5. 安可 [2, 4] (施法追加安可)
+      const enIdx = ti('安可');
+      if (enIdx >= 0 && hasTr('安可')) {
+        encoreMult = [0.45, 0.75][enIdx];
       }
+      // 6. 主唱 [2, 4, 6] (全隊最大生命 + 施法成長)
+      const voIdx = ti('主唱');
+      if (voIdx >= 0) {
+        maxHp += [120, 260, 460][voIdx];
+        if (hasTr('主唱')) vocalistGrow = true;
+      }
+      // 7. 金曲製造機 [2, 4] (全隊物攻 + 最多裝核心超額物攻)
+      const hmIdx = ti('金曲製造機');
+      if (hmIdx >= 0) {
+        ad = Math.round(ad * (1 + [0.12, 0.24][hmIdx]));
+        const maxItems = Math.max(0, ...(boardArr || []).filter(Boolean).map(x => (x.items || []).length));
+        if (maxItems > 0 && (u.items || []).length === maxItems) {
+          ad = Math.round(ad * (1 + [0.25, 0.50][hmIdx]));
+        }
+      }
+      // 8. 重裝戰士 [2, 4, 6] (減傷 + 低血更高耐久度)
+      const jgIdx = ti('重裝戰士');
+      if (jgIdx >= 0 && hasTr('重裝戰士')) {
+        dmgRed += [0.14, 0.24, 0.36][jgIdx];
+        juggLowHpDr = 0.10;
+      }
+      // 9. 經紀人 [2, 3, 4] (中軸聚光燈格強化)
+      const mgIdx = ti('經紀人');
+      if (mgIdx >= 0 && (col === 3 || (mgIdx >= 1 && (col === 2 || col === 4)))) {
+        const mgBoost = [0.18, 0.30, 0.45][mgIdx];
+        ad = Math.round(ad * (1 + mgBoost));
+        ap += Math.round(mgBoost * 100);
+        maxHp = Math.round(maxHp * 1.15);
+      }
+      // 10. 奇才 [2, 3, 4, 5] (全隊被動法力回復)
+      const prIdx = ti('奇才');
+      if (prIdx >= 0) {
+        manaPerSec += [2, 3.5, 5.5, 8][prIdx] + (hasTr('奇才') ? 2 : 0);
+      }
+      // 11. 叛逆者 [2, 3, 4, 5] (暴擊率 + 暴傷)
+      const rnIdx = ti('叛逆者');
+      if (rnIdx >= 0) {
+        critChance += [0.12, 0.20, 0.30, 0.45][rnIdx];
+        critMult += [0.10, 0.20, 0.35, 0.50][rnIdx];
+        if (hasTr('叛逆者')) spellCrit = true;
+      }
+      // 12. 殺戮者 [2, 4, 6] (攻速 + 全能吸血)
+      const msIdx = ti('殺戮者');
+      if (msIdx >= 0 && hasTr('殺戮者')) {
+        as *= [1.20, 1.40, 1.65][msIdx];
+        omnivamp += [0.12, 0.20, 0.30][msIdx];
+      }
+      // 13. 迅捷打擊者 [2, 3, 4, 5] (全隊攻速 + 普攻疊攻速)
+      const swIdx = ti('迅捷打擊者');
+      if (swIdx >= 0) {
+        as *= [1.10, 1.15, 1.22, 1.30][swIdx];
+        if (hasTr('迅捷打擊者')) swiftStackAs = [0.04, 0.06, 0.09, 0.12][swIdx];
+      }
+      // 14. 魔術射手 [2, 3, 4] (普攻與技能彈射)
+      const trIdx = ti('魔術射手');
+      if (trIdx >= 0 && hasTr('魔術射手')) {
+        trickshotPct = [0.40, 0.60, 0.85][trIdx];
+      }
+
+      // ==================== 獨特 1 人特質戰鬥加成 ====================
+      // Emo (阿姆姆單獨站位雙防大增)
+      if (hasTr('Emo') && boardArr) {
+        const hasNeighbor = boardArr.some((o, oi) => {
+          if (!o || oi === slotIdx) return false;
+          const or = Math.floor(oi / 7), oc = oi % 7;
+          return Math.abs(or - rowInBoard) <= 1 && Math.abs(oc - col) <= 1;
+        });
+        if (!hasNeighbor) { armor += 55; mr += 55; }
+      }
+      // 鄉村樂 (亞歷斯塔高血耐久)
+      if (hasTr('鄉村樂') && maxHp >= 1500) dmgRed += 0.15;
+      // 旋律之心 (關閃避減傷)
+      if (hasTr('旋律之心')) dmgRed += 0.18;
+      // 哥德風 (婕莉高頻穿透)
+      if (hasTr('哥德風')) { as *= 1.22; dmgAmp += 0.15; }
+      // 製作人 (索娜攻速物攻轉魔攻)
+      if (hasTr('製作人')) ap += Math.round(ad * 0.5 + as * 35);
 
       // 裝備屬性與特效
       let hasGuinsoo = false, hasShojin = false, hasGunblade = false, hasSunfire = false, hasGiantSlayer = false, hasEdge = false;
@@ -4707,35 +5583,86 @@
         }
       }
 
-      // 玩家海克斯戰鬥加成
+      // 玩家海克斯戰鬥加成（含 19.2 專屬與經典戰鬥增幅）
+      const activeOriginsCount = traitsInfo.list.filter(t => t.active && ORIGIN_TRAITS.includes(t.name)).length;
+      const frontCountAlly = team === 'ally' && state ? state.player.board.slice(0, 14).filter(Boolean).length : 0;
+      const unlockedOnBoard = team === 'ally' && state ? new Set(state.player.board.filter(u0 => u0 && HERO_MAP[u0.heroId]?.unlock).map(u0 => u0.heroId)).size : 0;
+      let ascend12 = 0, espresso12 = false, bonusManaOnHit = 0, glassStartRatio = 1.0;
+
+      if (team === 'ally' && state && state.player.investBonusHp) {
+        maxHp += state.player.investBonusHp;
+      }
+
       for (const aug of (combatAugs || [])) {
         if (!aug.combat) continue;
         const cb = aug.combat;
         if (cb.hp) maxHp += cb.hp;
+        if (cb.maxHpPct) maxHp = Math.round(maxHp * (1 + cb.maxHpPct));
         if (cb.asPct) as *= (1 + cb.asPct);
         if (cb.adPct) ad = Math.round(ad * (1 + cb.adPct));
         if (cb.apPct) ap += Math.round(cb.apPct * 100);
         if (cb.armor) armor += cb.armor;
         if (cb.mr) mr += cb.mr;
+        if (cb.mana) mana += cb.mana;
+        if (cb.bonusManaOnHit) bonusManaOnHit += cb.bonusManaOnHit;
         if (cb.critChance) critChance += cb.critChance;
+        if (cb.critMult) critMult += cb.critMult;
         if (cb.spellCrit) spellCrit = true;
         if (cb.omnivamp) omnivamp += cb.omnivamp;
         if (cb.startShieldPct) shield += Math.round(maxHp * cb.startShieldPct);
+        if (cb.startShieldFlat) shield += cb.startShieldFlat;
         if (cb.perTraitPct) {
           ad = Math.round(ad * (1 + activeTraitsCount * cb.perTraitPct));
           ap += Math.round(activeTraitsCount * cb.perTraitPct * 100);
+        }
+        if (cb.ascend12) ascend12 = Math.max(ascend12, cb.ascend12);
+        if (cb.espresso12) espresso12 = true;
+        if (cb.battleOfBands && activeOriginsCount >= 2) {
+          ad = Math.round(ad * 1.18);
+          ap += 18;
+        }
+        if (cb.bodyguardTrain && state) {
+          const bDef = 15 + state.player.level * 2;
+          armor += bDef; mr += bDef;
+        }
+        if (cb.hpPerFront) maxHp += frontCountAlly * cb.hpPerFront;
+        if (cb.holdTheLine && rowInBoard >= 2) {
+          ad = Math.round(ad * (1 + frontCountAlly * cb.holdTheLine));
+          ap += Math.round(frontCountAlly * cb.holdTheLine * 100);
+        }
+        if (cb.glassCannon && rowInBoard >= 2) {
+          glassStartRatio = 0.80;
+          dmgAmp += cb.glassCannon;
+        }
+        if (cb.comeback && state) {
+          const lost = Math.max(0, 100 - state.player.hp);
+          maxHp += lost * 4;
+          as *= (1 + lost * 0.004);
+        }
+        if (cb.makeshiftArmor && (!u.items || u.items.length === 0)) {
+          armor += cb.makeshiftArmor; mr += cb.makeshiftArmor;
+        }
+        if (cb.rareCollection && unlockedOnBoard > 0) {
+          maxHp += unlockedOnBoard * 40;
+          as *= (1 + unlockedOnBoard * 0.03);
         }
       }
 
       return {
         uid: u.uid, heroId: u.heroId, name: h.name, star: u.star, team,
-        r, c, maxHp, hp: maxHp, shield,
+        r, c, maxHp, hp: Math.round(maxHp * glassStartRatio), shield,
         ad, ap, as: Math.min(4.0, as), armor, mr,
         range: roleBase.range, mana: Math.min(maxMana - 5, mana), maxMana,
         critChance: Math.min(1, critChance), critMult, omnivamp, dmgAmp, dmgRed: Math.min(0.65, dmgRed),
-        role, items: [...(u.items || [])], alive: true, atkCd: 0.2 + Math.random() * 0.15,
+        skillDmgRed, role, items: [...(u.items || [])], traits: uTraits,
+        alive: true, atkCd: 0.2 + Math.random() * 0.15,
         dmgDealt: 0, hasEdge, edgeProcced: false,
-        hasGuinsoo, hasShojin, hasGunblade, hasSunfire, hasGiantSlayer, spellCrit
+        hasGuinsoo, hasShojin, hasGunblade, hasSunfire, hasGiantSlayer, spellCrit,
+        ascend12, ascendApplied: false, espresso12, espressoApplied: false, bonusManaOnHit,
+        manaPerSec, encoreMult, trickshotPct, swiftStackAs, pentakillExec, trueDmgPct,
+        juggLowHpDr, vocalistGrow, hyperpopAura, classicalCharm, beachHealPct, beachManaTick,
+        sparkHealTick, rnbLinkHeal, coopTier, coopHits: 0, coopInspired: false,
+        rellRemount, rellUsed: false, baronSteal, baronStolen: false, discoPulse
       };
     }
 
@@ -4743,25 +5670,64 @@
       return Math.max(Math.abs(a.r - b.r), Math.abs(a.c - b.c));
     }
 
-    function simulateCombat(allyBoard, allySonaBand, allyAugs, enemyBoard, enemySonaBand, recordFrames = true) {
+    function simulateCombat(allyBoard, allySonaBand, allyAugs, enemyBoard, enemySonaBand, recordFrames = true, allyLevel = 6, enemyLevel = 6, allyTraitState = null, enemyAugs = []) {
       const allyTraits = computeBoardTraits(allyBoard, allySonaBand);
       const enemyTraits = computeBoardTraits(enemyBoard, enemySonaBand);
 
       const units = [];
       allyBoard.forEach((u, idx) => {
-        if (u) units.push(buildCombatUnit(u, idx, 'ally', allyTraits, allyAugs));
+        if (u) units.push(buildCombatUnit(u, idx, 'ally', allyTraits, allyAugs, allyBoard, allyLevel, allyTraitState));
       });
       enemyBoard.forEach((u, idx) => {
-        if (u) units.push(buildCombatUnit(u, idx, 'enemy', enemyTraits, []));
+        if (u) units.push(buildCombatUnit(u, idx, 'enemy', enemyTraits, enemyAugs, enemyBoard, enemyLevel, null));
       });
+
+      // 召喚系羈絆：搖滾 [3,4,5,7] 召喚「煉獄偶像」 & 男孩樂團 (銳空) 召喚「分身舞伴」
+      const addTeamSummons = (boardArr, trInfo, team) => {
+        const rockIdx = getTraitTierIndex(trInfo, '搖滾');
+        if (rockIdx >= 0) {
+          const rockStars = boardArr.filter(u => u && HERO_MAP[u.heroId]?.traits.includes('搖滾')).reduce((s, u) => s + u.star, 0);
+          const idolHp = Math.round(([950, 1450, 2100, 3400][rockIdx]) * (1 + rockStars * 0.08));
+          const idolAd = Math.round(([75, 110, 155, 240][rockIdx]) * (1 + rockStars * 0.06));
+          units.push({
+            uid: uid(), heroId: 'aatrox', name: '🔥煉獄偶像', star: Math.min(3, rockIdx + 1), team,
+            r: team === 'ally' ? 4 : 3, c: 3, maxHp: idolHp, hp: idolHp, shield: 0,
+            ad: idolAd, ap: 120, as: 0.82, armor: 48 + rockIdx * 12, mr: 48 + rockIdx * 12,
+            range: 1, mana: 20, maxMana: 70, critChance: 0.25, critMult: 1.4,
+            omnivamp: rockIdx >= 1 ? 0.20 : 0, dmgAmp: 0, dmgRed: 0.12, skillDmgRed: 0, role: 'fighter',
+            items: [], traits: ['搖滾'], alive: true, atkCd: 0.3, dmgDealt: 0, isSummon: true
+          });
+        }
+        const rakanUnit = boardArr.find(u => u && u.heroId === 'rakan');
+        if (rakanUnit) {
+          const cloneHp = Math.round(1100 * (rakanUnit.star === 3 ? 2.5 : rakanUnit.star === 2 ? 1.6 : 1));
+          units.push({
+            uid: uid(), heroId: 'rakan', name: '💃銳空分身', star: rakanUnit.star, team,
+            r: team === 'ally' ? 4 : 2, c: 2, maxHp: cloneHp, hp: cloneHp, shield: 200,
+            ad: 85 * rakanUnit.star, ap: 110, as: 0.9, armor: 45, mr: 45,
+            range: 1, mana: 20, maxMana: 65, critChance: 0.2, critMult: 1.4,
+            omnivamp: 0.1, dmgAmp: 0, dmgRed: 0.1, skillDmgRed: 0, role: 'fighter',
+            items: [], traits: ['男孩樂團'], alive: true, atkCd: 0.3, dmgDealt: 0, isSummon: true
+          });
+        }
+      };
+      addTeamSummons(allyBoard, allyTraits, 'ally');
+      addTeamSummons(enemyBoard, enemyTraits, 'enemy');
 
       const dt = 0.1; // 100ms logical tick
       const maxTicks = 420; // 42s max
       const frames = [];
+      const allyHyperpopActive = isTraitActive(allyTraits, '超流行');
+      const allyIllbeatsActive = isTraitActive(allyTraits, 'Illbeats');
       let totalCastsByHyperpop = 0;
       let totalKillsByHyperpop = 0;
       let totalMalzDmg = 0;
       let totalAllyDmg = 0;
+      let totalBit8Dmg = 0;
+      let totalSparkGifts = 0;
+      let totalCoopInspired = 0;
+      let totalIllbeatsGold = 0;
+      let totalAllyKills = 0;
 
       const snapshotFrame = (tick, events) => {
         if (!recordFrames) return;
@@ -4777,23 +5743,43 @@
         });
       };
 
-      const applyDamage = (attacker, target, rawDmg, isMagic, canCrit, events) => {
+      const applyDamage = (attacker, target, rawDmg, isMagic, canCrit, events, isSkill = false, isBounce = false) => {
         if (!target.alive) return 0;
-        let dmg = rawDmg * (1 + attacker.dmgAmp);
+        let dmg = rawDmg * (1 + (attacker.dmgAmp || 0));
         if (attacker.hasGiantSlayer && target.maxHp >= 1750) dmg *= 1.18;
         let isCrit = false;
-        if (canCrit && Math.random() < attacker.critChance) {
-          dmg *= attacker.critMult;
+        if (canCrit && Math.random() < (attacker.critChance || 0.2)) {
+          dmg *= (attacker.critMult || 1.4);
           isCrit = true;
         }
         const resist = isMagic ? target.mr : target.armor;
         const mit = 100 / (100 + Math.max(0, resist));
-        let finalDmg = Math.max(5, Math.round(dmg * mit * (1 - target.dmgRed)));
+        const extraJuggDr = (target.juggLowHpDr && target.hp < target.maxHp * 0.5) ? target.juggLowHpDr : 0;
+        const skRed = isSkill ? (target.skillDmgRed || 0) : 0;
+        let finalDmg = Math.max(5, Math.round(dmg * mit * (1 - Math.min(0.75, (target.dmgRed || 0) + extraJuggDr)) * (1 - skRed)));
+
+        // True Damage 額外真實傷害
+        if (attacker.trueDmgPct > 0) {
+          finalDmg += Math.round(rawDmg * attacker.trueDmgPct);
+        }
 
         attacker.dmgDealt += finalDmg;
         if (attacker.team === 'ally') {
           totalAllyDmg += finalDmg;
+          totalBit8Dmg += attacker.heroId === 'missfortune' ? finalDmg * 3 : finalDmg;
           if (attacker.heroId === 'malzahar') totalMalzDmg += finalDmg;
+        }
+
+        // 合作無間激勵疊加
+        if (attacker.coopTier >= 0 && !attacker.coopInspired) {
+          attacker.coopHits = (attacker.coopHits || 0) + 1;
+          if (attacker.coopHits >= 4) {
+            attacker.coopInspired = true;
+            const boost = attacker.coopTier >= 1 ? 0.40 : 0.22;
+            attacker.ad = Math.round(attacker.ad * (1 + boost));
+            attacker.ap += Math.round(boost * 100);
+            if (attacker.team === 'ally') totalCoopInspired += 1;
+          }
         }
 
         // 先扣護盾再扣血
@@ -4806,6 +5792,14 @@
         target.hp -= remain;
         target.mana = Math.min(target.maxMana, target.mana + 5);
 
+        // 節奏大師 (銳兒) 低血重新上馬回血
+        if (target.rellRemount && !target.rellUsed && target.hp > 0 && target.hp <= target.maxHp * 0.25) {
+          target.rellUsed = true;
+          const heal = Math.round(target.maxHp * 0.60);
+          target.hp = Math.min(target.maxHp, target.hp + heal);
+          if (recordFrames) events.push({ type: 'heal', r: target.r, c: target.c, val: `🐎+${heal}` });
+        }
+
         // 夜色緣界觸發
         if (target.hasEdge && !target.edgeProcced && target.hp > 0 && target.hp <= target.maxHp * 0.40) {
           target.edgeProcced = true;
@@ -4813,6 +5807,12 @@
           target.hp += heal;
           target.shield += Math.round(target.maxHp * 0.15);
           if (recordFrames) events.push({ type: 'heal', r: target.r, c: target.c, val: `+${heal}` });
+        }
+
+        // 殺五社 10% 血線直接處決！
+        if (attacker.pentakillExec && target.hp > 0 && target.hp <= target.maxHp * 0.10) {
+          target.hp = 0;
+          if (recordFrames) events.push({ type: 'crit', r: target.r, c: target.c, val: '💀處決' });
         }
 
         // 吸血與科技槍治療
@@ -4838,8 +5838,20 @@
         if (target.hp <= 0) {
           target.hp = 0;
           target.alive = false;
-          if (attacker.team === 'ally' && HERO_MAP[attacker.heroId]?.traits.includes('超流行')) {
-            totalKillsByHyperpop += 1;
+          if (attacker.team === 'ally') {
+            totalAllyKills += 1;
+            if (allyHyperpopActive) totalKillsByHyperpop += 1;
+            if (allyIllbeatsActive && (attacker.traits || []).includes('Illbeats') && Math.random() < 0.22) {
+              totalIllbeatsGold += 1;
+            }
+          }
+        }
+
+        // 魔術射手彈射至次要敵人！
+        if (!isBounce && attacker.trickshotPct > 0) {
+          const otherFoe = units.find(x => x.alive && x.team !== attacker.team && x !== target);
+          if (otherFoe) {
+            applyDamage(attacker, otherFoe, Math.round(rawDmg * attacker.trickshotPct), isMagic, canCrit, events, isSkill, true);
           }
         }
         return finalDmg;
@@ -4872,9 +5884,35 @@
             if (d < bestD) { bestD = d; target = foes[i]; }
           }
 
+          // 奇才 / 沙灘流行 被動魔力回復（每秒結算）
+          if (u.manaPerSec > 0 && tick % 10 === 0) {
+            u.mana = Math.min(u.maxMana, u.mana + u.manaPerSec);
+          }
+
+          // 週期性樂團特效：沙灘流行每4秒回血、離子火花每5秒粉絲贈禮、R&B每3秒靈魂互療、迪斯可每5秒回血+攻速
+          if (u.beachHealPct > 0 && tick % 40 === 0) {
+            const hAmt = Math.round(u.maxHp * u.beachHealPct);
+            u.hp = Math.min(u.maxHp, u.hp + hAmt);
+            if (u.beachManaTick) u.mana = Math.min(u.maxMana, u.mana + u.beachManaTick);
+          }
+          if (u.sparkHealTick && tick % 50 === 0) {
+            u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * 0.10));
+            if (u.team === 'ally') totalSparkGifts += 5;
+          }
+          if (u.rnbLinkHeal && tick % 30 === 0) {
+            u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * 0.08));
+          }
+          if (u.discoPulse && tick % 50 === 0) {
+            const teamMates = u.team === 'ally' ? allies : enemies;
+            teamMates.forEach(m => {
+              m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * 0.08));
+              m.as = Math.min(4.5, m.as * 1.12);
+            });
+          }
+
           // 日炎週期灼燒
           if (u.hasSunfire && tick % 20 === 0 && bestD <= 2) {
-            applyDamage(u, target, Math.round(target.maxHp * 0.045), true, false, events);
+            applyDamage(u, target, Math.round(target.maxHp * 0.045), true, false, events, false, true);
           }
 
           // 移動或攻擊
@@ -4898,35 +5936,66 @@
           if (u.mana >= u.maxMana) {
             u.mana = 0;
             u._casting = true;
-            if (u.team === 'ally' && HERO_MAP[u.heroId]?.traits.includes('超流行')) {
+            if (u.team === 'ally' && allyHyperpopActive && (u.traits || []).includes('超流行')) {
               totalCastsByHyperpop += 1;
             }
-            const apMult = (u.ap / 100) * overtimeMult;
-            if (u.role === 'tank') {
-              const sh = Math.round(u.maxHp * 0.24 * apMult);
-              u.shield += sh;
-              applyDamage(u, target, Math.round(u.ad * 1.9 * apMult), true, u.spellCrit, events);
-              if (recordFrames) events.push({ type: 'heal', r: u.r, c: u.c, val: `🛡️+${sh}` });
-            } else if (u.role === 'support') {
-              const friends = (u.team === 'ally' ? allies : enemies).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
-              const hurt = friends[0] || u;
-              const heal = Math.round(hurt.maxHp * 0.22 * apMult);
-              hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
-              applyDamage(u, target, Math.round(u.ad * 1.8 * apMult), true, u.spellCrit, events);
-              if (recordFrames) events.push({ type: 'heal', r: hurt.r, c: hurt.c, val: `+${heal}` });
-            } else if (u.role === 'dps') {
-              // 主 C 技能高傷害（可波及第 2 目標）
-              applyDamage(u, target, Math.round(u.ad * 2.75 * apMult), true, u.spellCrit, events);
-              const second = foes.find(f => f !== target && f.alive);
-              if (second) applyDamage(u, second, Math.round(u.ad * 1.35 * apMult), true, u.spellCrit, events);
-            } else {
-              // fighter / assassin 爆發 + 自回
-              applyDamage(u, target, Math.round(u.ad * 2.55 * apMult), false, true, events);
-              const selfHeal = Math.round(u.maxHp * 0.12);
-              u.hp = Math.min(u.maxHp, u.hp + selfHeal);
+            // 主唱施法提升最大生命
+            if (u.vocalistGrow) {
+              const gHp = Math.round(u.maxHp * 0.12);
+              u.maxHp += gHp; u.hp += gHp;
             }
+            // 超流行施法為鄰近 2 名友軍充能攻速與魔力
+            if (u.hyperpopAura) {
+              const friends = (u.team === 'ally' ? allies : enemies).filter(f => f !== u).slice(0, 2);
+              friends.forEach(f => { f.as = Math.min(4.5, f.as * 1.15); f.mana = Math.min(f.maxMana, f.mana + 10); });
+            }
+            // 一怪樂團 (巴龍納許) 首次施法竊取全場敵人屬性
+            if (u.baronSteal && !u.baronStolen) {
+              u.baronStolen = true;
+              foes.forEach(f => { f.ad = Math.round(f.ad * 0.88); f.as = Math.max(0.4, f.as * 0.90); });
+              u.ad = Math.round(u.ad * 1.35); u.ap += 40; u.as = Math.min(4.5, u.as * 1.25);
+            }
+            // 古典樂施法迷醉目標降攻速
+            if (u.classicalCharm && target) {
+              target.as = Math.max(0.4, target.as * 0.85);
+            }
+
+            const castSkill = (scaleMult) => {
+              const apMult = (u.ap / 100) * overtimeMult * scaleMult;
+              if (u.role === 'tank') {
+                const sh = Math.round(u.maxHp * 0.24 * apMult);
+                u.shield += sh;
+                applyDamage(u, target, Math.round(u.ad * 1.9 * apMult), true, u.spellCrit, events, true);
+                if (recordFrames && scaleMult === 1) events.push({ type: 'heal', r: u.r, c: u.c, val: `🛡️+${sh}` });
+              } else if (u.role === 'support') {
+                const friends = (u.team === 'ally' ? allies : enemies).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+                const hurt = friends[0] || u;
+                const heal = Math.round(hurt.maxHp * 0.22 * apMult);
+                hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
+                applyDamage(u, target, Math.round(u.ad * 1.8 * apMult), true, u.spellCrit, events, true);
+                if (recordFrames && scaleMult === 1) events.push({ type: 'heal', r: hurt.r, c: hurt.c, val: `+${heal}` });
+              } else if (u.role === 'dps') {
+                applyDamage(u, target, Math.round(u.ad * 2.75 * apMult), true, u.spellCrit, events, true);
+                const second = foes.find(f => f !== target && f.alive);
+                if (second) applyDamage(u, second, Math.round(u.ad * 1.35 * apMult), true, u.spellCrit, events, true);
+              } else {
+                applyDamage(u, target, Math.round(u.ad * 2.55 * apMult), false, true, events, true);
+                const selfHeal = Math.round(u.maxHp * 0.12 * scaleMult);
+                u.hp = Math.min(u.maxHp, u.hp + selfHeal);
+              }
+            };
+            castSkill(1.0);
+            // 安可 [2, 4] 追加額外施法！
+            if (u.encoreMult > 0) castSkill(u.encoreMult);
+
             u.atkCd = 0.45;
             continue;
+          }
+
+          // 12 秒飛昇 / 濃縮咖啡觸發
+          if (tick >= 120) {
+            if (u.ascend12 && !u.ascendApplied) { u.ascendApplied = true; u.dmgAmp += u.ascend12; }
+            if (u.espresso12 && !u.espressoApplied) { u.espressoApplied = true; u.as = Math.min(4.5, u.as * 1.18); }
           }
 
           // 普通攻擊
@@ -4934,9 +6003,10 @@
           if (u.atkCd <= 0) {
             u._attacking = true;
             u.atkCd = 1 / Math.max(0.35, u.as);
-            applyDamage(u, target, u.ad, false, true, events);
-            u.mana = Math.min(u.maxMana, u.mana + (u.hasShojin ? 15 : 10));
+            applyDamage(u, target, u.ad, false, true, events, false);
+            u.mana = Math.min(u.maxMana, u.mana + (u.hasShojin ? 15 : 10) + (u.bonusManaOnHit || 0));
             if (u.hasGuinsoo) u.as = Math.min(4.5, u.as * 1.05);
+            if (u.swiftStackAs > 0) u.as = Math.min(4.5, u.as * (1 + u.swiftStackAs));
           }
         }
 
@@ -4969,7 +6039,12 @@
           hyperpopCasts: totalCastsByHyperpop,
           hyperpopKills: totalKillsByHyperpop,
           malzDmg: totalMalzDmg,
-          totalAllyDmg
+          totalAllyDmg,
+          totalBit8Dmg,
+          totalSparkGifts,
+          totalCoopInspired,
+          totalIllbeatsGold,
+          totalAllyKills
         }
       };
     }
@@ -5022,6 +6097,7 @@
 
       // 若玩家棋盤未滿且備戰席有英雄，自動幫補滿（仿實戰開戰防呆）
       autoFillEmptyBoardSlots(true);
+      evaluateUnlocks('combat_start');
 
       const next = state.nextMatchup;
       let enemyBoard, enemyName, enemySonaBand = 'K/DA', isPve = false, oppAi = null;
@@ -5043,6 +6119,9 @@
       }
 
       const activeAugObjs = state.player.augments.map(id => AUGMENT_POOL.find(a => a.id === id)).filter(Boolean);
+      const enemyAugObjs = (oppAi && oppAi.augments)
+        ? oppAi.augments.map(id => AUGMENT_POOL.find(a => a.id === id)).filter(Boolean)
+        : [];
       const recordFrames = ui.speed !== 'instant';
       const result = simulateCombat(
         state.player.board,
@@ -5050,7 +6129,11 @@
         activeAugObjs,
         enemyBoard,
         enemySonaBand,
-        recordFrames
+        recordFrames,
+        state.player.level,
+        oppAi ? oppAi.level : state.stage + 2,
+        ensureTraitState(),
+        enemyAugObjs
       );
       result.enemyName = enemyName;
       result.isPve = isPve;
@@ -5187,18 +6270,21 @@
       state.lastDamageTable = result.damageTable;
       state.stats.roundsPlayed += 1;
 
-      // 更新任務累積進度
+      // 更新任務累積進度（僅於對應羈絆真正啟動時才累計！）
       const hasXayah = p.board.some(u => u && u.heroId === 'xayah');
       const tr = computeBoardTraits(p.board, p.sonaBand);
-      state.questStats.hyperpopCasts += result.questDelta.hyperpopCasts;
-      state.questStats.hyperpopKills += result.questDelta.hyperpopKills;
+      if (isTraitActive(tr, '超流行')) {
+        state.questStats.hyperpopCasts += result.questDelta.hyperpopCasts;
+        state.questStats.hyperpopKills += result.questDelta.hyperpopKills;
+        state.questStats.hyperpopRounds += 1;
+      }
       state.questStats.malzDmg += result.questDelta.malzDmg;
       if (hasXayah) state.questStats.dmgWithXayah += result.questDelta.totalAllyDmg;
-      if ((tr.counts['古典樂'] || 0) >= 2) state.questStats.classicalRounds += 1;
-      if ((tr.counts['True Damage'] || 0) >= 2) state.questStats.tdRounds += 1;
-      if ((tr.counts['離子火花'] || 0) >= 2) state.questStats.sparkRounds += 1;
-      if ((tr.counts['超流行'] || 0) >= 2) state.questStats.hyperpopRounds += 1;
-      if ((tr.counts['合作無間'] || 0) >= 1) state.questStats.coopRounds += 1;
+      if (isTraitActive(tr, '古典樂')) state.questStats.classicalRounds += 1;
+      if (isTraitActive(tr, 'True Damage')) state.questStats.tdRounds += 1;
+      if (isTraitActive(tr, '離子火花')) state.questStats.sparkRounds += 1;
+      if (isTraitActive(tr, '合作無間')) state.questStats.coopRounds += 1;
+      evaluateUnlocks('combat_end');
 
       let bannerType = 'info';
       let bannerText = '';
@@ -5265,12 +6351,121 @@
           addLog(`💀 敗給 ${result.enemyName} (-${dmgToMe} HP)`, 'loss');
         }
 
-        // 心鋼之聲額外經濟獎勵
-        if ((tr.counts['心鋼之聲'] || 0) >= 3) {
-          const heartGold = result.winner === 'ally' ? 2 : 4;
-          p.gold += heartGold;
-          bonusLootText = `｜💜 心鋼之聲 +${heartGold}g`;
+        // ==================== 局內樂團／羈絆經濟與戰利品結算 ====================
+        const ts = ensureTraitState();
+        const traitBonusNotes = [];
+
+        // 1. 心鋼之聲 [1, 3, 5, 7]
+        const hsTier = getTraitTierIndex(tr, '心鋼之聲');
+        if (hsTier >= 1) {
+          const hsGold = [0, result.winner === 'ally' ? 2 : 4, result.winner === 'ally' ? 4 : 7, 10][hsTier];
+          p.gold += hsGold;
+          traitBonusNotes.push(`💜心鋼+${hsGold}g`);
+          if (hsTier >= 2 && Math.random() < 0.35) { grantItem(randomPick(BASE_COMPONENTS)); traitBonusNotes.push('💜心鋼散裝'); }
         }
+        // 2. 8-Bit [1] 累計傷害破高分門檻發大獎（好運姐3倍）
+        if (isTraitActive(tr, '8-Bit')) {
+          ts.bit8Dmg += result.questDelta.totalBit8Dmg || 0;
+          const milestones = [12000, 35000, 75000, 130000, 200000];
+          while (ts.bit8TierPaid < milestones.length && ts.bit8Dmg >= milestones[ts.bit8TierPaid]) {
+            ts.bit8TierPaid++;
+            const rewG = 6 + ts.bit8TierPaid * 4;
+            p.gold += rewG;
+            if (ts.bit8TierPaid >= 2) grantItem(ts.bit8TierPaid >= 4 ? randomPick(COMPLETED_ITEMS) : randomPick(BASE_COMPONENTS));
+            traitBonusNotes.push(`👾8-Bit大獎+${rewG}g`);
+            addLog(`👾 8-Bit 突破第 ${ts.bit8TierPaid} 階高分！獲得 +${rewG}g${ts.bit8TierPaid >= 2 ? '與裝備' : ''}`, 'star');
+          }
+        }
+        // 3. 超流行 [2,3,4,5] 狂熱 Hype 獎勵
+        if (isTraitActive(tr, '超流行')) {
+          const hpStars = p.board.filter(u => u && HERO_MAP[u.heroId]?.traits.includes('超流行')).reduce((s, u) => s + u.star, 0);
+          const hasTeemo = p.board.some(u => u && u.heroId === 'teemo');
+          const gainHype = hpStars * 18 + (result.questDelta.totalAllyKills || 0) * 14 + (hasTeemo ? 60 : 0);
+          ts.hyperpopHype += gainHype;
+          const hMilestones = [150, 350, 600, 900];
+          while (ts.hyperpopTierPaid < hMilestones.length && ts.hyperpopHype >= hMilestones[ts.hyperpopTierPaid]) {
+            ts.hyperpopTierPaid++;
+            p.gold += 5;
+            if (ts.hyperpopTierPaid >= 2) grantItem(randomPick(BASE_COMPONENTS));
+            traitBonusNotes.push(`🍬超流行狂熱獎+5g`);
+            addLog(`🍬 超流行狂熱達 ${hMilestones[ts.hyperpopTierPaid - 1]}！獲得 +5g 與獎勵`, 'star');
+          }
+          if (ts.hyperpopHype >= 900) unlockHero('teemo');
+        }
+        // 4. True Damage [3, 5] A面連勝 / B面連敗閃耀提現
+        if (isTraitActive(tr, 'True Damage')) {
+          const tdIdx = getTraitTierIndex(tr, 'True Damage');
+          const matched = (ts.tdSide === 'A' && result.winner === 'ally') || (ts.tdSide === 'B' && result.winner !== 'ally');
+          const gainBling = (matched ? 55 : 20) * (tdIdx >= 1 ? 1.6 : 1);
+          ts.tdBling += Math.round(gainBling);
+          const tdMilestones = [100, 210, 320, 480];
+          while (ts.tdTierPaid < tdMilestones.length && ts.tdBling >= tdMilestones[ts.tdTierPaid]) {
+            ts.tdTierPaid++;
+            const rewG = 6 + ts.tdTierPaid * 3;
+            p.gold += rewG;
+            if (ts.tdTierPaid >= 2) grantItem(randomPick(BASE_COMPONENTS));
+            traitBonusNotes.push(`💿真傷閃耀+${rewG}g`);
+            addLog(`💿 True Damage (${ts.tdSide}面) 閃耀提現！獲得 +${rewG}g`, 'star');
+          }
+          if (ts.tdBling >= 320) unlockHero('akali_td');
+        }
+        // 5. 離子火花 [3,5,7,10] 粉絲應援贈禮
+        if (isTraitActive(tr, '離子火花')) {
+          ts.sparkGifts += 20 + (result.questDelta.totalSparkGifts || 0);
+          while (ts.sparkGifts >= (ts.sparkTierPaid + 1) * 50) {
+            ts.sparkTierPaid++;
+            p.gold += 4;
+            if (ts.sparkTierPaid % 2 === 0) grantItem(randomPick(BASE_COMPONENTS));
+            traitBonusNotes.push('⚡粉絲贈禮+4g');
+          }
+          if (ts.sparkGifts >= 250) unlockHero('gwen');
+        }
+        // 6. Illbeats 擊殺金幣
+        if (result.questDelta.totalIllbeatsGold > 0) {
+          p.gold += result.questDelta.totalIllbeatsGold;
+          traitBonusNotes.push(`🎧Illbeats+${result.questDelta.totalIllbeatsGold}g`);
+        }
+        // 7. 合作無間 累計激勵 20 次贈送複製體
+        if (isTraitActive(tr, '合作無間')) {
+          ts.coopInspired += (result.questDelta.totalCoopInspired || 0);
+          while (ts.coopInspired >= (ts.coopRewardCount + 1) * 20) {
+            ts.coopRewardCount++;
+            const coopUnit = p.board.find(u => u && HERO_MAP[u.heroId]?.traits.includes('合作無間'));
+            if (coopUnit) grantHeroToPlayer(coopUnit.heroId, 1);
+            traitBonusNotes.push('🤝合作無間送複製體');
+          }
+          if (p.level >= 10 && ts.coopInspired >= 20) unlockHero('sona');
+        }
+        // 8. 獨立音樂人 (瑟菈紛) 每 3 場送隨機英雄
+        if (isTraitActive(tr, '獨立音樂人')) {
+          ts.indieRounds += 1;
+          if (ts.indieRounds % 3 === 0) {
+            const giftCost = clamp(Math.floor(state.stage), 1, 4);
+            const cands = HERO_DATA.filter(h => h.cost === giftCost && !h.unlock);
+            if (cands.length) {
+              const picked = randomPick(cands);
+              grantHeroToPlayer(picked.id, 1);
+              traitBonusNotes.push(`🎤瑟菈紛送${picked.name}`);
+            }
+          }
+        }
+        // 9. 自由式 (雙版本阿卡莉) A面+2g / B面+2玩家血量
+        if (isTraitActive(tr, '自由式')) {
+          if (ts.tdSide === 'A' && result.winner === 'ally') { p.gold += 2; traitBonusNotes.push('🗡️自由式+2g'); }
+          else if (ts.tdSide === 'B') { p.hp = Math.min(100, p.hp + 2); traitBonusNotes.push('🗡️自由式+2HP'); }
+        }
+
+        if (traitBonusNotes.length) {
+          bonusLootText = '｜' + traitBonusNotes.join(' ');
+        }
+
+        // 觸發 19.2 戰鬥結算型海克斯（耐心學習 / 掌握節拍 / 這次戰敗也在計算之中 / 思緒清晰）
+        const activeAugObjs = p.augments.map(id => AUGMENT_POOL.find(a => a.id === id)).filter(Boolean);
+        activeAugObjs.forEach(a => {
+          if (result.winner === 'ally' && a.onPvpWin) a.onPvpWin(state);
+          if (result.winner !== 'ally' && a.onPvpLoss) a.onPvpLoss(state);
+          if (a.onPvpEnd) a.onPvpEnd(state);
+        });
 
         // 模擬其餘 AI 之間互相對戰
         simulateOtherAiMatches(opp ? opp.id : null);
@@ -5294,16 +6489,17 @@
       const baseGold = state.stage === 1 ? Math.min(4, state.round + 1) : 5;
       const interest = Math.min(p.maxInterest || 5, Math.floor(p.gold / 10));
       if (hasXayah) state.questStats.interestWithXayah += interest;
+      p.augments.map(id => AUGMENT_POOL.find(a => a.id === id)).filter(Boolean).forEach(a => {
+        if (a.onInterest) a.onInterest(state, interest);
+      });
       const absS = Math.abs(p.streak);
       const streakGold = absS >= 6 ? 3 : absS >= 4 ? 2 : absS >= 2 ? 1 : 0;
       const totalIncome = baseGold + interest + streakGold;
       p.gold += totalIncome;
       if (p.gold > state.stats.peakGold) state.stats.peakGold = p.gold;
 
-      // 每回合自然獲得 +2 XP（Stage 1-2 除外）
-      if (!(state.stage === 1 && state.round === 2)) {
-        addPlayerXp(2);
-      }
+      // 每回合自然獲得 +2 XP（1-2結束自動 Lv2->Lv3；1-3->2/6；1-4->4/6，進 2-1 時剛好 4/6 與真實對局一致！）
+      addPlayerXp(2);
 
       state.lastBanner = {
         type: bannerType,
@@ -5325,7 +6521,9 @@
         const a = others[i];
         const b = others[i + 1] || others[0];
         if (!a || !b || a === b) continue;
-        const res = simulateCombat(a.board, a.sonaBand, [], b.board, b.sonaBand, false);
+        const aAugs = (a.augments || []).map(id => AUGMENT_POOL.find(x => x.id === id)).filter(Boolean);
+        const bAugs = (b.augments || []).map(id => AUGMENT_POOL.find(x => x.id === id)).filter(Boolean);
+        const res = simulateCombat(a.board, a.sonaBand, aAugs, b.board, b.sonaBand, false, a.level, b.level, null, bAugs);
         const dmg = calcPlayerHpDamage(state.stage, res.survivors);
         if (res.winner === 'ally') {
           a.streak = a.streak >= 0 ? a.streak + 1 : 1;
@@ -5371,6 +6569,11 @@
       // 所有存活 AI 同步營運進化
       state.ais.forEach(ai => advanceAiRound(ai, state.stage, state.round));
 
+      // 觸發每回合生效型海克斯（天外橫財 / 貿易核心 / 交易之星+ / 版稅 / 耐心是美德）
+      state.player.augments.map(id => AUGMENT_POOL.find(a => a.id === id)).filter(Boolean).forEach(a => {
+        if (a.perRound) a.perRound(state);
+      });
+
       // 若未鎖店則免費刷新新回合商店
       if (!state.player.shopLocked) {
         rollPlayerShop(true);
@@ -5395,11 +6598,17 @@
 
     // ================= 海克斯三選一 & 選秀彈窗 =================
     function openAugmentModal() {
-      let tier = 'gold';
-      if (state.stage === 2 && state.encounter === 'prism_lobby') tier = 'prism';
-      else if (state.stage === 2) tier = Math.random() < 0.45 ? 'silver' : 'gold';
-      else if (state.stage === 3) tier = Math.random() < 0.25 ? 'prism' : 'gold';
-      else tier = Math.random() < 0.45 ? 'prism' : 'gold';
+      const tiers = ['silver', 'gold', 'prism'];
+      let tierIdx = 1;
+      if (state.stage === 2 && state.encounter === 'prism_lobby') tierIdx = 2;
+      else if (state.stage === 2) tierIdx = Math.random() < 0.40 ? 0 : 1;
+      else if (state.stage === 3) tierIdx = Math.random() < 0.25 ? 2 : 1;
+      else tierIdx = Math.random() < 0.45 ? 2 : 1;
+      if (state.player.nextAugTierShift) {
+        tierIdx = clamp(tierIdx + state.player.nextAugTierShift, 0, 2);
+        state.player.nextAugTierShift = 0;
+      }
+      const tier = tiers[tierIdx];
 
       const owned = new Set(state.player.augments);
       const candidates = AUGMENT_POOL.filter(a => a.tier === tier && !owned.has(a.id));
@@ -5422,11 +6631,17 @@
       if (!ui.pendingAugmentChoices) return;
       const { tier, picks } = ui.pendingAugmentChoices;
       const tierLabel = tier === 'prism' ? '🌈 稜鏡階級' : tier === 'gold' ? '🥇 黃金階級' : '🥈 白銀階級';
-      document.getElementById('augmentModalTitle').textContent = `🔮 選擇海克斯增強裝置 (Stage ${state.stage}-${state.round} · ${tierLabel})`;
+      document.getElementById('augmentModalTitle').textContent = `🔮 選擇 S19.2 海克斯增幅裝置 (Stage ${state.stage}-${state.round} · ${tierLabel})`;
       const grid = document.getElementById('augmentChoiceGrid');
       grid.innerHTML = picks.map((p, idx) => `
         <div class="choice-card tier-${p.aug.tier}" data-aug-idx="${idx}">
-          <div class="choice-title">${p.aug.name}</div>
+          <div style="display:flex;align-items:center;gap:9px;">
+            <img class="aug-modal-icon" src="${getAugmentIconUrl(p.aug.icon)}" alt="${p.aug.name}" onerror="this.style.display='none'" />
+            <div style="min-width:0;">
+              <div class="choice-title">${p.aug.name}</div>
+              <span class="aug-tier-tag ${p.aug.tier}">${p.aug.tier === 'prism' ? '稜鏡' : p.aug.tier === 'gold' ? '黃金' : '白銀'}</span>
+            </div>
+          </div>
           <div class="choice-desc">${p.aug.desc}</div>
           <button class="choice-reroll-btn" data-aug-reroll="${idx}" ${p.rerolled ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>
             ${p.rerolled ? '✓ 已刷新過' : '🔄 免費刷新此欄 (1/1)'}
@@ -5590,7 +6805,7 @@
     }
 
     // ================= 開新對局 & 存檔系統 =================
-    function startNewMatch(encounterChoice = 'random', unlockAll = false) {
+    function startNewMatch(encounterChoice = 'random', unlockAll = false, difficultyChoice = null) {
       if (ui.animTimer) { clearInterval(ui.animTimer); ui.animTimer = null; }
       ui.inCombat = false;
       ui.scoutTargetId = null;
@@ -5600,6 +6815,8 @@
       ui.pendingAugmentChoices = null;
       ui.pendingCarouselChoices = null;
 
+      const diffKey = difficultyChoice || ui.selectedDifficulty || 'hard';
+      ui.selectedDifficulty = diffKey;
       const encPool = ['standard', 'three_emblems', 'gold_rush', 'anvil_start', 'prism_lobby'];
       const actualEnc = encounterChoice === 'random' ? randomPick(encPool) : encounterChoice;
       const encMeta = {
@@ -5614,6 +6831,7 @@
         version: 1,
         stage: 1,
         round: 2,
+        difficulty: diffKey,
         encounter: actualEnc,
         encounterLabel: encMeta.label,
         unlockAll: !!unlockAll,
@@ -5624,7 +6842,7 @@
         player: {
           hp: 100,
           gold: encMeta.gold,
-          level: 3,
+          level: 2,
           xp: 0,
           streak: 0,
           maxInterest: 5,
@@ -5647,6 +6865,15 @@
         lastDamageTable: [],
         lastBanner: { type: 'info', text: `🎪 本局奇遇：【${encMeta.label}】！整理好前排與裝備後，隨時按「開始戰鬥 (Space)」開打。`, income: '' },
         logs: [],
+        traitState: {
+          tdSide: 'A', tdBling: 0, tdTierPaid: 0,
+          illbeatsMode: 'ad',
+          bit8Dmg: 0, bit8TierPaid: 0,
+          hyperpopHype: 0, hyperpopTierPaid: 0,
+          sparkGifts: 0, sparkTierPaid: 0,
+          coopInspired: 0, coopRewardCount: 0,
+          indieRounds: 0
+        },
         questStats: {
           rerollsBefore24: 0, hyperpopCasts: 0, hyperpopKills: 0, hyperpopRounds: 0,
           classicalRounds: 0, tdRounds: 0, sparkRounds: 0, coopRounds: 0,
@@ -5756,6 +6983,101 @@
       return { topTwo: scored.slice(0, 2), recommendedHeroIds, craftSuggestions: craftSuggestions.slice(0, 4), econTip };
     }
 
+    // ================= 全視窗自適應縮放引擎（確保所有內容永不超出瀏覽器可視範圍） =================
+    function fitViewport() {
+      const shell = document.getElementById('appShell');
+      if (!shell) return;
+      const vw = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || 1280;
+      const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || 720;
+
+      const isMobile = vw < 860;
+      document.body.classList.toggle('is-mobile', isMobile);
+
+      if (isMobile) {
+        shell.style.width = '100%';
+        shell.style.height = '100%';
+        shell.style.transform = 'none';
+      } else {
+        closeMobileDrawers();
+        // 桌面版低於基準尺寸時等比例縮放整頁，確保 100% 內容都在可視範圍內、零外層捲軸
+        const MIN_W = 1240;
+        const MIN_H = 700;
+        const scale = Math.min(1, vw / MIN_W, vh / MIN_H);
+
+        if (scale < 0.999) {
+          shell.style.width = Math.ceil(vw / scale) + 'px';
+          shell.style.height = Math.ceil(vh / scale) + 'px';
+          shell.style.transform = `scale(${scale})`;
+        } else {
+          shell.style.width = '100%';
+          shell.style.height = '100%';
+          shell.style.transform = 'none';
+        }
+      }
+
+      // 依中間棋盤實際可用寬高，動態計算最舒適的棋格與備戰席尺寸
+      const stageEl = document.querySelector('.board-stage');
+      if (stageEl && stageEl.clientWidth > 0 && stageEl.clientHeight > 0) {
+        const availW = stageEl.clientWidth - (isMobile ? 6 : 16);
+        const availH = stageEl.clientHeight - (isMobile ? 16 : 24);
+        const colGap = isMobile ? 3 : 6;
+        const rowGap = isMobile ? (availH < 210 ? 12 : 16) : (availH < 270 ? 18 : 22);
+        const maxByW = Math.floor((availW - 6 * colGap) / 7.45);
+        const maxByH = Math.floor((availH - 3 * rowGap) / 4);
+        const cellSize = clamp(Math.min(maxByW, maxByH), isMobile ? 32 : 44, isMobile ? 62 : 88);
+        const benchGap = isMobile ? 3 : 5;
+        const benchByW = Math.floor((availW - 8 * benchGap) / 9);
+        const benchSize = clamp(Math.min(benchByW, Math.round(cellSize * 0.92)), isMobile ? 30 : 42, isMobile ? 50 : 66);
+        shell.style.setProperty('--cell-size', cellSize + 'px');
+        shell.style.setProperty('--cell-row-gap', rowGap + 'px');
+        shell.style.setProperty('--bench-size', benchSize + 'px');
+      }
+    }
+
+    function closeMobileDrawers() {
+      const leftCol = document.querySelector('.left-col');
+      const rightCol = document.querySelector('.right-col');
+      const topHdr = document.querySelector('.top-header');
+      const bd = document.getElementById('mobDrawerBackdrop');
+      if (leftCol) leftCol.classList.remove('mob-open', 'mob-only-traits', 'mob-only-items');
+      if (rightCol) rightCol.classList.remove('mob-open', 'mob-only-lobby', 'mob-only-stats');
+      if (topHdr) topHdr.classList.remove('mob-menu-open');
+      if (bd) bd.classList.remove('open');
+      document.querySelectorAll('.mob-pill').forEach(p => p.classList.remove('active'));
+    }
+
+    function toggleMobileDrawer(kind) {
+      const leftCol = document.querySelector('.left-col');
+      const rightCol = document.querySelector('.right-col');
+      const topHdr = document.querySelector('.top-header');
+      const bd = document.getElementById('mobDrawerBackdrop');
+      const wasActive =
+        (kind === 'menu' && topHdr && topHdr.classList.contains('mob-menu-open')) ||
+        (kind === 'traits' && leftCol && leftCol.classList.contains('mob-only-traits')) ||
+        (kind === 'items' && leftCol && leftCol.classList.contains('mob-only-items')) ||
+        (kind === 'lobby' && rightCol && rightCol.classList.contains('mob-only-lobby')) ||
+        (kind === 'stats' && rightCol && rightCol.classList.contains('mob-only-stats'));
+
+      closeMobileDrawers();
+      if (wasActive) return;
+
+      if (bd) bd.classList.add('open');
+      if (kind === 'menu' && topHdr) {
+        topHdr.classList.add('mob-menu-open');
+        const mBtn = document.getElementById('btnMobMenu');
+        if (mBtn) mBtn.classList.add('active');
+      } else if (kind === 'traits' && leftCol) {
+        leftCol.classList.add('mob-open', 'mob-only-traits');
+      } else if (kind === 'items' && leftCol) {
+        leftCol.classList.add('mob-open', 'mob-only-items');
+      } else if (kind === 'lobby' && rightCol) {
+        rightCol.classList.add('mob-open', 'mob-only-lobby');
+      } else if (kind === 'stats' && rightCol) {
+        rightCol.classList.add('mob-open', 'mob-only-stats');
+      }
+      document.querySelectorAll(`[data-mob-drawer="${kind}"]`).forEach(p => p.classList.add('active'));
+    }
+
     // ================= 畫面渲染 =================
     function renderAll() {
       if (!state) return;
@@ -5765,7 +7087,17 @@
       renderArenaAndBench();
       renderShop(coachData);
       renderRightPanel(coachData);
+      const diffBtn = document.getElementById('btnDiffToggle');
+      if (diffBtn) {
+        const d = DIFF_CONFIG[state.difficulty || 'hard'] || DIFF_CONFIG.hard;
+        diffBtn.textContent = d.label;
+      }
       document.getElementById('unlockCountBadge').textContent = state.unlockAll ? '32' : state.player.unlocked.length;
+      if (!ui.draggingUnitRef) {
+        const sp = document.getElementById('shopPanel');
+        if (sp) sp.classList.remove('sell-active', 'sell-hover');
+      }
+      fitViewport();
     }
 
     function renderHud() {
@@ -5819,7 +7151,7 @@
       const augStrip = document.getElementById('hudAugStrip');
       augStrip.innerHTML = p.augments.map(id => {
         const a = AUGMENT_POOL.find(x => x.id === id);
-        return a ? `<span class="aug-pill" title="${a.desc}">${a.name}</span>` : '';
+        return a ? `<span class="aug-pill" title="${a.name}：${a.desc}"><img src="${getAugmentIconUrl(a.icon)}" alt="" onerror="this.style.display='none'" />${a.name}</span>` : '';
       }).join('');
 
       const btnStart = document.getElementById('btnStartCombat');
@@ -5832,8 +7164,11 @@
       const activeSona = scoutAi ? scoutAi.sonaBand : state.player.sonaBand;
       const tr = computeBoardTraits(activeBoard, activeSona);
 
+      const activeCnt = tr.list.filter(t => t.active).length;
       document.getElementById('traitsPanelTitle').textContent = scoutAi ? `👁️ ${scoutAi.name} 的羈絆` : '⚡ 場上羈絆';
-      document.getElementById('traitsActiveCount').textContent = `${tr.list.filter(t => t.active).length} 個已激活`;
+      document.getElementById('traitsActiveCount').textContent = `${activeCnt} 個已激活`;
+      const mobTr = document.getElementById('mobTraitCnt');
+      if (mobTr) mobTr.textContent = String(activeCnt);
 
       const sonaBox = document.getElementById('sonaBandContainer');
       if (!scoutAi && tr.hasSona) {
@@ -5849,6 +7184,55 @@
         };
       } else {
         sonaBox.style.display = 'none';
+      }
+
+      // 互動式樂團機制面板（True Damage A/B面、Illbeats混音器、8-Bit/超流行/離子火花進度）
+      const mechBox = document.getElementById('traitMechanicsBar');
+      if (!scoutAi && mechBox) {
+        const ts = ensureTraitState();
+        const rows = [];
+        if (isTraitActive(tr, 'True Damage') || isTraitActive(tr, '自由式')) {
+          rows.push(`<div class="trait-mech-row">
+            <span>💿 真傷閃耀 <strong>${ts.tdBling}</strong></span>
+            <span>
+              <button class="trait-mech-btn ${ts.tdSide === 'A' ? 'active' : ''}" data-td-side="A">A面(連勝)</button>
+              <button class="trait-mech-btn ${ts.tdSide === 'B' ? 'active' : ''}" data-td-side="B">B面(連敗)</button>
+            </span>
+          </div>`);
+        }
+        if (isTraitActive(tr, 'Illbeats')) {
+          rows.push(`<div class="trait-mech-row">
+            <span>🎛️ 混音</span>
+            <span>
+              ${[['ad','雙攻'],['as','攻速'],['hp','生命'],['def','雙抗']].map(([k, lb]) =>
+                `<button class="trait-mech-btn ${ts.illbeatsMode === k ? 'active' : ''}" data-ill-mode="${k}">${lb}</button>`
+              ).join('')}
+            </span>
+          </div>`);
+        }
+        if (isTraitActive(tr, '8-Bit')) {
+          rows.push(`<div class="trait-mech-row"><span>👾 8-Bit 累計高分</span><strong>${ts.bit8Dmg.toLocaleString()}</strong></div>`);
+        }
+        if (isTraitActive(tr, '超流行')) {
+          rows.push(`<div class="trait-mech-row"><span>🍬 超流行狂熱 Hype</span><strong>${ts.hyperpopHype} / 900</strong></div>`);
+        }
+        if (isTraitActive(tr, '離子火花')) {
+          rows.push(`<div class="trait-mech-row"><span>⚡ 離子火花粉絲應援</span><strong>${ts.sparkGifts} / 250</strong></div>`);
+        }
+        if (rows.length) {
+          mechBox.style.display = 'block';
+          mechBox.innerHTML = `<div class="trait-mech-box">${rows.join('')}</div>`;
+          mechBox.onclick = (e) => {
+            const tdBtn = e.target.closest('[data-td-side]');
+            if (tdBtn) { ts.tdSide = tdBtn.dataset.tdSide; saveGame(); renderAll(); return; }
+            const illBtn = e.target.closest('[data-ill-mode]');
+            if (illBtn) { ts.illbeatsMode = illBtn.dataset.illMode; saveGame(); renderAll(); }
+          };
+        } else {
+          mechBox.style.display = 'none';
+        }
+      } else if (mechBox) {
+        mechBox.style.display = 'none';
       }
 
       const listEl = document.getElementById('traitsList');
@@ -5879,6 +7263,8 @@
       // 裝備備戰區
       const items = state.player.items;
       document.getElementById('itemCountBadge').textContent = `${items.length} / 12`;
+      const mobIt = document.getElementById('mobItemCnt');
+      if (mobIt) mobIt.textContent = String(items.length);
       document.getElementById('removerCount').textContent = state.player.removers;
       document.getElementById('reforgerCount').textContent = state.player.reforgers;
       const btnRem = document.getElementById('btnRemover');
@@ -5953,8 +7339,9 @@
           .filter(u => u && myHeroIds.has(u.heroId))
           .map(u => HERO_MAP[u.heroId].name);
         const uniqContest = Array.from(new Set(contested));
+        const aiAugNames = (scoutAi.augments || []).map(id => AUGMENT_POOL.find(x => x.id === id)?.name).filter(Boolean);
         document.getElementById('scoutBannerText').textContent =
-          `👁️ 正在偵查：${scoutAi.name}（Lv.${scoutAi.level}｜HP ${scoutAi.hp}｜${scoutAi.compName}）` +
+          `👁️ 正在偵查：${scoutAi.name}（Lv.${scoutAi.level}｜HP ${scoutAi.hp}｜${scoutAi.compName}${aiAugNames.length ? '｜海克斯：' + aiAugNames.join('、') : ''}）` +
           (uniqContest.length ? ` ⚠️ 撞牌：${uniqContest.join('、')}` : ' ✅ 無搶牌衝突');
         scoutBanner.classList.add('visible');
       } else {
@@ -5999,6 +7386,16 @@
       const displayBench = scoutAi ? scoutAi.bench : state.player.bench;
       const benchCount = displayBench.filter(Boolean).length;
       document.getElementById('benchCountText').textContent = `${benchCount} / 9`;
+      const sellSelBtn = document.getElementById('btnSellSelected');
+      if (sellSelBtn) {
+        const selU = !scoutAi && ui.selectedUnitRef ? getUnitAt(ui.selectedUnitRef) : null;
+        if (selU) {
+          sellSelBtn.style.display = 'inline-flex';
+          sellSelBtn.textContent = `💰 賣出 ${HERO_MAP[selU.heroId].name} (+${getSellValue(selU.heroId, selU.star)}g)`;
+        } else {
+          sellSelBtn.style.display = 'none';
+        }
+      }
       const benchEl = document.getElementById('benchGrid');
       benchEl.innerHTML = displayBench.map((unit, idx) => `
         <div class="bench-slot ${unit ? 'has-unit' : ''}" data-cell-loc="bench" data-cell-idx="${idx}">
@@ -6163,11 +7560,31 @@
       }
     }
 
+    function getUnlockProgressText(heroId) {
+      const qs = state.questStats;
+      const map = {
+        lulu: `超流行啟動期間施法：${qs.hyperpopCasts} / 10`,
+        tristana: `超流行啟動期間擊殺：${qs.hyperpopKills} / 5`,
+        seraphine: `2-4 前重抽次數：${qs.rerollsBefore24} / 4`,
+        thresh: `古典樂啟動戰鬥回合：${qs.classicalRounds} / 4`,
+        wukong: `剎雅在場友軍傷害：${Math.round(qs.dmgWithXayah).toLocaleString()} / 25,000`,
+        akali_td: `True Damage(3+) 啟動回合：${qs.tdRounds} / 5`,
+        gwen: `離子火花(3+) 啟動回合：${qs.sparkRounds} / 5`,
+        janna: `剎雅在場累計利息：${qs.interestWithXayah} / 25`,
+        leesin: `剎雅在場玩家傷害：${qs.playerDmgWithXayah} / 40`,
+        teemo: `超流行啟動累計回合：${qs.hyperpopRounds} / 5`,
+        baronnashor: `瑪爾札哈累計傷害：${Math.round(qs.malzDmg).toLocaleString()} / 60,000`,
+        sona: `合作無間(3+) 啟動回合：${qs.coopRounds} / 3`
+      };
+      return map[heroId] || '';
+    }
+
     function renderUnlockModal() {
       const unlockables = HERO_DATA.filter(h => h.unlock);
       const grid = document.getElementById('unlockListGrid');
       grid.innerHTML = unlockables.map(h => {
         const isUnlocked = state.unlockAll || state.player.unlocked.includes(h.id);
+        const prog = !isUnlocked ? getUnlockProgressText(h.id) : '';
         return `
           <div class="unlock-item-row ${isUnlocked ? 'unlocked' : ''}">
             <img src="${getHeroIconUrl(h.id)}" alt="${h.name}" />
@@ -6177,6 +7594,7 @@
                 <span style="color:${isUnlocked ? '#22c55e' : 'var(--text-muted)'};">${isUnlocked ? '✅ 已解鎖' : '🔒 未解鎖'}</span>
               </div>
               <div style="font-size:0.68rem;color:var(--text-muted);margin-top:2px;">${h.unlock}</div>
+              ${prog ? `<div style="font-size:0.66rem;color:#38bdf8;font-weight:700;margin-top:2px;">進度：${prog}</div>` : ''}
             </div>
             ${!isUnlocked ? `<button class="mini-btn" data-manual-unlock="${h.id}">手動解鎖</button>` : ''}
           </div>
@@ -6237,14 +7655,33 @@
       document.getElementById('btnConfirmNewMatch').onclick = () => {
         const unlockAll = document.getElementById('chkUnlockAll').checked;
         document.getElementById('newMatchModal').classList.remove('open');
-        startNewMatch(ui.selectedEncounter, unlockAll);
+        startNewMatch(ui.selectedEncounter, unlockAll, ui.selectedDifficulty);
+      };
+
+      document.getElementById('diffGrid').onclick = (e) => {
+        const opt = e.target.closest('.enc-opt');
+        if (!opt) return;
+        ui.selectedDifficulty = opt.dataset.diff;
+        document.querySelectorAll('#diffGrid .enc-opt').forEach(x => x.classList.toggle('selected', x === opt));
+      };
+
+      document.getElementById('btnDiffToggle').onclick = () => {
+        if (!state) return;
+        const order = ['normal', 'hard', 'challenger'];
+        const cur = state.difficulty || 'hard';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        state.difficulty = next;
+        ui.selectedDifficulty = next;
+        saveGame();
+        renderAll();
+        showToast(`🎮 對手 AI 強度已切換為：${DIFF_CONFIG[next].label}（下回合立即生效！）`, 'gold');
       };
 
       document.getElementById('encounterGrid').onclick = (e) => {
         const opt = e.target.closest('.enc-opt');
         if (!opt) return;
         ui.selectedEncounter = opt.dataset.enc;
-        document.querySelectorAll('.enc-opt').forEach(x => x.classList.toggle('selected', x === opt));
+        document.querySelectorAll('#encounterGrid .enc-opt').forEach(x => x.classList.toggle('selected', x === opt));
       };
 
       document.querySelectorAll('.speed-btn').forEach(btn => {
@@ -6288,6 +7725,7 @@
         document.documentElement.classList.remove('fs-sm', 'fs-md', 'fs-lg');
         document.documentElement.classList.add('fs-' + next);
         localStorage.setItem('tft_ui_fontsize_v1', next);
+        fitViewport();
         showToast(`🔍 字體切換為：${next === 'sm' ? '精簡' : next === 'md' ? '標準' : '大字'}`);
       };
 
@@ -6323,6 +7761,10 @@
       document.getElementById('btnRemover').onclick = () => {
         ui.toolMode = ui.toolMode === 'remover' ? null : 'remover';
         ui.selectedItemIdx = null;
+        if (ui.toolMode === 'remover' && document.body.classList.contains('is-mobile')) {
+          closeMobileDrawers();
+          showToast('🧲 拆卸模式：請直接點擊棋盤或備戰席上的英雄');
+        }
         renderAll();
       };
       document.getElementById('btnReforger').onclick = () => {
@@ -6349,6 +7791,14 @@
         }
         ui.selectedItemIdx = idx;
         ui.selectedUnitRef = null;
+        const pickedItem = state.player.items[idx];
+        if (document.body.classList.contains('is-mobile') && pickedItem) {
+          const canCraftAnother = isBaseComponent(pickedItem) && state.player.items.some((x, i) => i !== idx && findCraftResult(pickedItem, x));
+          if (!canCraftAnother) {
+            closeMobileDrawers();
+            showToast(`✅ 已選取【${pickedItem}】，請點英雄穿戴`);
+          }
+        }
         renderAll();
       };
 
@@ -6394,17 +7844,26 @@
       document.getElementById('playerHexBoard').oncontextmenu = handleRightClickSell;
       document.getElementById('benchGrid').oncontextmenu = handleRightClickSell;
 
-      // 拖曳系統（單位移動/賣出 + 裝備合成/穿戴）
+      // 拖曳系統（單位移動 / 拖到商店直接賣出 + 裝備合成/穿戴）
+      const clearDragUi = () => {
+        ui.draggingUnitRef = null;
+        ui.draggingItemIdx = null;
+        const shopPanel = document.getElementById('shopPanel');
+        if (shopPanel) shopPanel.classList.remove('sell-active', 'sell-hover');
+        document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      };
+
       document.addEventListener('dragstart', (e) => {
         const uEl = e.target.closest('[data-unit-loc]');
         if (uEl && !ui.scoutTargetId && !ui.inCombat) {
           ui.draggingUnitRef = { loc: uEl.dataset.unitLoc, idx: Number(uEl.dataset.unitIdx) };
           ui.draggingItemIdx = null;
           const u = getUnitAt(ui.draggingUnitRef);
-          const dz = document.getElementById('sellDropzone');
-          if (u) {
-            dz.textContent = `💰 拖曳至此賣出 ${HERO_MAP[u.heroId].name} (${starText(u.star)}) +${getSellValue(u.heroId, u.star)}g`;
-            dz.classList.add('active');
+          const shopPanel = document.getElementById('shopPanel');
+          const shopOverlay = document.getElementById('shopSellOverlay');
+          if (u && shopPanel && shopOverlay) {
+            shopOverlay.textContent = `💰 放開滑鼠賣出【${HERO_MAP[u.heroId].name} (${starText(u.star)})】＋${getSellValue(u.heroId, u.star)}g`;
+            shopPanel.classList.add('sell-active');
           }
           return;
         }
@@ -6415,16 +7874,20 @@
         }
       });
 
-      document.addEventListener('dragend', () => {
-        ui.draggingUnitRef = null;
-        ui.draggingItemIdx = null;
-        document.getElementById('sellDropzone').classList.remove('active', 'drag-over');
-        document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-      });
+      document.addEventListener('dragend', clearDragUi);
+      window.addEventListener('blur', clearDragUi);
 
       document.addEventListener('dragover', (e) => {
         if (ui.draggingUnitRef === null && ui.draggingItemIdx === null) return;
-        const target = e.target.closest('[data-cell-loc], [data-item-idx], #sellDropzone');
+        const shopPanel = document.getElementById('shopPanel');
+        const shopTarget = e.target.closest('#shopPanel');
+        if (shopTarget && ui.draggingUnitRef) {
+          e.preventDefault();
+          shopTarget.classList.add('sell-hover');
+          return;
+        }
+        if (shopPanel) shopPanel.classList.remove('sell-hover');
+        const target = e.target.closest('[data-cell-loc], [data-item-idx]');
         if (target) {
           e.preventDefault();
           target.classList.add('drag-over');
@@ -6432,31 +7895,191 @@
       });
 
       document.addEventListener('dragleave', (e) => {
-        const target = e.target.closest('[data-cell-loc], [data-item-idx], #sellDropzone');
+        const shopTarget = e.target.closest('#shopPanel');
+        if (shopTarget && !shopTarget.contains(e.relatedTarget)) {
+          shopTarget.classList.remove('sell-hover');
+        }
+        const target = e.target.closest('[data-cell-loc], [data-item-idx]');
         if (target) target.classList.remove('drag-over');
       });
 
       document.addEventListener('drop', (e) => {
-        const sellDz = e.target.closest('#sellDropzone');
-        if (sellDz && ui.draggingUnitRef) {
+        const dragUnit = ui.draggingUnitRef;
+        const dragItem = ui.draggingItemIdx;
+        const shopTarget = e.target.closest('#shopPanel');
+        if (shopTarget && dragUnit) {
           e.preventDefault();
-          sellUnit(ui.draggingUnitRef);
+          clearDragUi();
+          sellUnit(dragUnit);
           return;
         }
         const itemSlot = e.target.closest('[data-item-idx]');
-        if (itemSlot && ui.draggingItemIdx !== null) {
+        if (itemSlot && dragItem !== null) {
           e.preventDefault();
-          craftBenchItems(ui.draggingItemIdx, Number(itemSlot.dataset.itemIdx));
+          clearDragUi();
+          craftBenchItems(dragItem, Number(itemSlot.dataset.itemIdx));
           return;
         }
         const cell = e.target.closest('[data-cell-loc]');
         if (cell) {
           e.preventDefault();
           const toRef = { loc: cell.dataset.cellLoc, idx: Number(cell.dataset.cellIdx) };
-          if (ui.draggingUnitRef) moveOrSwapUnit(ui.draggingUnitRef, toRef);
-          else if (ui.draggingItemIdx !== null) equipItemToUnit(ui.draggingItemIdx, toRef);
+          clearDragUi();
+          if (dragUnit) moveOrSwapUnit(dragUnit, toRef);
+          else if (dragItem !== null) equipItemToUnit(dragItem, toRef);
+          return;
         }
+        clearDragUi();
       });
+
+      // 手機版快捷抽屜與「賣出已選」按鈕
+      document.querySelectorAll('[data-mob-drawer]').forEach(btn => {
+        btn.onclick = () => toggleMobileDrawer(btn.dataset.mobDrawer);
+      });
+      const mobMenuBtn = document.getElementById('btnMobMenu');
+      if (mobMenuBtn) mobMenuBtn.onclick = () => toggleMobileDrawer('menu');
+      const mobBackdrop = document.getElementById('mobDrawerBackdrop');
+      if (mobBackdrop) mobBackdrop.onclick = closeMobileDrawers;
+      const sellSelBtn = document.getElementById('btnSellSelected');
+      if (sellSelBtn) {
+        sellSelBtn.onclick = () => {
+          if (ui.selectedUnitRef) sellUnit(ui.selectedUnitRef);
+        };
+      }
+
+      // ================= 手機／平板觸控拖曳引擎 (Touch Drag & Drop) =================
+      let touchDrag = null;
+      const ghostEl = document.getElementById('touchGhost');
+
+      const resetTouchDrag = () => {
+        touchDrag = null;
+        if (ghostEl) {
+          ghostEl.classList.remove('active');
+          ghostEl.innerHTML = '';
+        }
+        clearDragUi();
+      };
+
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1 || ui.inCombat || ui.scoutTargetId || state?.gameOver) return;
+        const t = e.touches[0];
+        const uEl = e.target.closest('[data-unit-loc]');
+        if (uEl) {
+          const ref = { loc: uEl.dataset.unitLoc, idx: Number(uEl.dataset.unitIdx) };
+          const u = getUnitAt(ref);
+          if (!u) return;
+          touchDrag = { kind: 'unit', ref, unit: u, startX: t.clientX, startY: t.clientY, active: false };
+          return;
+        }
+        const iEl = e.target.closest('[data-item-idx]');
+        if (iEl) {
+          const idx = Number(iEl.dataset.itemIdx);
+          const itemName = state.player.items[idx];
+          if (!itemName) return;
+          touchDrag = { kind: 'item', idx, itemName, startX: t.clientX, startY: t.clientY, active: false };
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!touchDrag || !e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchDrag.startX;
+        const dy = t.clientY - touchDrag.startY;
+        if (!touchDrag.active) {
+          if (Math.hypot(dx, dy) < 8) return;
+          touchDrag.active = true;
+          if (touchDrag.kind === 'unit') {
+            ui.draggingUnitRef = touchDrag.ref;
+            const h = HERO_MAP[touchDrag.unit.heroId];
+            if (ghostEl) {
+              ghostEl.innerHTML = `<img src="${getHeroIconUrl(touchDrag.unit.heroId)}" alt="" /><span>${h.name}</span>`;
+              ghostEl.classList.add('active');
+            }
+            const shopPanel = document.getElementById('shopPanel');
+            const shopOverlay = document.getElementById('shopSellOverlay');
+            if (shopPanel && shopOverlay) {
+              shopOverlay.textContent = `💰 放開手指賣出【${h.name} (${starText(touchDrag.unit.star)})】＋${getSellValue(touchDrag.unit.heroId, touchDrag.unit.star)}g`;
+              shopPanel.classList.add('sell-active');
+            }
+          } else {
+            ui.draggingItemIdx = touchDrag.idx;
+            if (ghostEl) {
+              ghostEl.innerHTML = `<img src="${getItemIconUrl(touchDrag.itemName)}" alt="" /><span>${touchDrag.itemName.slice(0, 5)}</span>`;
+              ghostEl.classList.add('active');
+            }
+          }
+        }
+
+        e.preventDefault();
+        if (ghostEl) {
+          ghostEl.style.left = t.clientX + 'px';
+          ghostEl.style.top = t.clientY + 'px';
+        }
+
+        // 若在手機版拖動裝備離開裝備抽屜範圍，自動收起抽屜露出棋盤方便直接穿戴！
+        if (touchDrag.kind === 'item' && document.body.classList.contains('is-mobile')) {
+          const leftCol = document.querySelector('.left-col');
+          if (leftCol && leftCol.classList.contains('mob-open')) {
+            const rect = leftCol.getBoundingClientRect();
+            if (t.clientY > rect.bottom + 8 || t.clientY < rect.top - 8) {
+              closeMobileDrawers();
+            }
+          }
+        }
+
+        document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+        const under = document.elementFromPoint(t.clientX, t.clientY);
+        const shopPanel = document.getElementById('shopPanel');
+        if (touchDrag.kind === 'unit') {
+          const overShop = under && under.closest('#shopPanel');
+          if (shopPanel) shopPanel.classList.toggle('sell-hover', !!overShop);
+          if (!overShop && under) {
+            const cell = under.closest('[data-cell-loc]');
+            if (cell) cell.classList.add('drag-over');
+          }
+        } else if (under) {
+          const target = under.closest('[data-item-idx], [data-cell-loc]');
+          if (target) target.classList.add('drag-over');
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchend', (e) => {
+        if (!touchDrag) return;
+        const td = touchDrag;
+        if (!td.active) {
+          touchDrag = null;
+          return;
+        }
+        e.preventDefault();
+        const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
+        resetTouchDrag();
+        if (!t) return;
+        const under = document.elementFromPoint(t.clientX, t.clientY);
+        if (!under) return;
+
+        if (td.kind === 'unit') {
+          if (under.closest('#shopPanel')) {
+            sellUnit(td.ref);
+            return;
+          }
+          const cell = under.closest('[data-cell-loc]');
+          if (cell) {
+            moveOrSwapUnit(td.ref, { loc: cell.dataset.cellLoc, idx: Number(cell.dataset.cellIdx) });
+          }
+        } else {
+          const itemSlot = under.closest('[data-item-idx]');
+          if (itemSlot) {
+            craftBenchItems(td.idx, Number(itemSlot.dataset.itemIdx));
+            return;
+          }
+          const cell = under.closest('[data-cell-loc]');
+          if (cell) {
+            equipItemToUnit(td.idx, { loc: cell.dataset.cellLoc, idx: Number(cell.dataset.cellIdx) });
+          }
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchcancel', resetTouchDrag);
 
       // 大廳偵查點擊
       document.getElementById('lobbyList').onclick = (e) => {
@@ -6464,6 +8087,7 @@
         if (!row) return;
         const id = row.dataset.scoutId;
         ui.scoutTargetId = (id === 'player' || ui.scoutTargetId === id) ? null : id;
+        if (document.body.classList.contains('is-mobile')) closeMobileDrawers();
         renderAll();
       };
 
@@ -6593,12 +8217,18 @@
     function initPracticeApp() {
       initThemeAndFont();
       bindEvents();
+      window.addEventListener('resize', fitViewport);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fitViewport);
+      }
       if (!loadSavedGame()) {
         startNewMatch('standard', false);
       } else {
         renderAll();
         showToast('💾 已自動還原上次未完成的對局！');
       }
+      fitViewport();
+      setTimeout(fitViewport, 80);
     }
 
     // 暴露給測試與除錯介面
@@ -6620,7 +8250,8 @@
       selectCarousel,
       computeBoardTraits,
       simulateCombat,
-      toggleBossKey
+      toggleBossKey,
+      fitViewport
     };
 
     if (document.readyState === 'loading') {
