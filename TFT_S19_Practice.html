@@ -5143,6 +5143,7 @@
 
     // ================= PVE 野怪波次 =================
     function getRoundType(stage, round) {
+      if (stage === 1 && round === 1) return 'carousel';
       if (stage === 1) return 'pve';
       if (round === 7) return 'pve';
       if (round === 4) return 'carousel';
@@ -6291,28 +6292,41 @@
       let bonusLootText = '';
 
       if (result.isPve) {
-        // PVE 獎勵掉落
+        // 真實 TFT 野怪法球掉落規則（1-2~1-4 給法球英雄/金幣/散裝，且 1-4/2-7/3-7/4-7/5-7 全部必掉 🧲 裝備拆卸器！）
         const loot = [];
-        if (state.stage === 1) {
+        if (state.stage === 1 && state.round === 2) {
+          const orbHero = drawFromPoolByCost(Math.random() < 0.35 ? 2 : 1, p.unlocked, false);
+          if (orbHero) { grantHeroToPlayer(orbHero, 1); loot.push(`法球英雄【${HERO_MAP[orbHero].name}】`); }
+          p.gold += 3;
+          loot.push('+3g');
+        } else if (state.stage === 1 && state.round === 3) {
           const comp = randomPick(BASE_COMPONENTS);
           grantItem(comp);
           loot.push(`散裝【${comp}】`);
-          const g = state.round === 2 ? 3 : state.round === 3 ? 4 : 5;
-          p.gold += g;
-          loot.push(`+${g}g`);
+          const orbHero = drawFromPoolByCost(Math.random() < 0.45 ? 2 : 1, p.unlocked, false);
+          if (orbHero) { grantHeroToPlayer(orbHero, 1); loot.push(`法球英雄【${HERO_MAP[orbHero].name}】`); }
+          p.gold += 2;
+          loot.push('+2g');
+        } else if (state.stage === 1 && state.round === 4) {
+          const comp = randomPick(BASE_COMPONENTS);
+          grantItem(comp);
+          p.removers += 1;
+          p.gold += 4;
+          loot.push(`散裝【${comp}】`, '🧲拆卸器', '+4g');
         } else if (state.stage <= 4) {
           const c1 = randomPick(BASE_COMPONENTS);
           const c2 = randomPick(BASE_COMPONENTS);
           grantItem(c1); grantItem(c2);
-          loot.push(`【${c1}】`, `【${c2}】`);
+          p.removers += 1;
           p.gold += 4;
-          loot.push('+4g');
-          if (state.stage === 3) { p.removers += 1; loot.push('🧲拆卸器'); }
+          loot.push(`【${c1}】`, `【${c2}】`, '🧲拆卸器', '+4g');
+          if (state.stage === 3) { p.reforgers += 1; loot.push('🎲重鑄器'); }
         } else {
           const big = randomPick(COMPLETED_ITEMS);
           grantItem(big);
+          p.removers += 1;
           p.gold += 6;
-          loot.push(`成裝【${big}】`, '+6g');
+          loot.push(`成裝【${big}】`, '🧲拆卸器', '+6g');
         }
         if (result.winner === 'ally') {
           bannerType = 'win';
@@ -6680,15 +6694,37 @@
 
     function openCarouselModal() {
       const stage = state.stage;
+      const isOpening11 = (stage === 1 && state.round === 1);
       const choices = [];
+      const usedItems = new Set();
+      const usedHeroes = new Set();
       for (let i = 0; i < 4; i++) {
-        const cost = stage <= 2 ? randomPick([1, 2, 2, 3]) : stage === 3 ? randomPick([2, 3, 3, 4]) : randomPick([3, 4, 4, 5]);
-        const heroId = drawFromPoolByCost(cost, state.player.unlocked, false) || randomPick(HERO_DATA.filter(h => !h.unlock)).id;
-        const item = stage >= 5 ? randomPick(COMPLETED_ITEMS) : (i === 0 && Math.random() < 0.35 ? randomPick(EMBLEM_LIST) : randomPick(BASE_COMPONENTS));
+        const cost = isOpening11 ? 1 : (stage <= 2 ? randomPick([1, 2, 2, 3]) : stage === 3 ? randomPick([2, 3, 3, 4]) : randomPick([3, 4, 4, 5]));
+        let heroId = null;
+        for (let tries = 0; tries < 6; tries++) {
+          const cand = drawFromPoolByCost(cost, state.player.unlocked, false);
+          if (cand && !usedHeroes.has(cand)) { heroId = cand; usedHeroes.add(cand); break; }
+          if (cand) returnToPool(cand, 1);
+        }
+        if (!heroId) heroId = randomPick(HERO_DATA.filter(h => !h.unlock && h.cost === 1)).id;
+
+        let item = null;
+        if (isOpening11) {
+          const availComps = BASE_COMPONENTS.filter(c => !usedItems.has(c));
+          item = randomPick(availComps.length ? availComps : BASE_COMPONENTS);
+        } else {
+          item = stage >= 5 ? randomPick(COMPLETED_ITEMS) : (i === 0 && Math.random() < 0.35 ? randomPick(EMBLEM_LIST) : randomPick(BASE_COMPONENTS));
+        }
+        usedItems.add(item);
         choices.push({ heroId, item });
       }
       ui.pendingCarouselChoices = choices;
-      document.getElementById('carouselModalTitle').textContent = `✨ 選秀回合 (Stage ${state.stage}-${state.round})`;
+      document.getElementById('carouselModalTitle').textContent = isOpening11
+        ? `✨ 開局首輪選秀 (Stage 1-1 · ${state.encounterLabel})`
+        : `✨ 選秀回合 (Stage ${state.stage}-${state.round})`;
+      document.getElementById('carouselModalSub').textContent = isOpening11
+        ? '與真實聯盟戰棋一致！先挑選 1 組「1 費起手英雄＋基礎散裝」，隨後直接進入 Stage 1-2 野怪開局。'
+        : '點擊任一組合領取：英雄進入備戰席，裝備進入裝備備戰區。';
       const grid = document.getElementById('carouselChoiceGrid');
       grid.innerHTML = choices.map((c, idx) => {
         const h = HERO_MAP[c.heroId];
@@ -6711,6 +6747,7 @@
       if (!ui.pendingCarouselChoices) return;
       const chosen = ui.pendingCarouselChoices[idx];
       if (!chosen) return;
+      const isOpening11 = (state.stage === 1 && state.round === 1);
       // 沒選的英雄歸還卡池
       ui.pendingCarouselChoices.forEach((c, i) => {
         if (i !== idx) returnToPool(c.heroId, 1);
@@ -6720,20 +6757,33 @@
 
       const h = HERO_MAP[chosen.heroId];
       grantItem(chosen.item);
-      const emptyBench = state.player.bench.findIndex(x => !x);
-      if (emptyBench !== -1) {
-        state.player.bench[emptyBench] = { uid: uid(), heroId: chosen.heroId, star: 1, items: [] };
-        checkStarUp(state.player);
+      if (isOpening11) {
+        // 1-1 起手卡直接擺上棋盤（前排擺第1排、後排擺第4排），進入 1-2 Lv.2！
+        const slot = (h.role === 'tank' || h.role === 'fighter') ? 3 : 24;
+        state.player.board[slot] = { uid: uid(), heroId: chosen.heroId, star: 1, items: [] };
+        state.stage = 1;
+        state.round = 2;
+        state.player.level = 2;
+        state.player.xp = 0;
+        state.nextMatchup = pickNextOpponent();
+        rollPlayerShop(true);
+        showToast(`✨ 開局選秀獲得：${h.name} + 【${chosen.item}】！進入 Stage 1-2`, 'gold');
+        addLog(`✨ 1-1 開局選秀：${h.name} + 【${chosen.item}】`, 'star');
       } else {
-        state.player.gold += h.cost;
-        returnToPool(chosen.heroId, 1);
+        const emptyBench = state.player.bench.findIndex(x => !x);
+        if (emptyBench !== -1) {
+          state.player.bench[emptyBench] = { uid: uid(), heroId: chosen.heroId, star: 1, items: [] };
+          checkStarUp(state.player);
+        } else {
+          state.player.gold += h.cost;
+          returnToPool(chosen.heroId, 1);
+        }
+        showToast(`✨ 選秀領取：${h.name} + 【${chosen.item}】！`, 'gold');
+        addLog(`✨ 選秀獲得 ${h.name} + 【${chosen.item}】`, 'star');
+        // 選秀回合直接進入 X-5 備戰
+        state.round += 1;
+        state.nextMatchup = pickNextOpponent();
       }
-
-      showToast(`✨ 選秀領取：${h.name} + 【${chosen.item}】！`, 'gold');
-      addLog(`✨ 選秀獲得 ${h.name} + 【${chosen.item}】`, 'star');
-      // 選秀回合直接進入 X-5 備戰
-      state.round += 1;
-      state.nextMatchup = pickNextOpponent();
       evaluateUnlocks();
       saveGame();
       renderAll();
@@ -6820,17 +6870,17 @@
       const encPool = ['standard', 'three_emblems', 'gold_rush', 'anvil_start', 'prism_lobby'];
       const actualEnc = encounterChoice === 'random' ? randomPick(encPool) : encounterChoice;
       const encMeta = {
-        standard:      { label: '🎸 標準稜鏡巡演', gold: 4, extraItems: 0 },
-        three_emblems: { label: '🏅 三徽章奇遇', gold: 4, extraItems: 0 },
-        gold_rush:     { label: '💰 黃金巡演開局', gold: 18, extraItems: 0 },
-        anvil_start:   { label: '⚒️ 鍛造工坊開局', gold: 4, extraItems: 3 },
-        prism_lobby:   { label: '🌈 稜鏡終局之戰', gold: 6, extraItems: 0 }
-      }[actualEnc] || { label: '🎸 標準稜鏡巡演', gold: 4, extraItems: 0 };
+        standard:      { label: '🎸 標準稜鏡巡演', gold: 0, extraItems: 0 },
+        three_emblems: { label: '🏅 三徽章奇遇', gold: 0, extraItems: 0 },
+        gold_rush:     { label: '💰 黃金巡演開局', gold: 12, extraItems: 0 },
+        anvil_start:   { label: '⚒️ 鍛造工坊開局', gold: 0, extraItems: 3 },
+        prism_lobby:   { label: '🌈 稜鏡終局之戰', gold: 4, extraItems: 0 }
+      }[actualEnc] || { label: '🎸 標準稜鏡巡演', gold: 0, extraItems: 0 };
 
       state = {
         version: 1,
         stage: 1,
-        round: 2,
+        round: 1,
         difficulty: diffKey,
         encounter: actualEnc,
         encounterLabel: encMeta.label,
@@ -6842,17 +6892,17 @@
         player: {
           hp: 100,
           gold: encMeta.gold,
-          level: 2,
+          level: 1,
           xp: 0,
           streak: 0,
           maxInterest: 5,
           bonusPop: 0,
           freeRerolls: 0,
-          removers: 1,
+          removers: 2,
           reforgers: 1,
           board: Array(28).fill(null),
           bench: Array(9).fill(null),
-          items: [randomPick(BASE_COMPONENTS), randomPick(BASE_COMPONENTS)],
+          items: [],
           shop: [],
           shopLocked: false,
           augments: [],
@@ -6863,7 +6913,7 @@
         ais: [],
         nextMatchup: null,
         lastDamageTable: [],
-        lastBanner: { type: 'info', text: `🎪 本局奇遇：【${encMeta.label}】！整理好前排與裝備後，隨時按「開始戰鬥 (Space)」開打。`, income: '' },
+        lastBanner: { type: 'info', text: `🎪 本局奇遇：【${encMeta.label}】！先完成 1-1 開局選秀挑選起手英雄與散裝，隨後進入 1-2 野怪開打。`, income: '' },
         logs: [],
         traitState: {
           tdSide: 'A', tdBling: 0, tdTierPaid: 0,
@@ -6895,24 +6945,17 @@
         state.player.removers += 1;
         addLog('⚒️ 鍛造工坊開局：額外獲得 3 件散裝與 1 個拆卸器', 'star');
       } else if (actualEnc === 'gold_rush') {
-        addLog('💰 黃金巡演開局：額外獲得 +14 金幣', 'star');
+        addLog('💰 黃金巡演開局：額外獲得 +12 金幣', 'star');
       }
-
-      // 玩家初始送 1 張 1 費前排 + 1 張 1 費輸出直接上陣
-      const starterFront = drawFromPoolByCost(1, [], false);
-      const starterBack = drawFromPoolByCost(1, [], false);
-      if (starterFront) state.player.board[3] = { uid: uid(), heroId: starterFront, star: 1, items: [] };
-      if (starterBack) state.player.board[24] = { uid: uid(), heroId: starterBack, star: 1, items: [] };
 
       // 建立 7 名 AI 對手
       state.ais = buildAiOpponents();
       state.nextMatchup = pickNextOpponent();
-
-      // 首次免費刷新商店
-      rollPlayerShop(true);
-      addLog(`🎮 開始新對局（${encMeta.label}）`, 'star');
+      addLog(`🎮 開始新對局（${encMeta.label} · 1-1 開局選秀）`, 'star');
       saveGame();
       renderAll();
+      // 與真實 TFT 一致：進入 1-1 開局首輪選秀！
+      openCarouselModal();
     }
 
     function saveGame() {
@@ -7110,11 +7153,11 @@
 
       // 回合進度點
       const maxR = state.stage === 1 ? 4 : 7;
-      const startR = state.stage === 1 ? 2 : 1;
+      const startR = 1;
       let dotsHtml = '';
       for (let r = startR; r <= maxR; r++) {
         const cls = r < state.round ? 'done' : r === state.round ? 'current' : '';
-        const icon = r === 7 || state.stage === 1 ? '🛡️' : r === 4 ? '✨' : r;
+        const icon = (state.stage === 1 && r === 1) ? '✨' : (r === 7 || state.stage === 1) ? '🛡️' : r === 4 ? '✨' : r;
         dotsHtml += `<span class="stage-dot ${cls}" title="Stage ${state.stage}-${r}">${icon}</span>`;
       }
       document.getElementById('hudStageDots').innerHTML = dotsHtml;
@@ -8225,6 +8268,9 @@
         startNewMatch('standard', false);
       } else {
         renderAll();
+        if (state.stage === 1 && state.round === 1 && !state.gameOver) {
+          openCarouselModal();
+        }
         showToast('💾 已自動還原上次未完成的對局！');
       }
       fitViewport();
